@@ -26,6 +26,16 @@
    "description": "Orders, bookings, job sheets, inspections and inventory."
   },
   {
+   "id": "hospitality",
+   "name": "Hospitality and food",
+   "description": "Hotels, restaurants, cafés, caterers, bakeries and delivery: bookings, kitchens, food safety and orders."
+  },
+  {
+   "id": "construction",
+   "name": "Construction and property",
+   "description": "Bids, sites, inspections and property: estimates, site diaries, punch lists and real estate."
+  },
+  {
    "id": "data",
    "name": "Data, research and AI utilities",
    "description": "Cleaning data, tagging interviews, surveys, prompt libraries and reports."
@@ -247,7 +257,7 @@
   {
    "id": "construction-project-os",
    "title": "Construction Project OS",
-   "collection": "industry",
+   "collection": "construction",
    "summary": "Coordinate projects, contractors, work, documents, equipment and approvals.",
    "prompt": "Build a Construction Project OS for owners, general contractors, subcontractors, and field teams. Track projects, sites, contractors, submittals, drawings, RFIs, work packages, equipment, safety inspections, change requests, schedules, approvals, and closeout documents. Enforce project-specific access and maintain versioned records. Begin with the workflows the generator can support and list integrations such as scheduling or accounting separately."
   },
@@ -261,7 +271,7 @@
   {
    "id": "real-estate-intelligence",
    "title": "Real Estate Intelligence",
-   "collection": "industry",
+   "collection": "construction",
    "summary": "Manage properties, maintenance, leasing workflows and tenant portals.",
    "prompt": "Build a real estate intelligence app for property managers. Track properties, units, owners, tenants, leases, documents, maintenance requests, inspections, vendors, payments status, renewals, and tenant communications. Provide owner and tenant portals with strict record access. Do not send notices, charge payments, or make legal or credit decisions without authorized approval."
   },
@@ -600,7 +610,7 @@
   {
    "id": "real-estate-open-house-sign-in-feedback-app",
    "title": "Real Estate Open House Sign-In & Feedback App",
-   "collection": "client",
+   "collection": "construction",
    "summary": "Tablet-friendly visitor log with instant follow-up notes.",
    "prompt": "Build “Real Estate Open House Sign-In & Feedback App” on NeoApps for a real estate agent. Offer tablet sign-in, private viewing feedback and an agent follow-up list. Open only the submission or booking form to the public and keep the organizer view private. Include a demo with fictional records.",
    "test": "Submit as Visitor A. The next visitor sees a fresh form and the agent sees one lead.",
@@ -677,7 +687,7 @@
   {
    "id": "custom-catering-menu-tasting-scorecard",
    "title": "Custom Catering Menu & Tasting Scorecard",
-   "collection": "client",
+   "collection": "hospitality",
    "summary": "Lets wedding or corporate clients rate dishes after a tasting.",
    "prompt": "Build “Custom Catering Menu & Tasting Scorecard” on NeoApps for a caterer. Collect dish scores by event and lock the client’s final menu selections. Limit each participant to their assigned workspace and give managers scoped access. Include a demo with fictional records.",
    "test": "Rate two dishes 3 and 5. Their average is 4 and the selected dish appears on the final menu.",
@@ -699,7 +709,7 @@
   {
    "id": "architecture-site-visit-punch-list-app",
    "title": "Architecture Site Visit Punch-List App",
-   "collection": "client",
+   "collection": "construction",
    "summary": "Mobile checklist for logging construction defects with photos.",
    "prompt": "Build “Architecture Site Visit Punch-List App” on NeoApps for an architecture project lead. Record site defects by location with photos, assignee and completion status. Limit records and exported data to the owning team. Include a demo with fictional records.",
    "test": "Log three issues and close one. The open punch list exports two.",
@@ -848,7 +858,7 @@
   {
    "id": "food-truck-daily-prep-waste-log",
    "title": "Food Truck Daily Prep & Waste Log",
-   "collection": "field",
+   "collection": "hospitality",
    "summary": "Tracks batch quantities made vs. sold at each location.",
    "prompt": "Build “Food Truck Daily Prep & Waste Log” on NeoApps for a food truck owner. Compare prep, sales, waste and remaining portions by batch and location. Limit records and exported data to the owning team. Include a demo with fictional records.",
    "test": "Start with 50 portions, sell 37 and record 5 wasted. Eight remain at that location.",
@@ -859,7 +869,7 @@
   {
    "id": "boutique-bakery-custom-cake-order-form",
    "title": "Boutique Bakery Custom Cake Order Form",
-   "collection": "field",
+   "collection": "hospitality",
    "summary": "Captures tier sizes, flavors, allergies, and pickup times.",
    "prompt": "Build “Boutique Bakery Custom Cake Order Form” on NeoApps for an independent baker. Collect tier, flavor, allergy notes and pickup date. Configure base prices, a fondant surcharge and daily capacity. Give staff a private prep list. Open only the submission or booking form to the public and keep the organizer view private. Include a demo with fictional records.",
    "test": "A $60 cake plus $15 fondant quotes $75. With three orders booked and a daily limit of three, a fourth booking is blocked.",
@@ -925,7 +935,7 @@
   {
    "id": "coffee-roaster-batch-cupping-tasting-notes",
    "title": "Coffee Roaster Batch Cupping & Tasting Notes",
-   "collection": "field",
+   "collection": "hospitality",
    "summary": "Logs roast curves and flavor scores for small-batch beans.",
    "prompt": "Build “Coffee Roaster Batch Cupping & Tasting Notes” on NeoApps for a coffee roaster. Record roast curve points, batch identifiers and cupping scores in one tasting log. Limit records and exported data to the owning team. Include a demo with fictional records.",
    "test": "Save two temperatures and three tasting notes for batch R7. Filtering to R7 retrieves all five observations.",
@@ -2046,6 +2056,369 @@
    "collection": "developers",
    "summary": "Capture a Playwright run with screenshots, video and browser/network diagnostics.",
    "prompt": "Build a custom browser-job example using the repository's existing Playwright patterns. Run an authorized browser flow against a local demo app, capture screenshots and video, and record console messages, failed requests, and network errors with progress updates. Restrict the job to approved URLs and test accounts; never capture real customer data or credentials. Store artifacts with the job record and show them in a reviewable job detail screen."
+  },
+  {
+   "id": "small-hotel-front-desk",
+   "title": "Small hotel front desk",
+   "collection": "hospitality",
+   "summary": "Rooms, reservations, check-in and check-out, guest folios and a housekeeping board.",
+   "prompt": "Build a front desk app for a 20-room inn: room types and rooms, guests, reservations with arrival and departure dates (no double booking of a room), check-in and check-out, a folio of charges per stay with a printable bill, and a housekeeping board showing each room as clean, dirty or out of order that updates live. Roles: front desk, housekeeping (sees and updates room status only), manager (rates, reports). Dashboard: arrivals and departures today, occupancy this week, revenue this month.",
+   "test": "Book room 12 for 3 to 5 March, then try to book the same room for 4 March: the second booking is refused.",
+   "for": "Small hotel or inn",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "local-pro-booking",
+   "title": "Local service booking and client manager",
+   "collection": "field",
+   "summary": "Clients book a service and time slot from a public page; the pro manages the calendar and client notes.",
+   "prompt": "Build a booking app for a solo service business (a tutor, trainer or groomer): services with price and duration, weekly availability, a public booking page where clients pick a service and a free slot and leave contact details, a calendar of bookings with no overlaps, client records with notes and visit history, and statuses booked, done, no-show or cancelled. Dashboard: bookings this week, no-shows this month, revenue this month.",
+   "test": "Book the 10:00 slot from the public page, then try the same slot again: it is no longer offered.",
+   "for": "Solo service provider",
+   "access": "Public booking page",
+   "ai": false
+  },
+  {
+   "id": "salon-chair-manager",
+   "title": "Salon and spa appointments",
+   "collection": "field",
+   "summary": "Stylists, services, appointments and client history, with each stylist seeing only their own day.",
+   "prompt": "Build a salon app: stylists, services with duration and price, clients with notes and past services, and appointments per stylist with no overlaps. Stylists see only their own appointments and can mark them done or no-show; the front desk books for everyone. Dashboard: today's appointments per stylist, rebooking rate, revenue this month.",
+   "test": "Sign in as one stylist: only their appointments show, and an overlapping booking is refused.",
+   "for": "Salon or spa owner",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "restaurant-ops-hub",
+   "title": "Restaurant daily operations",
+   "collection": "hospitality",
+   "summary": "Opening and closing checklists, fridge temperature logs, food safety checks and staff rotas, per location.",
+   "prompt": "Build a restaurant operations app: locations, opening and closing checklists completed by shift leads, fridge and freezer temperature logs (warn when a reading is out of range), food safety checks with corrective actions, and a weekly staff rota per location. Shift leads see only their own location; the owner sees all. Dashboard: checklists missed this week, temperature warnings, open corrective actions by location.",
+   "test": "Log a fridge at 9 °C: it shows as a warning, and a shift lead from another location can't see it.",
+   "for": "Restaurant owner",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "digital-menu-and-orders",
+   "title": "QR menu and table orders",
+   "collection": "hospitality",
+   "summary": "Guests scan a QR code, browse the menu and send an order to the kitchen screen.",
+   "prompt": "Build a QR menu and ordering app: menu categories and items with price, photo, allergens and sold-out switch, tables with a QR code each, a public menu page per table where guests place an order with notes, and a live kitchen screen where orders move from new to preparing to served. Prices always come from the database. Roles: server, kitchen, manager.",
+   "test": "Order two items from table 4's QR page: the order appears on the kitchen screen within a second, priced from the menu.",
+   "for": "Restaurant or café",
+   "access": "Public ordering page",
+   "ai": false
+  },
+  {
+   "id": "trades-crm",
+   "title": "CRM for trades and contractors",
+   "collection": "industry",
+   "summary": "Leads, site visits, quotes, jobs and follow-ups for a trades business.",
+   "prompt": "Build a CRM for a contracting business: leads with source, site visits, quotes with line items and a total, jobs created when a quote is accepted, and follow-up tasks with due dates. A quote can't be changed once sent, only revised. Roles: estimator (their own leads and quotes), office (everything), owner. Dashboard: open quotes value, win rate this quarter, follow-ups overdue.",
+   "test": "Send a quote, then try to edit a line item: refused; create a revision instead.",
+   "for": "Trades business",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "b2b-deal-pipeline",
+   "title": "B2B deal pipeline with approvals",
+   "collection": "platform",
+   "summary": "Accounts, contacts, deals by stage, and discount approval above a limit.",
+   "prompt": "Build a B2B sales pipeline: accounts, contacts, deals with stage, amount and close date, activities, and a discount field. Discounts above 15% need a sales manager's approval before the deal can move to Contract. Reps see only their own deals; managers see their team's. Dashboard: pipeline by stage, deals closing this month, win rate.",
+   "test": "Give a deal a 20% discount and move it to Contract as a rep: refused until a sales manager approves.",
+   "for": "B2B sales team",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "hr-people-hub",
+   "title": "HR hub for a small company",
+   "collection": "team",
+   "summary": "Employees, documents, time off with balances, and onboarding checklists.",
+   "prompt": "Build an HR app: employees with department, manager and start date, employee documents, time-off requests with yearly balances (a request can't exceed the remaining balance), approval by the employee's manager, and onboarding checklists for new hires. Employees see only their own records; managers see their team; HR sees everyone and salary fields are hidden from managers. Dashboard: who is off this week, pending requests, new hires this month.",
+   "test": "With 3 days left, request 5 days off: refused. A manager opening an employee sees no salary.",
+   "for": "Small company HR",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "clock-in-out",
+   "title": "Clock in and out with timesheets",
+   "collection": "team",
+   "summary": "Staff clock in and out on their phone; managers approve weekly timesheets.",
+   "prompt": "Build a time clock app: employees clock in and out from their phone with an optional note, breaks, weekly timesheets that total hours, overtime flagged above 40 hours, and manager approval that locks the week. Employees see only their own entries. Dashboard: who is clocked in now, hours this week by team, timesheets waiting for approval.",
+   "test": "Clock 42 hours in a week: 2 hours show as overtime. After approval, the week can't be edited.",
+   "for": "Hourly team",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "candidate-assessments",
+   "title": "Candidate assessments",
+   "collection": "data",
+   "summary": "Send a short test to candidates by link, score it, and compare candidates for a role.",
+   "prompt": "Build a candidate assessment app: roles, assessments with questions, a share link per candidate to answer without an account, scoring by reviewers against a rubric, and a comparison of candidates per role. Reviewers see only the roles they are assigned to. Dashboard: assessments sent, completed and average score per role.",
+   "test": "Send a link, answer as the candidate without an account, then score it as a reviewer: it appears in the role's comparison.",
+   "for": "Hiring team",
+   "access": "Share link per candidate",
+   "ai": false
+  },
+  {
+   "id": "fleet-compliance",
+   "title": "Fleet compliance tracker",
+   "collection": "field",
+   "summary": "Vehicles, drivers, inspections, licences and service due dates, with reminders before anything expires.",
+   "prompt": "Build a fleet compliance app: vehicles with plate, odometer and next service, drivers with licence class and expiry, pre-trip inspections with defects, and service records. Send a reminder 30 days before a licence, registration or service is due, and stop a vehicle with an open critical defect from being marked available. Dashboard: expiring in 30 days, open defects, vehicles out of service.",
+   "test": "Log a critical defect on a truck, then try to mark it available: refused until the defect is closed.",
+   "for": "Fleet manager",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "security-guard-operations",
+   "title": "Security guard operations",
+   "collection": "field",
+   "summary": "Sites, shifts, patrol checkpoints, daily activity reports and incidents for a guard company.",
+   "prompt": "Build a security operations app: client sites, guard shifts, patrol rounds with checkpoints logged with time and notes, daily activity reports, and incident reports with severity and photos. Guards see only their own shifts and sites; supervisors see their region; clients get a share link to their site's reports. Dashboard: missed checkpoints today, open incidents, shift coverage this week.",
+   "test": "Sign in as a guard: only their sites and shifts show. A client link shows only that client's site reports.",
+   "for": "Security company",
+   "access": "Team workspace and client links",
+   "ai": false
+  },
+  {
+   "id": "auto-transport-office",
+   "title": "Vehicle transport office",
+   "collection": "field",
+   "summary": "Orders, carriers, pickups and deliveries for a car shipping broker, on a live dispatch board.",
+   "prompt": "Build an office app for a vehicle transport broker: customers, orders with pickup and delivery addresses, vehicles on each order, carriers with insurance expiry, dispatch of an order to a carrier with a carrier price and a customer price, and statuses booked, dispatched, picked up and delivered on a live board. A carrier with expired insurance can't be dispatched. Dashboard: orders by status, margin this month, insurance expiring soon.",
+   "test": "Try to dispatch an order to a carrier whose insurance expired last week: refused.",
+   "for": "Vehicle transport broker",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "fixed-asset-register",
+   "title": "Fixed asset register and verification",
+   "collection": "industry",
+   "summary": "Assets with location, custodian and value, plus yearly verification counts with sign-off.",
+   "prompt": "Build a fixed asset app: assets with tag, category, location, custodian, purchase cost and depreciation method, yearly verification counts where staff confirm each asset in their location (found, missing, damaged), and sign-off by finance. Verified records can't be edited. Dashboard: assets not yet verified, missing assets, book value by category.",
+   "test": "Mark an asset verified as found, then try to edit the count: refused.",
+   "for": "Finance team",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "payment-reminder-tracker",
+   "title": "Unpaid invoice follow-up",
+   "collection": "client",
+   "summary": "Track unpaid invoices and remind the team when each one needs a follow-up.",
+   "prompt": "Build an accounts receivable follow-up app: customers, invoices with amount, due date and status, payments that reduce the balance, and follow-up notes. Every morning, remind the account owner about invoices 7, 14 and 30 days overdue. Customers get a share link to view their open invoices. Dashboard: overdue total, days sales outstanding, collected this month.",
+   "test": "Record a $400 payment on a $1,000 invoice: $600 remains open, and the customer's link shows $600.",
+   "for": "Small business owner",
+   "access": "Team workspace and customer links",
+   "ai": false
+  },
+  {
+   "id": "spend-analytics",
+   "title": "Company spend tracker",
+   "collection": "data",
+   "summary": "Import card and bank transactions, categorise them, and see spend by vendor and team.",
+   "prompt": "Build a spend tracking app: import card and bank transactions from CSV, vendors, categories and teams, rules that suggest a category by vendor, monthly budgets per team (warn when over), and receipts attached to transactions. Team leads see only their team's spend. Dashboard: spend this month by category, top vendors, teams over budget.",
+   "test": "Import 50 transactions from CSV: a team over its monthly budget is flagged on the dashboard.",
+   "for": "Finance or operations lead",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "course-academy",
+   "title": "Online course academy",
+   "collection": "education",
+   "summary": "Courses, lessons, quizzes and progress tracking for learners, with certificates.",
+   "prompt": "Build an online learning app: courses with modules and lessons (text, video links and files), quizzes with a pass mark, enrolments, learner progress per lesson, and a certificate number when a learner completes a course. Learners see only their own progress; instructors see their courses; admins see everything. Dashboard: active learners, completion rate per course, quiz pass rate.",
+   "test": "Complete every lesson and pass the quiz as a learner: a certificate number is issued. Other learners' progress is not visible.",
+   "for": "Trainer or training team",
+   "access": "Restricted learner workspace",
+   "ai": false
+  },
+  {
+   "id": "ai-system-register",
+   "title": "AI system register and risk reviews",
+   "collection": "industry",
+   "summary": "List every AI tool in use, its owner, data and risk level, with periodic reviews and approvals.",
+   "prompt": "Build an AI governance app: AI systems with owner, vendor, purpose, data used and risk level, risk assessments with a questionnaire, required controls per risk level, and a review that must be approved by the governance lead before a high-risk system goes live. Reviews are due every 6 months with reminders. Dashboard: systems by risk level, reviews overdue, systems waiting for approval.",
+   "test": "Try to mark a high-risk AI system as live without an approved review: refused.",
+   "for": "AI governance lead",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "creative-proofing",
+   "title": "Creative proofing and approvals",
+   "collection": "client",
+   "summary": "Upload versions of a design or video, collect comments and get a client sign-off.",
+   "prompt": "Build a proofing app for an agency: projects, assets with versions and files, comments per version, and approval by the client contact through a share link (approve or request changes with a required comment). An approved version can't be edited. Dashboard: assets waiting on clients, average rounds per asset, approvals this week.",
+   "test": "Request changes through the client link without a comment: refused. Approve version 2: it can no longer be edited.",
+   "for": "Creative agency",
+   "access": "Team workspace and client links",
+   "ai": false
+  },
+  {
+   "id": "social-content-calendar",
+   "title": "Social media content calendar",
+   "collection": "client",
+   "summary": "Plan posts per channel, draft them with AI, and route them for client approval before scheduling.",
+   "prompt": "Build a social media content app: clients, channels, a content calendar of posts with copy, image and planned date, AI drafts of captions from a brief, and approval by the client through a share link before a post is marked ready. Clients see only their own calendar. Dashboard: posts this week, waiting for approval, published this month. (Publishing to the networks stays manual.)",
+   "test": "Draft a caption with AI from a brief, then approve it through the client link: the post is marked ready.",
+   "for": "Social media agency",
+   "access": "Team workspace and client links",
+   "ai": true
+  },
+  {
+   "id": "ai-document-library",
+   "title": "AI document library",
+   "collection": "agents",
+   "summary": "Upload contracts and policies, ask questions across them, and track review dates.",
+   "prompt": "Build a document management app with AI: folders, documents with owner, type and review date, uploads that are indexed for questions, an assistant that answers questions across the documents with citations, and reminders 30 days before a document's review date. Departments see only their own folders. Dashboard: documents due for review, uploads this month.",
+   "test": "Upload two policies and ask which one covers remote work: the answer cites the right document.",
+   "for": "Operations or legal team",
+   "access": "Team workspace",
+   "ai": true
+  },
+  {
+   "id": "multi-vendor-marketplace",
+   "title": "Local multi-vendor marketplace",
+   "collection": "platform",
+   "summary": "Vendors list products, shoppers order from a public store, and each vendor fulfils their own orders.",
+   "prompt": "Build a local marketplace: vendors with their own products, prices and stock, a public storefront where shoppers browse and place orders, order lines split by vendor, and vendor fulfilment statuses. Vendors see only their own products and orders; the marketplace admin sees everything and approves new vendors. Prices and totals always come from the database. Dashboard: orders today, sales by vendor, low stock.",
+   "test": "Sign in as a vendor: only their products and orders show. A shopper's order total is calculated from database prices.",
+   "for": "Local marketplace operator",
+   "access": "Public store and vendor workspace",
+   "ai": false
+  },
+  {
+   "id": "recipe-nutrition-labels",
+   "title": "Recipe costing and nutrition labels",
+   "collection": "hospitality",
+   "summary": "Ingredients with cost and nutrition per 100 g; recipes calculate cost per serving, nutrition and allergens.",
+   "prompt": "Build a recipe app for a small food business: ingredients with cost per kg, nutrition per 100 g and allergens, recipes with ingredient quantities and servings, and a recipe page that calculates cost per serving, nutrition per serving and the list of allergens. Changing an ingredient's cost updates every recipe. Dashboard: recipes with the highest cost per serving.",
+   "test": "Raise flour from $2 to $3 per kg: the cost per serving of every recipe with flour goes up.",
+   "for": "Small food business",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "hotel-housekeeping-board",
+   "title": "Live housekeeping board",
+   "collection": "hospitality",
+   "summary": "Every room on a floor plan, coloured clean, dirty, inspecting or out of order, updated live.",
+   "prompt": "Build a live housekeeping board: floors and rooms drawn as a 2D plan, each room coloured by status (dirty, cleaning, inspecting, clean, out of order), housekeepers who update only the rooms assigned to them from their phone, and supervisors who inspect and release rooms. Changes appear on the front desk screen within a second.",
+   "test": "Mark room 204 clean on a phone: the front desk board turns it green within a second.",
+   "for": "Hotel housekeeping team",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "paid-membership-community",
+   "title": "Paid membership community",
+   "collection": "platform",
+   "summary": "Membership tiers, gated courses and posts, events and member directory, with paid plans.",
+   "prompt": "Build a membership community app: membership tiers with a monthly price, members with their tier, courses and posts that are visible only to the tiers allowed, events with RSVPs and a capacity limit, and a member directory. Members see only content for their tier; creators publish content; admins manage tiers. Dashboard: active members by tier, new members this month, event sign-ups.",
+   "test": "Sign in as a basic member: premium courses don't appear. An event at capacity refuses another RSVP.",
+   "for": "Creator or community host",
+   "access": "Members by tier",
+   "ai": false
+  },
+  {
+   "id": "construction-tenders-estimates",
+   "title": "Construction tenders and estimates",
+   "collection": "construction",
+   "summary": "Track tenders to bid on, build estimates from line items, and turn won bids into projects.",
+   "prompt": "Build a construction bidding app: tenders with owner, closing date and scope, a go or no-go decision, estimates with line items for labour, materials and subcontractors and a markup, submission tracking, and won bids converted into projects with a budget. An estimate is locked once submitted. Roles: estimator, project manager, owner (approves bids above $250,000). Dashboard: tenders closing this week, win rate, value submitted this quarter.",
+   "test": "Submit an estimate, then try to change a line: refused. A $300,000 bid needs the owner's approval.",
+   "for": "General contractor",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "construction-site-diary",
+   "title": "Construction site diary",
+   "collection": "construction",
+   "summary": "Daily site entries with weather, crew, work done, photos, risks and sign-off.",
+   "prompt": "Build a site diary app: projects, daily site entries with weather, crew on site, work completed, delays and photos, a risk register per project, and site instructions that need the project manager's approval. Entries are locked after the superintendent signs them off at day end. Superintendents see only their own projects. Dashboard: entries missing today, open risks by project, delays this month.",
+   "test": "Sign off today's entry, then try to edit it: refused. Another superintendent can't see this project.",
+   "for": "Site superintendent",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "contractor-milestone-payouts",
+   "title": "Contractor milestones and payouts",
+   "collection": "team",
+   "summary": "Milestones and timesheets for contractors, approved by a manager before a payout is recorded.",
+   "prompt": "Build a contractor payments app: contractors with rate and currency, projects with milestones and amounts, timesheets against a project, manager approval of milestones and timesheets, and payout records created automatically when something is approved. Contractors see only their own work and payouts. Approved items can't be edited. Dashboard: waiting for approval, approved but unpaid, paid this month.",
+   "test": "Approve a $2,000 milestone: a $2,000 payout record appears, and the milestone can no longer be edited.",
+   "for": "Company paying contractors",
+   "access": "Team workspace and contractor accounts",
+   "ai": false
+  },
+  {
+   "id": "creator-campaign-marketplace",
+   "title": "Creator campaign marketplace",
+   "collection": "client",
+   "summary": "An open board of paid content campaigns: creators apply, get accepted, deliver, and are paid from a payout ledger.",
+   "prompt": "Build a creator campaign app: brands post campaigns with a brief, budget per post and deadline; creators apply; the brand accepts creators; accepted creators submit a link to their post; the brand approves or asks for changes; approved posts create a payout record. Creators see only campaigns open to them and their own submissions. Dashboard: open campaigns, submissions to review, payouts owed.",
+   "test": "Approve a creator's post: a payout record is created. Another creator can't see that submission.",
+   "for": "Brand or agency",
+   "access": "Brands and creators",
+   "ai": false
+  },
+  {
+   "id": "agent-action-review-gate",
+   "title": "Review gate for AI agent actions",
+   "collection": "developers",
+   "summary": "Your AI agents send proposed actions through the API; rules allow, hold for review or block them.",
+   "prompt": "Build an approval gate for AI agents: agents with an owner and a risk tier, and proposed actions sent through the API with the action type, target and amount. Rules decide on arrival: low-risk actions are allowed, actions above an amount limit go to Review, and blocked action types are refused. Reviewers approve or reject held actions with a reason, and every decision is kept in an append-only log. Dashboard: actions waiting for review, blocked today, approvals by reviewer.",
+   "test": "Send a $5,000 refund action through the API: it waits in Review. A blocked action type is refused at once.",
+   "for": "Team running AI agents",
+   "access": "API and reviewer workspace",
+   "ai": true
+  },
+  {
+   "id": "vulnerability-findings-tracker",
+   "title": "Vulnerability findings tracker",
+   "collection": "developers",
+   "summary": "Import scanner results per client, track findings to closure, and share a report link with each client.",
+   "prompt": "Build a security findings app for a managed security provider: clients, assets, scan imports from CSV, findings with severity, CVE, affected asset and status (open, in progress, accepted risk, fixed), owners and due dates by severity, and accepted risk that needs a manager's approval and a reason. Each client gets a share link to their own report. Dashboard: open criticals, overdue findings, fixed this month by client.",
+   "test": "Mark a finding as accepted risk without a reason: refused. A client link shows only that client's findings.",
+   "for": "Managed security provider",
+   "access": "Team workspace and client links",
+   "ai": false
+  },
+  {
+   "id": "food-delivery-with-drivers",
+   "title": "Food delivery with drivers",
+   "collection": "hospitality",
+   "summary": "Restaurants receive orders, a dispatcher assigns drivers, and drivers update each delivery from their phone.",
+   "prompt": "Build a delivery app for a group of local restaurants: restaurants with menus, customer orders from a public ordering page, a live dispatch board where orders move from new to preparing to ready, drivers assigned to ready orders, and a phone screen for drivers to mark picked up and delivered. Restaurants see only their own orders; drivers see only their own deliveries. Prices always come from the database. Dashboard: orders today, average delivery time, orders by restaurant.",
+   "test": "Mark an order ready: it appears on the dispatch board at once. A driver sees only their own deliveries.",
+   "for": "Local delivery operator",
+   "access": "Public ordering, restaurants and drivers",
+   "ai": false
+  },
+  {
+   "id": "investor-deal-flow",
+   "title": "Investor deal flow",
+   "collection": "platform",
+   "summary": "Startups apply through a form, the team scores them, and promising ones move into due diligence.",
+   "prompt": "Build a deal flow app for an investment fund: a public application form for founders with a pitch deck upload, companies with stage, sector and ask, scoring by partners against criteria, a pipeline from new to screening to diligence to term sheet, and a diligence checklist per company with documents. Only partners can move a company to term sheet. Dashboard: new applications this week, companies in diligence, average score by sector.",
+   "test": "Apply with a pitch deck through the public form, then try to move the company to term sheet as an analyst: refused.",
+   "for": "Investment fund",
+   "access": "Public application form and team workspace",
+   "ai": false
   }
  ]
 }
