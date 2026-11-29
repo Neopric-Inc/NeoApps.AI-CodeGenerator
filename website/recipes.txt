@@ -1,4 +1,4 @@
-# NeoApps.AI recipes (216)
+# NeoApps.AI recipes (240)
 
 Copy a recipe into an AI assistant connected to NeoApps (https://cloud.neoapps.ai/mcp). Web page: https://neoapps.ai/recipes.html
 
@@ -316,6 +316,36 @@ Use the NeoApps connector. Build an Education Intelligence portal for a school o
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
+### CRM for trades and contractors
+
+https://neoapps.ai/recipes.html#r-trades-crm
+
+Leads, site visits, quotes, jobs and follow-ups for a trades business.
+
+Use the NeoApps connector. Build a CRM for a contracting business: leads with source, site visits, quotes with line items and a total, jobs created when a quote is accepted, and follow-up tasks with due dates. A quote can't be changed once sent, only revised. Roles: estimator (their own leads and quotes), office (everything), owner. Dashboard: open quotes value, win rate this quarter, follow-ups overdue.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Fixed asset register and verification
+
+https://neoapps.ai/recipes.html#r-fixed-asset-register
+
+Assets with location, custodian and value, plus yearly verification counts with sign-off.
+
+Use the NeoApps connector. Build a fixed asset app: assets with tag, category, location, custodian, purchase cost and depreciation method, yearly verification counts where staff confirm each asset in their location (found, missing, damaged), and sign-off by finance. Verified records can't be edited. Dashboard: assets not yet verified, missing assets, book value by category.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### AI system register and risk reviews
+
+https://neoapps.ai/recipes.html#r-ai-system-register
+
+List every AI tool in use, its owner, data and risk level, with periodic reviews and approvals.
+
+Use the NeoApps connector. Build an AI governance app: AI systems with owner, vendor, purpose, data used and risk level, risk assessments with a questionnaire, required controls per risk level, and a review that must be approved by the governance lead before a high-risk system goes live. Reviews are due every 6 months with reminders. Dashboard: systems by risk level, reviews overdue, systems waiting for approval.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
 ## Team operations and internal tools
 
 Standups, onboarding, approvals, equipment, on-call and everyday team workflows.
@@ -580,6 +610,26 @@ Acceptance test: Book both duty leads off on Friday. Friday shows a coverage gap
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
+### HR hub for a small company
+
+https://neoapps.ai/recipes.html#r-hr-people-hub
+
+Employees, documents, time off with balances, and onboarding checklists.
+
+Use the NeoApps connector. Build an HR app: employees with department, manager and start date, employee documents, time-off requests with yearly balances (a request can't exceed the remaining balance), approval by the employee's manager, and onboarding checklists for new hires. Employees see only their own records; managers see their team; HR sees everyone and salary fields are hidden from managers. Dashboard: who is off this week, pending requests, new hires this month.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Clock in and out with timesheets
+
+https://neoapps.ai/recipes.html#r-clock-in-out
+
+Staff clock in and out on their phone; managers approve weekly timesheets.
+
+Use the NeoApps connector. Build a time clock app: employees clock in and out from their phone with an optional note, breaks, weekly timesheets that total hours, overtime flagged above 40 hours, and manager approval that locks the week. Employees see only their own entries. Dashboard: who is clocked in now, hours this week by team, timesheets waiting for approval.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
 ## Client services and agencies
 
 Client portals, quotes, timesheets, approvals and document collection.
@@ -834,6 +884,36 @@ Acceptance test: Update a sleeve length at a second fitting. Both dated measurem
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
+### Unpaid invoice follow-up
+
+https://neoapps.ai/recipes.html#r-payment-reminder-tracker
+
+Track unpaid invoices and remind the team when each one needs a follow-up.
+
+Use the NeoApps connector. Build an accounts receivable follow-up app: customers, invoices with amount, due date and status, payments that reduce the balance, and follow-up notes. Every morning, remind the account owner about invoices 7, 14 and 30 days overdue. Customers get a share link to view their open invoices. Dashboard: overdue total, days sales outstanding, collected this month.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Creative proofing and approvals
+
+https://neoapps.ai/recipes.html#r-creative-proofing
+
+Upload versions of a design or video, collect comments and get a client sign-off.
+
+Use the NeoApps connector. Build a proofing app for an agency: projects, assets with versions and files, comments per version, and approval by the client contact through a share link (approve or request changes with a required comment). An approved version can't be edited. Dashboard: assets waiting on clients, average rounds per asset, approvals this week.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Social media content calendar
+
+https://neoapps.ai/recipes.html#r-social-content-calendar
+
+Plan posts per channel, draft them with AI, and route them for client approval before scheduling.
+
+Use the NeoApps connector. Build a social media content app: clients, channels, a content calendar of posts with copy, image and planned date, AI drafts of captions from a brief, and approval by the client through a share link before a post is marked ready. Clients see only their own calendar. Dashboard: posts this week, waiting for approval, published this month. (Publishing to the networks stays manual.)
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
 ## Live boards, maps and 3D
 
 Screens that update for everyone at once: dispatch maps, floor plans, dashboards, games.
@@ -978,6 +1058,16 @@ Use the NeoApps connector. Build a shared whiteboard for workshops. Members crea
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
+### Live housekeeping board
+
+https://neoapps.ai/recipes.html#r-hotel-housekeeping-board
+
+Every room on a floor plan, coloured clean, dirty, inspecting or out of order, updated live.
+
+Use the NeoApps connector. Build a live housekeeping board: floors and rooms drawn as a 2D plan, each room coloured by status (dirty, cleaning, inspecting, clean, out of order), housekeepers who update only the rooms assigned to them from their phone, and supervisors who inspect and release rooms. Changes appear on the front desk screen within a second.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
 ## Small business and field operations
 
 Orders, bookings, job sheets, inspections and inventory.
@@ -1109,6 +1199,96 @@ Lightweight barcode/sku lookup tool for seasonal stockrooms.
 Build “Small Warehouse Bin Location Finder” on NeoApps for a warehouse supervisor. Look up stock by SKU or barcode and show quantities by bin. Limit records and exported data to the owning team. Include a demo with fictional records.
 
 Acceptance test: Place 8 units in A1 and 5 in B2. Scanning the SKU displays both bins and a total of 13.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Small hotel front desk
+
+https://neoapps.ai/recipes.html#r-small-hotel-front-desk
+
+Rooms, reservations, check-in and check-out, guest folios and a housekeeping board.
+
+Use the NeoApps connector. Build a front desk app for a 20-room inn: room types and rooms, guests, reservations with arrival and departure dates (no double booking of a room), check-in and check-out, a folio of charges per stay with a printable bill, and a housekeeping board showing each room as clean, dirty or out of order that updates live. Roles: front desk, housekeeping (sees and updates room status only), manager (rates, reports). Dashboard: arrivals and departures today, occupancy this week, revenue this month.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Local service booking and client manager
+
+https://neoapps.ai/recipes.html#r-local-pro-booking
+
+Clients book a service and time slot from a public page; the pro manages the calendar and client notes.
+
+Use the NeoApps connector. Build a booking app for a solo service business (a tutor, trainer or groomer): services with price and duration, weekly availability, a public booking page where clients pick a service and a free slot and leave contact details, a calendar of bookings with no overlaps, client records with notes and visit history, and statuses booked, done, no-show or cancelled. Dashboard: bookings this week, no-shows this month, revenue this month.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Salon and spa appointments
+
+https://neoapps.ai/recipes.html#r-salon-chair-manager
+
+Stylists, services, appointments and client history, with each stylist seeing only their own day.
+
+Use the NeoApps connector. Build a salon app: stylists, services with duration and price, clients with notes and past services, and appointments per stylist with no overlaps. Stylists see only their own appointments and can mark them done or no-show; the front desk books for everyone. Dashboard: today's appointments per stylist, rebooking rate, revenue this month.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Restaurant daily operations
+
+https://neoapps.ai/recipes.html#r-restaurant-ops-hub
+
+Opening and closing checklists, temperature logs, prep lists and waste, per location.
+
+Use the NeoApps connector. Build a restaurant operations app: locations, opening and closing checklists completed by shift leads, fridge and freezer temperature logs (warn when out of range), daily prep lists, and a waste log with cost. Shift leads see only their own location; the owner sees all. Dashboard: checklists missed this week, temperature warnings, waste cost this month by location.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### QR menu and table orders
+
+https://neoapps.ai/recipes.html#r-digital-menu-and-orders
+
+Guests scan a QR code, browse the menu and send an order to the kitchen screen.
+
+Use the NeoApps connector. Build a QR menu and ordering app: menu categories and items with price, photo, allergens and sold-out switch, tables with a QR code each, a public menu page per table where guests place an order with notes, and a live kitchen screen where orders move from new to preparing to served. Prices always come from the database. Roles: server, kitchen, manager.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Fleet compliance tracker
+
+https://neoapps.ai/recipes.html#r-fleet-compliance
+
+Vehicles, drivers, inspections, licences and service due dates, with reminders before anything expires.
+
+Use the NeoApps connector. Build a fleet compliance app: vehicles with plate, odometer and next service, drivers with licence class and expiry, pre-trip inspections with defects, and service records. Send a reminder 30 days before a licence, registration or service is due, and stop a vehicle with an open critical defect from being marked available. Dashboard: expiring in 30 days, open defects, vehicles out of service.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Security guard operations
+
+https://neoapps.ai/recipes.html#r-security-guard-operations
+
+Sites, shifts, patrol checkpoints, daily activity reports and incidents for a guard company.
+
+Use the NeoApps connector. Build a security operations app: client sites, guard shifts, patrol rounds with checkpoints logged with time and notes, daily activity reports, and incident reports with severity and photos. Guards see only their own shifts and sites; supervisors see their region; clients get a share link to their site's reports. Dashboard: missed checkpoints today, open incidents, shift coverage this week.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Vehicle transport office
+
+https://neoapps.ai/recipes.html#r-auto-transport-office
+
+Orders, carriers, pickups and deliveries for a car shipping broker, on a live dispatch board.
+
+Use the NeoApps connector. Build an office app for a vehicle transport broker: customers, orders with pickup and delivery addresses, vehicles on each order, carriers with insurance expiry, dispatch of an order to a carrier with a carrier price and a customer price, and statuses booked, dispatched, picked up and delivered on a live board. A carrier with expired insurance can't be dispatched. Dashboard: orders by status, margin this month, insurance expiring soon.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Recipe costing and nutrition labels
+
+https://neoapps.ai/recipes.html#r-recipe-nutrition-labels
+
+Ingredients with cost and nutrition per 100 g; recipes calculate cost per serving, nutrition and allergens.
+
+Use the NeoApps connector. Build a recipe app for a small food business: ingredients with cost per kg, nutrition per 100 g and allergens, recipes with ingredient quantities and servings, and a recipe page that calculates cost per serving, nutrition per serving and the list of allergens. Changing an ingredient's cost updates every recipe. Dashboard: recipes with the highest cost per serving.
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
@@ -1356,6 +1536,26 @@ Acceptance test: Render two $30 units and a $10 fee. The PDF lists both lines an
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
+### Candidate assessments
+
+https://neoapps.ai/recipes.html#r-candidate-assessments
+
+Send a short test to candidates by link, score it, and compare candidates for a role.
+
+Use the NeoApps connector. Build a candidate assessment app: roles, assessments with questions, a share link per candidate to answer without an account, scoring by reviewers against a rubric, and a comparison of candidates per role. Reviewers see only the roles they are assigned to. Dashboard: assessments sent, completed and average score per role.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Company spend tracker
+
+https://neoapps.ai/recipes.html#r-spend-analytics
+
+Import card and bank transactions, categorise them, and see spend by vendor and team.
+
+Use the NeoApps connector. Build a spend tracking app: import card and bank transactions from CSV, vendors, categories and teams, rules that suggest a category by vendor, monthly budgets per team (warn when over), and receipts attached to transactions. Team leads see only their team's spend. Dashboard: spend this month by category, top vendors, teams over budget.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
 ## AI agents
 
 Assistants that read documents, draft, qualify and follow up, with people approving.
@@ -1497,6 +1697,16 @@ https://neoapps.ai/recipes.html#r-document-assistant-agent
 Answer questions about approved documents with source-linked responses.
 
 Use the NeoApps connector. Build a document assistant agent for an approved knowledge collection. Support document owners, versions, access policies, search, answers with page-level citations where available, and feedback when an answer is wrong or sources conflict. Check permissions before retrieval and never invent missing information. If document parsing or semantic search is not currently available, build the governed collection and clearly label the limitation.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### AI document library
+
+https://neoapps.ai/recipes.html#r-ai-document-library
+
+Upload contracts and policies, ask questions across them, and track review dates.
+
+Use the NeoApps connector. Build a document management app with AI: folders, documents with owner, type and review date, uploads that are indexed for questions, an assistant that answers questions across the documents with citations, and reminders 30 days before a document's review date. Departments see only their own folders. Dashboard: documents due for review, uploads this month.
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
@@ -1916,6 +2126,16 @@ Acceptance test: Award 3 and 2 points over two rounds. The team has 5 points and
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
+### Online course academy
+
+https://neoapps.ai/recipes.html#r-course-academy
+
+Courses, lessons, quizzes and progress tracking for learners, with certificates.
+
+Use the NeoApps connector. Build an online learning app: courses with modules and lessons (text, video links and files), quizzes with a pass mark, enrolments, learner progress per lesson, and a certificate number when a learner completes a course. Learners see only their own progress; instructors see their courses; admins see everything. Dashboard: active learners, completion rate per course, quiz pass rate.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
 ## Platform and SaaS ideas
 
 Bigger products: CRMs, ERPs, operating systems for a company, SaaS you can sell.
@@ -2087,6 +2307,26 @@ https://neoapps.ai/recipes.html#r-ai-company-operating-system
 Bring company knowledge, AI workers, workflows and apps into one governed workspace.
 
 Use the NeoApps connector. Create a phased AI Company Operating System with company intelligence, permissioned knowledge, institutional memory, AI workers, a workflow studio, full-stack application generation, deployment and sharing, and a business dashboard. Include department workspaces, worker tools and limits, approval gates, workflow execution history, app usage, and operating costs where supported. Begin with a capability map against this repository; ship a coherent MVP and label all unsupported pillars as future work.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### B2B deal pipeline with approvals
+
+https://neoapps.ai/recipes.html#r-b2b-deal-pipeline
+
+Accounts, contacts, deals by stage, and discount approval above a limit.
+
+Use the NeoApps connector. Build a B2B sales pipeline: accounts, contacts, deals with stage, amount and close date, activities, and a discount field. Discounts above 15% need a sales manager's approval before the deal can move to Contract. Reps see only their own deals; managers see their team's. Dashboard: pipeline by stage, deals closing this month, win rate.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Local multi-vendor marketplace
+
+https://neoapps.ai/recipes.html#r-multi-vendor-marketplace
+
+Vendors list products, shoppers order from a public store, and each vendor fulfils their own orders.
+
+Use the NeoApps connector. Build a local marketplace: vendors with their own products, prices and stock, a public storefront where shoppers browse and place orders, order lines split by vendor, and vendor fulfilment statuses. Vendors see only their own products and orders; the marketplace admin sees everything and approves new vendors. Prices and totals always come from the database. Dashboard: orders today, sales by vendor, low stock.
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
