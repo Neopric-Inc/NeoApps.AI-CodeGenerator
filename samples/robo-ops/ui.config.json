@@ -1,0 +1,496 @@
+{
+  "appName": "RoboOps",
+  "tagline": "Your robot fleet, incidents and model releases, live",
+  "theme": {
+    "primary": "#0f766e"
+  },
+  "menu": [
+    {
+      "label": "Operations",
+      "items": [
+        "robots",
+        "incidents",
+        "deployments"
+      ]
+    },
+    {
+      "label": "Releases",
+      "items": [
+        "model_versions",
+        "test_runs"
+      ]
+    },
+    {
+      "label": "Site",
+      "items": [
+        "zones"
+      ]
+    },
+    {
+      "label": "Admin",
+      "items": [
+        "audit_logs"
+      ]
+    }
+  ],
+  "roles": {
+    "Operator": {
+      "zones": "r",
+      "robots": "ru",
+      "incidents": "cr",
+      "model_versions": "r",
+      "test_runs": "r",
+      "deployments": "r"
+    },
+    "Test Engineer": {
+      "zones": "r",
+      "robots": "r",
+      "incidents": "ru",
+      "model_versions": "ru",
+      "test_runs": "crud",
+      "deployments": "r"
+    },
+    "ML Engineer": {
+      "zones": "r",
+      "robots": "r",
+      "incidents": "r",
+      "model_versions": "cru",
+      "test_runs": "r",
+      "deployments": "r"
+    },
+    "Safety Lead": {
+      "zones": "r",
+      "robots": "ru",
+      "incidents": "ru",
+      "model_versions": "ru",
+      "test_runs": "r",
+      "deployments": "cru",
+      "audit_logs": "r"
+    },
+    "Program Manager": {
+      "*": "crud",
+      "audit_logs": "r"
+    }
+  },
+  "editableFields": {
+    "Operator": {
+      "robots": [
+        "robot_status",
+        "battery_pct"
+      ]
+    },
+    "Test Engineer": {
+      "model_versions": [
+        "pass_rate",
+        "scenarios_run"
+      ],
+      "incidents": [
+        "incident_status",
+        "root_cause"
+      ]
+    },
+    "ML Engineer": {
+      "model_versions": [
+        "release_status",
+        "notes"
+      ]
+    },
+    "Safety Lead": {
+      "model_versions": [
+        "release_status",
+        "notes"
+      ],
+      "incidents": [
+        "incident_status",
+        "root_cause"
+      ],
+      "robots": [
+        "robot_status"
+      ]
+    }
+  },
+  "lifecycles": {
+    "incidents": {
+      "column": "incident_status",
+      "initial": [
+        "Open"
+      ],
+      "adminBypass": false,
+      "transitions": [
+        {
+          "from": "Open",
+          "to": "Investigating",
+          "roles": [
+            "Test Engineer",
+            "Safety Lead",
+            "Program Manager"
+          ]
+        },
+        {
+          "from": [
+            "Open",
+            "Investigating"
+          ],
+          "to": "Closed",
+          "roles": [
+            "Test Engineer",
+            "Program Manager"
+          ],
+          "check": {
+            "column": "severity",
+            "ne": "Safety stop",
+            "message": "only a Safety Lead can close a safety stop"
+          }
+        },
+        {
+          "from": [
+            "Open",
+            "Investigating"
+          ],
+          "to": "Closed",
+          "roles": [
+            "Safety Lead"
+          ]
+        },
+        {
+          "from": "Closed",
+          "to": "Open",
+          "roles": [
+            "Safety Lead",
+            "Program Manager"
+          ]
+        }
+      ]
+    },
+    "model_versions": {
+      "column": "release_status",
+      "initial": [
+        "Draft"
+      ],
+      "adminBypass": false,
+      "transitions": [
+        {
+          "from": "Draft",
+          "to": "Candidate",
+          "roles": [
+            "ML Engineer",
+            "Program Manager"
+          ]
+        },
+        {
+          "from": "Candidate",
+          "to": "Approved",
+          "roles": [
+            "Safety Lead"
+          ],
+          "check": {
+            "column": "pass_rate",
+            "gte": 95,
+            "message": "the regression pass rate must be at least 95%"
+          }
+        },
+        {
+          "from": "Candidate",
+          "to": "Draft",
+          "roles": [
+            "ML Engineer",
+            "Safety Lead"
+          ]
+        },
+        {
+          "from": "Approved",
+          "to": "Retired",
+          "roles": [
+            "Safety Lead",
+            "Program Manager"
+          ]
+        }
+      ]
+    }
+  },
+  "allowedReferences": [
+    {
+      "table": "deployments",
+      "column": "model_version_id",
+      "targetWhere": {
+        "release_status": "Approved"
+      },
+      "message": "Only approved model versions can be deployed to robots."
+    }
+  ],
+  "immutable": {
+    "incidents": [
+      "severity",
+      "robot_id"
+    ],
+    "test_runs": [
+      "*"
+    ],
+    "audit_logs": [
+      "*"
+    ]
+  },
+  "numbering": {
+    "incidents": {
+      "column": "incident_number",
+      "pattern": "INC-{yyyy}-{seq:4}"
+    }
+  },
+  "audit": {
+    "table": "audit_logs"
+  },
+  "live": {
+    "rooms": {
+      "fleet": "members"
+    },
+    "tables": {
+      "robots": "fleet",
+      "incidents": "fleet",
+      "model_versions": "fleet",
+      "deployments": "fleet"
+    },
+    "maxPeers": 40
+  },
+  "dashboard": {
+    "cards": [
+      {
+        "table": "incidents",
+        "label": "Open safety stops",
+        "where": {
+          "severity": "Safety stop",
+          "incident_status": {
+            "notEqual": "Closed"
+          }
+        }
+      },
+      {
+        "table": "robots",
+        "label": "Robots running",
+        "where": {
+          "robot_status": "Running"
+        }
+      },
+      {
+        "table": "model_versions",
+        "label": "Releases awaiting approval",
+        "where": {
+          "release_status": "Candidate"
+        }
+      }
+    ]
+  },
+  "tables": {
+    "zones": {
+      "label": "Zones",
+      "singular": "Zone",
+      "icon": "grid_view",
+      "displayField": "zone_name",
+      "fields": {
+        "zone_kind": {
+          "widget": "select",
+          "options": [
+            "Warehouse",
+            "Assembly",
+            "Charging",
+            "Test track",
+            "Inspection"
+          ]
+        }
+      }
+    },
+    "robots": {
+      "label": "Robots",
+      "singular": "Robot",
+      "icon": "precision_manufacturing",
+      "displayField": "robot_code",
+      "fields": {
+        "robot_type": {
+          "widget": "select",
+          "options": [
+            "AMR",
+            "Autonomous forklift",
+            "Robot arm"
+          ]
+        },
+        "robot_status": {
+          "widget": "select",
+          "options": [
+            "Running",
+            "Charging",
+            "Idle",
+            "Maintenance"
+          ],
+          "colors": {
+            "Running": "info",
+            "Charging": "success",
+            "Idle": "default",
+            "Maintenance": "warning"
+          }
+        }
+      },
+      "listColumns": [
+        "robot_code",
+        "robot_type",
+        "zone_id",
+        "robot_status",
+        "battery_pct"
+      ]
+    },
+    "model_versions": {
+      "label": "Model versions",
+      "singular": "Model version",
+      "icon": "model_training",
+      "displayField": "version_label",
+      "fields": {
+        "task": {
+          "widget": "select",
+          "options": [
+            "Navigation",
+            "Perception",
+            "Grasping"
+          ]
+        },
+        "release_status": {
+          "widget": "select",
+          "options": [
+            "Draft",
+            "Candidate",
+            "Approved",
+            "Retired"
+          ],
+          "colors": {
+            "Draft": "default",
+            "Candidate": "warning",
+            "Approved": "success",
+            "Retired": "default"
+          }
+        },
+        "notes": {
+          "widget": "textarea"
+        }
+      },
+      "listColumns": [
+        "model_name",
+        "version_label",
+        "task",
+        "release_status",
+        "pass_rate",
+        "scenarios_run"
+      ]
+    },
+    "test_runs": {
+      "label": "Test runs",
+      "singular": "Test run",
+      "icon": "science",
+      "displayField": "suite",
+      "fields": {
+        "suite": {
+          "widget": "select",
+          "options": [
+            "Simulation regression",
+            "Hardware-in-the-loop",
+            "Field trial"
+          ]
+        },
+        "result_status": {
+          "widget": "select",
+          "options": [
+            "Passed",
+            "Failed"
+          ],
+          "colors": {
+            "Passed": "success",
+            "Failed": "error"
+          }
+        }
+      },
+      "listColumns": [
+        "model_version_id",
+        "suite",
+        "scenarios",
+        "passed",
+        "result_status",
+        "run_date"
+      ]
+    },
+    "incidents": {
+      "label": "Incidents",
+      "singular": "Incident",
+      "icon": "report",
+      "displayField": "title",
+      "fields": {
+        "severity": {
+          "widget": "select",
+          "options": [
+            "Safety stop",
+            "Fault",
+            "Observation"
+          ],
+          "colors": {
+            "Safety stop": "error",
+            "Fault": "warning",
+            "Observation": "info"
+          }
+        },
+        "incident_status": {
+          "widget": "select",
+          "options": [
+            "Open",
+            "Investigating",
+            "Closed"
+          ],
+          "colors": {
+            "Open": "error",
+            "Investigating": "warning",
+            "Closed": "success"
+          }
+        },
+        "details": {
+          "widget": "textarea"
+        },
+        "root_cause": {
+          "widget": "textarea"
+        }
+      },
+      "listColumns": [
+        "incident_number",
+        "title",
+        "robot_id",
+        "severity",
+        "incident_status",
+        "modifiedAt"
+      ]
+    },
+    "deployments": {
+      "label": "Deployments",
+      "singular": "Deployment",
+      "icon": "rocket_launch",
+      "displayField": "deployed_on",
+      "fields": {
+        "deployment_status": {
+          "widget": "select",
+          "options": [
+            "Active",
+            "Rolled back"
+          ],
+          "colors": {
+            "Active": "success",
+            "Rolled back": "default"
+          }
+        }
+      },
+      "listColumns": [
+        "robot_id",
+        "model_version_id",
+        "deployed_on",
+        "deployment_status"
+      ]
+    },
+    "audit_logs": {
+      "label": "Audit log",
+      "singular": "Audit entry",
+      "icon": "history",
+      "displayField": "action_code"
+    }
+  }
+}
