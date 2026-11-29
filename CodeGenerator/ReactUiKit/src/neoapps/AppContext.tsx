@@ -87,7 +87,13 @@ export const AppProvider: React.FC<{ children?: React.ReactNode }> = ({ children
   const tables = useMemo(() => {
     const all = resolveAll(schema, config);
     // columns hidden from this role by the API are left out of lists, forms and detail pages
-    for (const [t, cols] of Object.entries(me?.hidden_fields || {})) {
+    const hidden: Record<string, string[]> = { ...(me?.hidden_fields || {}) };
+    // tenant users never choose their tenant: the server sets the tenancy column from their sign-in
+    if (me?.tenancy && me.tenant_id != null && me.tenant_column) {
+      const col = me.tenant_column;
+      for (const [t, r] of Object.entries(all)) if (r.fields[col] && r.primaryKey !== col) hidden[t] = [...(hidden[t] || []), col];
+    }
+    for (const [t, cols] of Object.entries(hidden)) {
       const r = all[t];
       if (!r || !cols.length) continue;
       const hide = new Set(cols);

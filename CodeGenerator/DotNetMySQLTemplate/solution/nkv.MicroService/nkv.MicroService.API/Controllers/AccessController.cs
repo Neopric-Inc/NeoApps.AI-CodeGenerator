@@ -84,6 +84,7 @@ namespace nkv.MicroService.API.Controllers
                 is_platform = DataTenant == null && DataGuard.Current?.Unassigned != true,
                 tenancy = DataGuard.TenancyEnabled,
                 tenant_table = DataGuard.TenantTable,
+                tenant_column = DataGuard.TenancyEnabled ? DataGuard.TenantColumn : null, // set by the server for tenant users: forms leave it out
                 is_admin = IsAdmin,
                 language = UserLanguage.Get(conn, UserId),
                 permissions,

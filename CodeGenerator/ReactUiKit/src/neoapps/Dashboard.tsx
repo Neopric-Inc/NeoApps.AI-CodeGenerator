@@ -96,7 +96,7 @@ export const Dashboard: React.FC = () => {
 
   const display = (value: number | null, card: DashboardCard) => {
     if (value === null) return "—";
-    return card.format === "currency" ? formatMoney(value, card.currencyCode || "INR") : value.toLocaleString(language());
+    return card.format === "currency" ? formatMoney(value, card.currencyCode || "USD") : value.toLocaleString(language());
   };
 
   return (

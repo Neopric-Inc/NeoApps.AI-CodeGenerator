@@ -112,7 +112,7 @@ export const ShareDialog: React.FC<{ table: ResolvedTable; recordId?: any; open:
 
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="sm">
-      <DialogTitle>{isRecord ? t("Share this {item}", { item: lower(table.singular) }) : t("Share a {item} form", { item: lower(table.singular) })}</DialogTitle>
+      <DialogTitle>{isRecord ? t("Share this {item}", { item: lower(table.singular) }) : t("Share the {item} form", { item: lower(table.singular) })}</DialogTitle>
       <DialogContent dividers>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
           {isRecord

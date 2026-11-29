@@ -216,7 +216,7 @@ namespace {projectName}.API.Controllers
                 return ApiHardening.Error(this, ex);
             }
         }
-        [CheckPermission("{tableName}", "Post")]
+        [CheckPermission("{tableName}", "Get")]
         [HttpPost]
         [Route(APIEndpoint.DefaultRoute + "/filter")]
         /// <summary>Rows matching every filter (or any, with andOr=OR); searchKey also limits them to rows containing that text, like /search. With a searchKey the filter list may be empty.</summary>
