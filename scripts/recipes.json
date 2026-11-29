@@ -1,0 +1,2051 @@
+{
+ "collections": [
+  {
+   "id": "industry",
+   "name": "Industry apps",
+   "description": "Portals and workflows for healthcare, legal, finance, engineering, government and manufacturing."
+  },
+  {
+   "id": "team",
+   "name": "Team operations and internal tools",
+   "description": "Standups, onboarding, approvals, equipment, on-call and everyday team workflows."
+  },
+  {
+   "id": "client",
+   "name": "Client services and agencies",
+   "description": "Client portals, quotes, timesheets, approvals and document collection."
+  },
+  {
+   "id": "live",
+   "name": "Live boards, maps and 3D",
+   "description": "Screens that update for everyone at once: dispatch maps, floor plans, dashboards, games."
+  },
+  {
+   "id": "field",
+   "name": "Small business and field operations",
+   "description": "Orders, bookings, job sheets, inspections and inventory."
+  },
+  {
+   "id": "data",
+   "name": "Data, research and AI utilities",
+   "description": "Cleaning data, tagging interviews, surveys, prompt libraries and reports."
+  },
+  {
+   "id": "agents",
+   "name": "AI agents",
+   "description": "Assistants that read documents, draft, qualify and follow up, with people approving."
+  },
+  {
+   "id": "nonprofit",
+   "name": "Nonprofit operations",
+   "description": "Grants, volunteers, donors, programs and outreach."
+  },
+  {
+   "id": "education",
+   "name": "Education, communities and events",
+   "description": "Classes, clubs, sign-ups, workshops and event days."
+  },
+  {
+   "id": "platform",
+   "name": "Platform and SaaS ideas",
+   "description": "Bigger products: CRMs, ERPs, operating systems for a company, SaaS you can sell."
+  },
+  {
+   "id": "personal",
+   "name": "Personal and everyday life",
+   "description": "Trips, budgets, households, hobbies and family logistics."
+  },
+  {
+   "id": "developers",
+   "name": "Open-source samples for developers",
+   "description": "Reference apps and patterns from the open-source generator."
+  }
+ ],
+ "recipes": [
+  {
+   "id": "live-press-floor-board",
+   "title": "Live press-floor board",
+   "collection": "industry",
+   "summary": "Every press on a 2D or 3D floor plan, coloured by status: running, set-up, down or quality hold. A change shows on every screen within a second.",
+   "prompt": "Build a live production floor board: every injection molding press drawn on a 2D or 3D floor plan, coloured by its status (running, set-up, down, quality hold). Click a press to see the job, mold and part running on it and today's set-up queue. Status changes must appear on every screen within a second. Roles: operator (updates their press), set-up technician, quality (places and releases quality holds), plant manager."
+  },
+  {
+   "id": "mold-and-tooling-tracker",
+   "title": "Mold and tooling tracker",
+   "collection": "industry",
+   "summary": "Where each mold is stored, shot counts, maintenance due and repair history, with reminders before maintenance is due.",
+   "prompt": "Build a mold and tooling tracker: each mold with its storage location, the parts and presses it runs on, shot count, maintenance interval and repair history. Send a reminder to the toolroom when a mold is close to its maintenance count, and keep a log of every repair."
+  },
+  {
+   "id": "setup-sheets-with-change-control",
+   "title": "Setup sheets with change control",
+   "collection": "industry",
+   "summary": "Process settings per part and press, with revisions, approvals and an audit trail. Released sheets can't be edited, only revised.",
+   "prompt": "Build a process setup sheet app: setup sheets per part and press with process settings and notes, a review and approval step by the process engineer and quality, revision letters, released sheets that can't be edited (only revised), and a full audit history of who changed and approved what."
+  },
+  {
+   "id": "customer-launch-portal",
+   "title": "Customer launch portal",
+   "collection": "industry",
+   "summary": "Each customer sees only their own parts, trial results and approval documents, and can comment or approve.",
+   "prompt": "Build a customer launch portal for new part programs: each part with its milestones, trial runs, sample results and approval documents. Customers sign in and see only their own parts, can download documents and approve or comment. Our team tracks every launch on a dashboard."
+  },
+  {
+   "id": "quote-intake-with-a-3d-view",
+   "title": "Quote intake with a 3D view",
+   "collection": "industry",
+   "summary": "Customers send part files and requirements through a shared form; the team reviews the 3D model in the browser and builds the quote.",
+   "prompt": "Build a quote request app: customers fill in a shared form with part details, annual volume and material, and upload STEP files. Our team sees each request with a 3D view of the part in the browser, assigns an estimator, and tracks the quote from received to sent to won or lost."
+  },
+  {
+   "id": "machine-data-from-your-erp",
+   "title": "Machine data from your ERP",
+   "collection": "industry",
+   "summary": "Bring production and machine data from the system you already run into the same app, on a schedule, so boards and dashboards stay current.",
+   "prompt": "Connect to our existing ERP database and bring in production orders, parts and machine data every 15 minutes, read-only, so our floor board and dashboards stay current without retyping anything, and tell me which tables you will read."
+  },
+  {
+   "id": "patient-intake-portal",
+   "title": "Patient Intake Portal",
+   "collection": "industry",
+   "summary": "Clinic, MSK, mental health, referral and research intake workflows.",
+   "prompt": "Build a patient intake portal for a clinic. Include configurable intake forms, referral and patient records, consent, document uploads, assessment status, clinician review, follow-up tasks, and a patient-facing status view. Support musculoskeletal, mental health, and clinical research intake as configurable workflows. Define patient, clinician, intake coordinator, and administrator access. Use fictional data and make clinical decisions remain with qualified staff."
+  },
+  {
+   "id": "legal-intake-case-portal",
+   "title": "Legal Intake & Case Portal",
+   "collection": "industry",
+   "summary": "Matter intake for personal injury, IME and legal aid teams.",
+   "prompt": "Build a secure legal intake and case portal for a small firm. Include prospective-client intake, matter types for personal injury, independent medical examinations, and legal aid, conflict-check status, document collection, assigned staff, matter timeline, deadlines, client updates, and review queues. Separate each firm's workspace and restrict client access to their own matter. Keep legal advice and case decisions under lawyer review."
+  },
+  {
+   "id": "engineering-assessment-portal",
+   "title": "Engineering Assessment Portal",
+   "collection": "industry",
+   "summary": "Transport design reviews, asset-condition inspections and safety audits.",
+   "prompt": "Build an engineering assessment portal for infrastructure teams. Support transport design submissions, reviewer assignments, structured technical comments, document versions, field asset-condition inspections, safety-audit findings, corrective actions, and sign-off history. Let teams configure assessment criteria and attach evidence to findings. Distinguish AI-generated summaries from engineer-approved conclusions."
+  },
+  {
+   "id": "sr-ed-documentation-app",
+   "title": "SR&ED Documentation App",
+   "collection": "industry",
+   "summary": "Software and manufacturing R&D evidence, including consultant multi-client work.",
+   "prompt": "Build an SR&ED documentation app for consultants and client firms. Manage organizations, tax years, projects, technical uncertainties, work activities, staff time, costs, supporting documents, evidence requests, review comments, and claim readiness. Support software-company and manufacturing-process R&D workflows, with consultants managing separate client workspaces. Keep extracted facts linked to source documents and require an expert to approve claim content."
+  },
+  {
+   "id": "personal-finance-app",
+   "title": "Personal Finance App",
+   "collection": "industry",
+   "summary": "Personal financial health, advisor workspaces and credit-union wellness.",
+   "prompt": "Build a personal finance application for individuals, financial advisors, or a credit-union wellness program. Track accounts, income, spending categories, budgets, savings goals, cash flow, and user-entered financial milestones. Provide clear summaries and configurable reminders. Do not connect to banks unless a supported integration is confirmed; do not present investment, lending, or financial advice as authoritative."
+  },
+  {
+   "id": "research-data-collection-tool",
+   "title": "Research Data Collection Tool",
+   "collection": "industry",
+   "summary": "Structured study forms, participant tracking and reviewable data exports.",
+   "prompt": "Build a research data collection tool for a university study team. Support studies, protocols, participant codes, consent status, visits, configurable forms, validation rules, data-review queues, corrections, and controlled exports. Separate identifying information from research records where practical, restrict access by study role, and keep a change history. Use synthetic data and document any privacy controls the platform does not provide."
+  },
+  {
+   "id": "mental-health-intake-monitoring",
+   "title": "Mental Health Intake & Monitoring",
+   "collection": "industry",
+   "summary": "Private-practice and university counseling intake and follow-up.",
+   "prompt": "Build a mental health intake and monitoring portal for a private practice or university counseling service. Include consent, referral source, intake forms, appointment and follow-up status, staff notes, configurable check-ins, risk-escalation tasks, and a client-facing portal. Minimize sensitive data, enforce strict role access, and do not diagnose, recommend treatment, or make crisis decisions; route those matters to qualified staff using the organization's approved process."
+  },
+  {
+   "id": "compliance-audit-workflow",
+   "title": "Compliance Audit Workflow",
+   "collection": "industry",
+   "summary": "Regulatory inspections, evidence, findings and corrective-action follow-up.",
+   "prompt": "Build a compliance audit workflow for a regulated organization. Create audit programs, requirement libraries, schedules, checklists, evidence records, findings, severity, corrective-action owners, due dates, approvals, and closure verification. Include an audit trail and dashboards for overdue items. Keep regulatory requirements configurable and require qualified reviewers to approve findings and compliance status."
+  },
+  {
+   "id": "vendor-qualification-app",
+   "title": "Vendor Qualification App",
+   "collection": "industry",
+   "summary": "Manufacturing supplier onboarding and supply-chain qualification.",
+   "prompt": "Build a vendor qualification app for a manufacturer. Manage supplier profiles, locations, product categories, onboarding questionnaires, certifications, insurance documents, risk-review notes, approvals, renewal dates, corrective actions, and qualification status. Support separate internal roles for procurement, quality, and approvers. Do not invent supplier-risk scores; make review criteria visible and decisions human-approved."
+  },
+  {
+   "id": "student-intake-support-portal",
+   "title": "Student Intake & Support Portal",
+   "collection": "industry",
+   "summary": "Admissions, wellbeing, accessibility and student-service requests.",
+   "prompt": "Build a student intake and support portal for a college or university. Support admissions and service requests, accessibility accommodation intake, wellbeing referrals, document checklists, assigned advisors, private notes, follow-up tasks, and student-visible status. Separate sensitive counseling information from general academic records and restrict access by role. Keep accommodations and support decisions with authorized staff."
+  },
+  {
+   "id": "loan-credit-assessment-workflow",
+   "title": "Loan & Credit Assessment Workflow",
+   "collection": "industry",
+   "summary": "Collect applications and evidence for human underwriting review.",
+   "prompt": "Build a loan and credit assessment workflow for a community lender. Track applicants, applications, requested products, required documents, verification steps, reviewer assignments, conditions, decisions, and customer communications. Make the lender's criteria configurable and keep scoring transparent. Do not make credit decisions automatically; require an authorized underwriter to approve or decline and keep a decision audit trail."
+  },
+  {
+   "id": "contract-review-workspace",
+   "title": "Contract Review Workspace",
+   "collection": "industry",
+   "summary": "Organize contracts, extracted obligations, review comments and approvals.",
+   "prompt": "Build a contract review workspace for an in-house legal team. Track counterparties, contract versions, key dates, clauses, obligations, owners, renewal reminders, review comments, and approval status. If document extraction is available, link each extracted term to its source page and require a lawyer to verify it. Do not provide legal advice or change a signed contract automatically."
+  },
+  {
+   "id": "benefits-services-navigator",
+   "title": "Benefits & Services Navigator",
+   "collection": "industry",
+   "summary": "Help applicants and caseworkers organize services, documents and renewals.",
+   "prompt": "Build a benefits and services navigator for a community organization. Maintain a configurable directory of programs, applicant and household profiles, application checklists, supporting documents, referrals, follow-ups, and renewal reminders. Give caseworkers a workload view and let applicants see only their own status. Present requirements as program information, not a final eligibility decision; a caseworker confirms eligibility and submission."
+  },
+  {
+   "id": "regulatory-inspection-management",
+   "title": "Regulatory Inspection Management",
+   "collection": "industry",
+   "summary": "Plan inspections, record evidence and track official corrective actions.",
+   "prompt": "Build a regulatory inspection management app for an inspection team. Configure inspection types, jurisdictions, sites, schedules, inspectors, checklists, evidence, findings, notices, response deadlines, appeals, and closure approvals. Preserve the official record and restrict decision authority to designated officials. Keep regulations and templates versioned and administrator-maintained."
+  },
+  {
+   "id": "canadian-algorithmic-impact-assessment-aia",
+   "title": "Canadian Algorithmic Impact Assessment (AIA)",
+   "collection": "industry",
+   "summary": "Track the AIA questionnaire, evidence, mitigation and responsible approvals.",
+   "prompt": "Build a Canadian Algorithmic Impact Assessment workspace for a public-sector team. Organize AI system profiles, assessment questionnaire versions, answer owners, evidence links, impact categories, mitigation actions, review comments, approvals, and reassessment dates. Make scoring and guidance configurable to the team's official framework version. Do not claim an official determination; retain human accountability and a traceable assessment history."
+  },
+  {
+   "id": "engineering-data-intelligence",
+   "title": "Engineering Data Intelligence",
+   "collection": "industry",
+   "summary": "Connect project records and field measurements to reviewable insights.",
+   "prompt": "Build an engineering data intelligence portal for a consulting firm. Organize projects, assets, drawings, inspection measurements, design submissions, issues, source documents, and expert-reviewed insights. Let teams search by project and asset, compare observations over time, and route anomalies for review. Cite source records for generated summaries and do not treat an AI observation as an engineering conclusion."
+  },
+  {
+   "id": "manufacturing-safety-management",
+   "title": "Manufacturing Safety Management",
+   "collection": "industry",
+   "summary": "Manage hazards, incidents, inspections, training and corrective action.",
+   "prompt": "Build a manufacturing safety management app. Track facilities, production areas, hazards, near misses, incidents, inspections, training completion, corrective actions, owners, and deadlines. Provide role-specific dashboards and trend reports with configurable classifications. Protect worker information, preserve incident history, and require safety professionals to approve severity and closure decisions."
+  },
+  {
+   "id": "fieldops-360-field-service-saas",
+   "title": "FieldOps 360 Field Service SaaS",
+   "collection": "industry",
+   "summary": "Complete HVAC and electrical service operations from dispatch through invoicing.",
+   "prompt": "Build FieldOps 360, a field-service management SaaS for an HVAC and electrical maintenance company. Support System Administrator, Operations Manager, Dispatcher, Field Technician, Inventory Manager, and Accountant roles. Include dashboards, customers and service locations, equipment, work orders, dispatch calendar with conflict detection, mobile technician checklists and sign-off, inventory and parts transactions, estimates, invoices, recurring maintenance, and operational reports. Enforce the lifecycle Draft → Scheduled → Assigned → In Progress → Completed → Invoiced. Every work order belongs to a customer and location; technicians see only assigned jobs; prevent invoicing incomplete work and negative inventory unless an authorized override is recorded. Enforce permissions in the backend and preserve change history."
+  },
+  {
+   "id": "medical-records-intelligence",
+   "title": "Medical Records Intelligence",
+   "collection": "industry",
+   "summary": "Review clinical records with evidence-linked summaries for qualified clinicians.",
+   "prompt": "Build a medical records intelligence workspace for a clinical team. Organize patient records, document versions, review assignments, chronology, extracted facts with page references, missing-record requests, and clinician-approved summaries. Apply least-privilege access and use synthetic data in development. Do not diagnose, recommend treatment, or make care decisions; require qualified clinician review for every generated summary."
+  },
+  {
+   "id": "legal-case-intelligence",
+   "title": "Legal Case Intelligence",
+   "collection": "industry",
+   "summary": "Create matter chronologies and document findings with traceable citations.",
+   "prompt": "Build a legal case intelligence workspace for lawyers and case teams. Manage matters, documents, source-linked extracted facts, chronology, entities, issues, assignments, review comments, and approved case summaries. Surface contradictions and missing evidence without deciding their legal significance. Keep privileged material access-controlled and require a lawyer to verify all AI outputs."
+  },
+  {
+   "id": "construction-project-os",
+   "title": "Construction Project OS",
+   "collection": "industry",
+   "summary": "Coordinate projects, contractors, work, documents, equipment and approvals.",
+   "prompt": "Build a Construction Project OS for owners, general contractors, subcontractors, and field teams. Track projects, sites, contractors, submittals, drawings, RFIs, work packages, equipment, safety inspections, change requests, schedules, approvals, and closeout documents. Enforce project-specific access and maintain versioned records. Begin with the workflows the generator can support and list integrations such as scheduling or accounting separately."
+  },
+  {
+   "id": "recruitment-intelligence",
+   "title": "Recruitment Intelligence",
+   "collection": "industry",
+   "summary": "Manage candidates, job pipelines and structured human-reviewed screening.",
+   "prompt": "Build a recruitment intelligence platform for a hiring team. Manage job requisitions, candidate profiles, applications, interview stages, structured notes, skills evidence, scheduling tasks, and hiring decisions. Make evaluation criteria visible and configurable, protect candidate data, and require human review for screening and selection. Do not infer protected characteristics or automatically reject candidates."
+  },
+  {
+   "id": "real-estate-intelligence",
+   "title": "Real Estate Intelligence",
+   "collection": "industry",
+   "summary": "Manage properties, maintenance, leasing workflows and tenant portals.",
+   "prompt": "Build a real estate intelligence app for property managers. Track properties, units, owners, tenants, leases, documents, maintenance requests, inspections, vendors, payments status, renewals, and tenant communications. Provide owner and tenant portals with strict record access. Do not send notices, charge payments, or make legal or credit decisions without authorized approval."
+  },
+  {
+   "id": "manufacturing-operations-os",
+   "title": "Manufacturing Operations OS",
+   "collection": "industry",
+   "summary": "Connect production, inventory, equipment, quality and maintenance workflows.",
+   "prompt": "Build a Manufacturing Operations OS for a mid-sized plant. Track facilities, production orders, work centers, materials, inventory movements, quality checks, equipment, downtime, maintenance, safety incidents, and shift handoffs. Provide dashboards for operations, quality, and maintenance with auditable changes. Start with structured workflows; expose ERP, machine telemetry, and predictive maintenance as integrations only if supported."
+  },
+  {
+   "id": "education-intelligence",
+   "title": "Education Intelligence",
+   "collection": "industry",
+   "summary": "Support student portals, learning services and governed institutional knowledge.",
+   "prompt": "Build an Education Intelligence portal for a school or university. Include student intake, service requests, accessibility workflows, advisor assignments, learning support resources, approved institutional knowledge, follow-up tasks, and student-visible status. Separate sensitive wellbeing records from routine academic data. AI answers must cite approved sources and escalate counseling, accommodation, or academic decisions to authorized staff."
+  },
+  {
+   "id": "internal-approval-tracker",
+   "title": "Internal approval tracker",
+   "collection": "team",
+   "summary": "Employees submit requests. Managers record decisions and employees can see the outcome.",
+   "prompt": "Help me plan an internal approval tracker. Employees should submit purchase requests and see their own requests. Managers should approve or reject requests and be able to leave a note."
+  },
+  {
+   "id": "field-inspection-checklist",
+   "title": "Field inspection checklist",
+   "collection": "team",
+   "summary": "Inspectors record results and photos on site. Supervisors can assign and follow up on corrective actions.",
+   "prompt": "Help me plan a field inspection app. Inspectors should complete checklists, attach photos, and flag issues. Supervisors should assign corrective actions and track completion."
+  },
+  {
+   "id": "friday-team-lunch-poll-order-collector",
+   "title": "Friday Team Lunch Poll & Order Collector",
+   "collection": "team",
+   "summary": "Collects menu choices and calculates individual Venmo/Interac totals.",
+   "prompt": "Build “Friday Team Lunch Poll & Order Collector” on NeoApps for an office lunch coordinator. Configure menu prices, tax, spice and dietary fields. Lock orders at a local cutoff and group dishes for the kitchen. Give invited respondents their own response and the organizer an aggregate view. Include a demo with fictional records.",
+   "test": "Two $10 dishes at 15% tax total $23. A submission after 11:30 is closed and existing orders remain visible to the organizer.",
+   "for": "Office lunch coordinator",
+   "access": "Invited respondents",
+   "ai": false
+  },
+  {
+   "id": "async-daily-standup-board",
+   "title": "Async Daily Standup Board",
+   "collection": "team",
+   "summary": "Collects blockers and yesterday's wins in a clean, searchable feed.",
+   "prompt": "Build “Async Daily Standup Board” on NeoApps for an engineering team lead. Collect dated standups, tag blockers and filter by teammate or week. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Two people post today. Filtering to open blockers returns only the flagged entry.",
+   "for": "Engineering team lead",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "office-desk-parking-spot-booker",
+   "title": "Office Desk & Parking Spot Booker",
+   "collection": "team",
+   "summary": "Simple daily reservation grid for hybrid teams.",
+   "prompt": "Build “Office Desk & Parking Spot Booker” on NeoApps for a hybrid office manager. Let staff reserve desks or parking spaces on a daily grid. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Two coworkers request spot P3 on the same day. Exactly one reservation is confirmed.",
+   "for": "Hybrid office manager",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "release-day-launch-checklist",
+   "title": "Release Day Launch Checklist",
+   "collection": "team",
+   "summary": "Interactive sign-off tracker across engineering, QA, and marketing.",
+   "prompt": "Build “Release Day Launch Checklist” on NeoApps for a release manager. Assign launch checks to engineering, QA and marketing and record each sign-off. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "A release with two of three required sign-offs stays pending. The third marks it ready.",
+   "for": "Release manager",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "incident-post-mortem-timeline-builder",
+   "title": "Incident Post-Mortem Timeline Builder",
+   "collection": "team",
+   "summary": "Collaborative log for documenting outages and action items.",
+   "prompt": "Build “Incident Post-Mortem Timeline Builder” on NeoApps for an incident coordinator. Build an ordered incident timeline with owners and dated follow-up actions. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Enter recovery before detection, then enter detection with an earlier timestamp. The timeline sorts by event time.",
+   "for": "Incident coordinator",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "new-hire-30-60-90-day-onboarding-checklist",
+   "title": "New Hire 30-60-90 Day Onboarding Checklist",
+   "collection": "team",
+   "summary": "Personalized task tracker shared between a manager and new employee.",
+   "prompt": "Build “New Hire 30-60-90 Day Onboarding Checklist” on NeoApps for a people operations manager. Give each hire a private plan with tasks, owners and 30-, 60- and 90-day milestones. Limit each participant to their assigned workspace and give managers scoped access. Include a demo with fictional records.",
+   "test": "Complete one of four first-month tasks. The hire and manager both see 25%.",
+   "for": "People operations manager",
+   "access": "Restricted client workspace",
+   "ai": false
+  },
+  {
+   "id": "team-kudos-shoutout-wall",
+   "title": "Team Kudos & Shoutout Wall",
+   "collection": "team",
+   "summary": "Lightweight peer-recognition board for weekly all-hands meetings.",
+   "prompt": "Build “Team Kudos & Shoutout Wall” on NeoApps for a team lead. Collect kudos tagged to a colleague and group the week’s entries for all-hands. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Post kudos for Kai on Friday. The entry appears once in that week’s digest.",
+   "for": "Team lead",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "conference-swag-booth-shift-scheduler",
+   "title": "Conference Swag & Booth Shift Scheduler",
+   "collection": "team",
+   "summary": "Assigns booth coverage and tracks giveaway inventory at trade shows.",
+   "prompt": "Build “Conference Swag & Booth Shift Scheduler” on NeoApps for a conference exhibitor. Schedule booth shifts, flag coverage gaps and log swag handouts. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Assign two shifts leaving noon uncovered and issue 12 of 50 shirts. Show the gap and 38 shirts left.",
+   "for": "Conference exhibitor",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "internal-tech-equipment-loaner-tracker",
+   "title": "Internal Tech Equipment Loaner Tracker",
+   "collection": "team",
+   "summary": "Tracks who currently has test phones, laptops, or cameras.",
+   "prompt": "Build “Internal Tech Equipment Loaner Tracker” on NeoApps for an it equipment coordinator. Track asset tags, borrowers, due dates and return condition. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "A laptop checked out to Sam is unavailable to Jo. It appears in stock after return.",
+   "for": "IT equipment coordinator",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "feature-request-upvote-board",
+   "title": "Feature Request Upvote Board",
+   "collection": "team",
+   "summary": "Internal board where support reps log customer pain points for product managers.",
+   "prompt": "Build “Feature Request Upvote Board” on NeoApps for a product manager. Let support reps submit customer requests, vote once and track product decisions. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "One rep votes twice. The request gains one vote and its review status is preserved.",
+   "for": "Product manager",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "quarterly-okr-check-in-scorecard",
+   "title": "Quarterly OKR Check-In Scorecard",
+   "collection": "team",
+   "summary": "Simple red/yellow/green progress tracker for small departments.",
+   "prompt": "Build “Quarterly OKR Check-In Scorecard” on NeoApps for a department lead. Set quarterly targets, enter current results and choose status thresholds. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "A result of 75 against a target of 100 displays 75% and follows the configured threshold.",
+   "for": "Department lead",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "sprint-retro-action-item-tracker",
+   "title": "Sprint Retro Action Item Tracker",
+   "collection": "team",
+   "summary": "Captures retro votes and ensures follow-through next sprint.",
+   "prompt": "Build “Sprint Retro Action Item Tracker” on NeoApps for a scrum facilitator. Capture retro themes, votes, action owners and next-sprint follow-up. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Convert the top-voted theme into an action. After reload it retains its owner and due sprint.",
+   "for": "Scrum facilitator",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "company-offsite-activity-roommate-matcher",
+   "title": "Company Offsite Activity & Roommate Matcher",
+   "collection": "team",
+   "summary": "Collects flight arrival times, allergies, and excursion sign-ups.",
+   "prompt": "Build “Company Offsite Activity & Roommate Matcher” on NeoApps for an offsite organizer. Collect arrivals, optional dietary details, room preferences and activity choices. Give invited respondents their own response and the organizer an aggregate view. Include a demo with fictional records.",
+   "test": "The organizer sees dietary notes. An attendee can edit their own response and cannot open another attendee’s notes.",
+   "for": "Offsite organizer",
+   "access": "Invited respondents",
+   "ai": false
+  },
+  {
+   "id": "vendor-security-review-questionnaire",
+   "title": "Vendor Security Review Questionnaire",
+   "collection": "team",
+   "summary": "Lightweight intake form for evaluating new SaaS tools.",
+   "prompt": "Build “Vendor Security Review Questionnaire” on NeoApps for a procurement lead. Collect vendor questionnaires, link evidence and route responses for review. Limit each participant to their assigned workspace and give managers scoped access. Include a demo with fictional records.",
+   "test": "Leave a required answer blank. Submission waits until it is completed, then appears once for review.",
+   "for": "Procurement lead",
+   "access": "Restricted client workspace",
+   "ai": false
+  },
+  {
+   "id": "on-call-rotation-escalation-directory",
+   "title": "On-Call Rotation & Escalation Directory",
+   "collection": "team",
+   "summary": "Clean mobile directory showing who is on call this week.",
+   "prompt": "Build “On-Call Rotation & Escalation Directory” on NeoApps for an on-call coordinator. Show the current primary and backup, with timezone and escalation contact. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "At the exact shift boundary the incoming primary appears and the outgoing shift remains in history.",
+   "for": "On-call coordinator",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "design-critique-feedback-gallery",
+   "title": "Design Critique Feedback Gallery",
+   "collection": "team",
+   "summary": "Lets stakeholders leave pinned comments on mockup variations.",
+   "prompt": "Build “Design Critique Feedback Gallery” on NeoApps for a design lead. Attach mockup versions and pin stakeholder comments to a position and version. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Add a pin to version 1 and upload version 2. The original pin remains on version 1.",
+   "for": "Design lead",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "internal-glossary-acronym-translator",
+   "title": "Internal Glossary & Acronym Translator",
+   "collection": "team",
+   "summary": "Searchable dictionary of company-specific jargon for new hires.",
+   "prompt": "Build “Internal Glossary & Acronym Translator” on NeoApps for a people operations lead. Store terms, definitions, aliases and owners in a searchable internal glossary. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Searching an acronym and its full spelling opens the same entry.",
+   "for": "People operations lead",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "podcast-or-video-episode-production-tracker",
+   "title": "Podcast or Video Episode Production Tracker",
+   "collection": "team",
+   "summary": "Tracks script, recording, editing, and sponsor read status.",
+   "prompt": "Build “Podcast or Video Episode Production Tracker” on NeoApps for a podcast producer. Track episode scripts, recording, sponsor reads and editing through publication. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Finish editing an episode with an outstanding sponsor read. Its release checklist still shows that item.",
+   "for": "Podcast producer",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "software-license-seat-reclaimer",
+   "title": "Software License Seat Reclaimer",
+   "collection": "team",
+   "summary": "Quick survey app asking employees if they still use expensive SaaS seats.",
+   "prompt": "Build “Software License Seat Reclaimer” on NeoApps for an it asset manager. Survey employees on license use and queue relinquished seats for admin confirmation. Give invited respondents their own response and the organizer an aggregate view. Include a demo with fictional records.",
+   "test": "Two respondents relinquish seats. The admin queue shows two candidates and records the confirmation.",
+   "for": "IT asset manager",
+   "access": "Invited respondents",
+   "ai": false
+  },
+  {
+   "id": "holiday-coverage-out-of-office-calendar",
+   "title": "Holiday Coverage & Out-of-Office Calendar",
+   "collection": "team",
+   "summary": "Visual overlap map of team vacation dates.",
+   "prompt": "Build “Holiday Coverage & Out-of-Office Calendar” on NeoApps for an office manager. Visualize leave overlap and assign holiday cover for critical roles. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Book both duty leads off on Friday. Friday shows a coverage gap until a substitute is assigned.",
+   "for": "Office manager",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "client-portal",
+   "title": "Client portal",
+   "collection": "client",
+   "summary": "Clients submit documents and see the status of their own requests. Staff can review submissions in one place.",
+   "prompt": "Help me plan a client portal. Clients should upload documents and see only their own requests. Staff should review submissions and update their status."
+  },
+  {
+   "id": "interactive-project-scope-quote-calculator",
+   "title": "Interactive Project Scope & Quote Calculator",
+   "collection": "client",
+   "summary": "Lets prospective clients toggle deliverables and see instant pricing.",
+   "prompt": "Build “Interactive Project Scope & Quote Calculator” on NeoApps for an agency sales lead. Let a prospect select deliverables using the agency price list and save an itemized estimate. Open only the submission or booking form to the public and keep the organizer view private. Include a demo with fictional records.",
+   "test": "Two pages at $200 plus a $150 review total $550. Removing the review brings the estimate to $400.",
+   "for": "Agency sales lead",
+   "access": "Public submission",
+   "ai": false
+  },
+  {
+   "id": "client-brand-asset-copy-intake-portal",
+   "title": "Client Brand Asset & Copy Intake Portal",
+   "collection": "client",
+   "summary": "Guided form collecting logos, fonts, and credentials before kickoff.",
+   "prompt": "Build “Client Brand Asset & Copy Intake Portal” on NeoApps for a design agency owner. Collect logo files, brand colors and page copy in a client workspace. Show missing items and accept secure-vault references for credential handoff. Limit each participant to their assigned workspace and give managers scoped access. Include a demo with fictional records.",
+   "test": "Complete three of five required assets. Progress is 60%. A second client cannot see the first client’s uploads.",
+   "for": "Design agency owner",
+   "access": "Restricted client workspace",
+   "ai": false
+  },
+  {
+   "id": "website-audit-scorecard",
+   "title": "Website Audit Scorecard",
+   "collection": "client",
+   "summary": "Custom diagnostic report shared with leads showing SEO and speed grades.",
+   "prompt": "Build “Website Audit Scorecard” on NeoApps for a digital marketing consultant. Enter speed and SEO observations, apply a configurable rubric and share a dated audit. Limit each participant to their assigned workspace and give managers scoped access. Include a demo with fictional records.",
+   "test": "An audit with 4 of 5 equally weighted checks passed scores 80% and shows the failed check.",
+   "for": "Digital marketing consultant",
+   "access": "Restricted client workspace",
+   "ai": false
+  },
+  {
+   "id": "weekly-client-status-approval-portal",
+   "title": "Weekly Client Status & Approval Portal",
+   "collection": "client",
+   "summary": "Single link showing milestones completed and awaiting client sign-off.",
+   "prompt": "Build “Weekly Client Status & Approval Portal” on NeoApps for an agency account manager. Publish weekly milestones and request approval on a specific deliverable version. Limit each participant to their assigned workspace and give managers scoped access. Include a demo with fictional records.",
+   "test": "The client approves version 1. Version 2 opens a fresh request and retains the earlier decision.",
+   "for": "Agency account manager",
+   "access": "Restricted client workspace",
+   "ai": false
+  },
+  {
+   "id": "freelancer-timesheet-retainer-burn-tracker",
+   "title": "Freelancer Timesheet & Retainer Burn Tracker",
+   "collection": "client",
+   "summary": "Shows clients remaining hours in their monthly retainer.",
+   "prompt": "Build “Freelancer Timesheet & Retainer Burn Tracker” on NeoApps for a freelance consultant. Track monthly retainer hours, dated work entries and the client’s balance. Limit each participant to their assigned workspace and give managers scoped access. Include a demo with fictional records.",
+   "test": "A 20-hour retainer with 3.5 and 4 hours logged leaves 12.5 hours.",
+   "for": "Freelance consultant",
+   "access": "Restricted client workspace",
+   "ai": false
+  },
+  {
+   "id": "testimonial-case-study-collector",
+   "title": "Testimonial & Case Study Collector",
+   "collection": "client",
+   "summary": "Guided interview form that drafts a client quote for one-click approval.",
+   "prompt": "Build “Testimonial & Case Study Collector” on NeoApps for a customer marketing lead. Turn interview answers into a quote draft and capture approval of the exact wording. Limit each participant to their assigned workspace and give managers scoped access. Include a demo with fictional records.",
+   "test": "Editing an approved quote returns the revised text to pending until the customer approves it.",
+   "for": "Customer marketing lead",
+   "access": "Restricted client workspace",
+   "ai": false
+  },
+  {
+   "id": "event-speaker-bio-headshot-collector",
+   "title": "Event Speaker Bio & Headshot Collector",
+   "collection": "client",
+   "summary": "Portal for conference organizers to gather speaker materials.",
+   "prompt": "Build “Event Speaker Bio & Headshot Collector” on NeoApps for a conference producer. Collect bios, headshots and a preview of each speaker’s program entry. Give invited respondents their own response and the organizer an aggregate view. Include a demo with fictional records.",
+   "test": "A missing headshot is flagged. Adding it completes the entry and updates the preview.",
+   "for": "Conference producer",
+   "access": "Invited respondents",
+   "ai": false
+  },
+  {
+   "id": "real-estate-open-house-sign-in-feedback-app",
+   "title": "Real Estate Open House Sign-In & Feedback App",
+   "collection": "client",
+   "summary": "Tablet-friendly visitor log with instant follow-up notes.",
+   "prompt": "Build “Real Estate Open House Sign-In & Feedback App” on NeoApps for a real estate agent. Offer tablet sign-in, private viewing feedback and an agent follow-up list. Open only the submission or booking form to the public and keep the organizer view private. Include a demo with fictional records.",
+   "test": "Submit as Visitor A. The next visitor sees a fresh form and the agent sees one lead.",
+   "for": "Real estate agent",
+   "access": "Public submission",
+   "ai": false
+  },
+  {
+   "id": "photography-shoot-shot-list-wardrobe-planner",
+   "title": "Photography Shoot Shot-List & Wardrobe Planner",
+   "collection": "client",
+   "summary": "Shared checklist between photographer and client before a shoot.",
+   "prompt": "Build “Photography Shoot Shot-List & Wardrobe Planner” on NeoApps for a photographer. Share shot lists and wardrobe notes, mark completed shots and filter what remains. Limit each participant to their assigned workspace and give managers scoped access. Include a demo with fictional records.",
+   "test": "Check off two of five shots. Three remain and the client sees the updated list.",
+   "for": "Photographer",
+   "access": "Restricted client workspace",
+   "ai": false
+  },
+  {
+   "id": "tax-season-document-checklist-portal",
+   "title": "Tax Season Document Checklist Portal",
+   "collection": "client",
+   "summary": "Personalized upload tracker for accounting clients missing specific forms.",
+   "prompt": "Build “Tax Season Document Checklist Portal” on NeoApps for an accounting practice manager. Assign a document checklist per client and track received files and outstanding requests. Limit each participant to their assigned workspace and give managers scoped access. Include a demo with fictional records.",
+   "test": "Upload one of three requested forms. Only that client and assigned staff can retrieve the file.",
+   "for": "Accounting practice manager",
+   "access": "Restricted client workspace",
+   "ai": false
+  },
+  {
+   "id": "legal-discovery-document-request-tracker",
+   "title": "Legal Discovery Document Request Tracker",
+   "collection": "client",
+   "summary": "Tracks which requested files a client has uploaded or marked N/A.",
+   "prompt": "Build “Legal Discovery Document Request Tracker” on NeoApps for a litigation support manager. Track requested files, upload status and reasons for items marked inapplicable by matter. Limit each participant to their assigned workspace and give managers scoped access. Include a demo with fictional records.",
+   "test": "Mark one item N/A with a reason. It leaves the outstanding list and stays in the matter history.",
+   "for": "Litigation support manager",
+   "access": "Restricted client workspace",
+   "ai": false
+  },
+  {
+   "id": "interior-design-moodboard-furniture-approval-app",
+   "title": "Interior Design Moodboard & Furniture Approval App",
+   "collection": "client",
+   "summary": "Lets clients approve or reject sourced items with budget totals.",
+   "prompt": "Build “Interior Design Moodboard & Furniture Approval App” on NeoApps for an interior designer. Build moodboards with item prices and record client decisions against a budget. Limit each participant to their assigned workspace and give managers scoped access. Include a demo with fictional records.",
+   "test": "Approve a $450 lamp and $600 chair against $1,200. The remaining approved budget is $150.",
+   "for": "Interior designer",
+   "access": "Restricted client workspace",
+   "ai": false
+  },
+  {
+   "id": "fitness-coach-weekly-check-in-form",
+   "title": "Fitness Coach Weekly Check-In Form",
+   "collection": "client",
+   "summary": "Collects client weight, sleep quality, and meal photos in one view.",
+   "prompt": "Build “Fitness Coach Weekly Check-In Form” on NeoApps for a fitness coach. Collect weekly client-entered sleep, weight and optional meal photos in a private coach view. Limit each participant to their assigned workspace and give managers scoped access. Include a demo with fictional records.",
+   "test": "Two clients submit the same week. The coach sees both and each client sees only their own history.",
+   "for": "Fitness coach",
+   "access": "Restricted client workspace",
+   "ai": false
+  },
+  {
+   "id": "tutoring-session-notes-homework-tracker",
+   "title": "Tutoring Session Notes & Homework Tracker",
+   "collection": "client",
+   "summary": "Shared portal for tutors, students, and parents.",
+   "prompt": "Build “Tutoring Session Notes & Homework Tracker” on NeoApps for a private tutor. Link session notes, homework and due dates to each learner and invited guardian. Limit each participant to their assigned workspace and give managers scoped access. Include a demo with fictional records.",
+   "test": "Assign homework to learner A. Their guardian sees it and learner B’s guardian cannot open it.",
+   "for": "Private tutor",
+   "access": "Restricted client workspace",
+   "ai": false
+  },
+  {
+   "id": "custom-catering-menu-tasting-scorecard",
+   "title": "Custom Catering Menu & Tasting Scorecard",
+   "collection": "client",
+   "summary": "Lets wedding or corporate clients rate dishes after a tasting.",
+   "prompt": "Build “Custom Catering Menu & Tasting Scorecard” on NeoApps for a caterer. Collect dish scores by event and lock the client’s final menu selections. Limit each participant to their assigned workspace and give managers scoped access. Include a demo with fictional records.",
+   "test": "Rate two dishes 3 and 5. Their average is 4 and the selected dish appears on the final menu.",
+   "for": "Caterer",
+   "access": "Restricted client workspace",
+   "ai": false
+  },
+  {
+   "id": "agency-influencer-campaign-deliverable-tracker",
+   "title": "Agency Influencer Campaign Deliverable Tracker",
+   "collection": "client",
+   "summary": "Tracks draft submissions, post links, and promo codes per creator.",
+   "prompt": "Build “Agency Influencer Campaign Deliverable Tracker” on NeoApps for an influencer campaign manager. Track each creator’s draft, post URL, coupon code and approval deadline. Limit each participant to their assigned workspace and give managers scoped access. Include a demo with fictional records.",
+   "test": "A creator submits a draft. The manager sees it pending and other creators cannot edit it.",
+   "for": "Influencer campaign manager",
+   "access": "Restricted client workspace",
+   "ai": false
+  },
+  {
+   "id": "architecture-site-visit-punch-list-app",
+   "title": "Architecture Site Visit Punch-List App",
+   "collection": "client",
+   "summary": "Mobile checklist for logging construction defects with photos.",
+   "prompt": "Build “Architecture Site Visit Punch-List App” on NeoApps for an architecture project lead. Record site defects by location with photos, assignee and completion status. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Log three issues and close one. The open punch list exports two.",
+   "for": "Architecture project lead",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "pr-media-pitch-coverage-tracker",
+   "title": "PR Media Pitch & Coverage Tracker",
+   "collection": "client",
+   "summary": "Live dashboard showing clients which journalists opened or covered a story.",
+   "prompt": "Build “PR Media Pitch & Coverage Tracker” on NeoApps for a pr account director. Track pitches, responses and coverage links. Accept open events only from a configured mail provider with provenance. Limit each participant to their assigned workspace and give managers scoped access. Include a demo with fictional records.",
+   "test": "An imported open event shows its source. A pitch with no event shows “unknown.” The client sees approved coverage links.",
+   "for": "PR account director",
+   "access": "Restricted client workspace",
+   "ai": false
+  },
+  {
+   "id": "workshop-participant-pre-work-portal",
+   "title": "Workshop Participant Pre-Work Portal",
+   "collection": "client",
+   "summary": "Collects attendee goals and baseline skill levels before a training session.",
+   "prompt": "Build “Workshop Participant Pre-Work Portal” on NeoApps for a workshop facilitator. Collect attendee goals and self-rated skills before the session, then summarize cohort responses. Give invited respondents their own response and the organizer an aggregate view. Include a demo with fictional records.",
+   "test": "Three invited attendees rate 2, 3 and 4. The facilitator sees an average of 3.",
+   "for": "Workshop facilitator",
+   "access": "Invited respondents",
+   "ai": false
+  },
+  {
+   "id": "bespoke-tailoring-alteration-measurement-card",
+   "title": "Bespoke Tailoring & Alteration Measurement Card",
+   "collection": "client",
+   "summary": "Digital measurement log and fitting appointment tracker.",
+   "prompt": "Build “Bespoke Tailoring & Alteration Measurement Card” on NeoApps for a tailor or alteration shop. Record dated measurements, units and fitting appointments per customer. Limit each participant to their assigned workspace and give managers scoped access. Include a demo with fictional records.",
+   "test": "Update a sleeve length at a second fitting. Both dated measurements remain available.",
+   "for": "Tailor or alteration shop",
+   "access": "Restricted client workspace",
+   "ai": false
+  },
+  {
+   "id": "3d-apartment-facility-map",
+   "title": "3D apartment facility map",
+   "collection": "live",
+   "summary": "Buildings, floors and units on a 3D plan, each coloured by its worst open issue, with role-based access.",
+   "prompt": "Build a real-time 3D apartment building facility map. Include multiple buildings, floors, apartment units and shared zones (lobby, laundry room, boiler room) drawn on an interactive 3D floor plan. Colour each unit by its worst open issue: red for a safety hold (gas leak, fire hazard), orange for an urgent repair (no hot water, broken A/C), yellow for routine maintenance (leaky faucet), green for all clear. Clicking a unit opens a side panel with its appliances and open tickets. Colour changes must appear for everyone within a second. Roles: Tenant (own unit only), Handyman (updates repairs), Safety Inspector (the only role that can clear a safety hold), Property Manager (full admin). Show me the screens and access rules before building."
+  },
+  {
+   "id": "document-triage-queue",
+   "title": "Document triage queue",
+   "collection": "live",
+   "summary": "Several reviewers work one queue. Each file shows who is reviewing it right now, an SLA countdown, and status changes the client portal sees instantly.",
+   "prompt": "Build a document triage queue for client KYC and tax documents: several staff review incoming files at once, each file shows who is reviewing it right now so two people don't pick the same one, an SLA countdown per file, and status changes appear instantly in the client portal. Only reviewers see the queue; clients see only their own files."
+  },
+  {
+   "id": "quality-hold-escalation-board",
+   "title": "Quality hold escalation board",
+   "collection": "live",
+   "summary": "A flagged defect alerts quality engineers at once, tracks sign-offs across shifts, and keeps the release locked until every required role approves.",
+   "prompt": "Build a quality hold board for a production floor: an operator flags a defect, quality engineers are alerted instantly, each required role (QA, production lead, plant manager) signs off in order across shifts, and the lot stays on hold until all have approved. Keep a full audit history."
+  },
+  {
+   "id": "facility-floor-plan",
+   "title": "Facility floor plan",
+   "collection": "live",
+   "summary": "Click a room, warehouse zone or hospital wing on a 2D or 3D plan to see its equipment status, open maintenance tickets and safety holds.",
+   "prompt": "Build a facility map: buildings with rooms and zones drawn on a 3D floor plan, each coloured by its worst open maintenance ticket or safety hold, click a room to see its equipment and tickets, updates appear for everyone within a second."
+  },
+  {
+   "id": "live-dispatch-map",
+   "title": "Live dispatch map",
+   "collection": "live",
+   "summary": "Jobs and technicians on a map; pins move as people update their status.",
+   "prompt": "Build a field service dispatch app with a live map. Track jobs (customer, address, latitude, longitude, priority, status: new, assigned, en route, on site, done, assigned technician) and technicians (name, phone, last latitude and longitude, status). Add a Dispatch map screen using the built-in Leaflet map: jobs as coloured circle markers by status, technicians as larger markers, click a marker to open the record. Use a members-only live room so every dispatcher sees status changes and technician moves instantly without refreshing; technicians update their location and status from their phone with one tap. Dispatchers see everything; technicians see only their own jobs."
+  },
+  {
+   "id": "warehouse-3d-view",
+   "title": "Warehouse 3D view",
+   "collection": "live",
+   "summary": "Racks and machines in 3D, red, amber or green from their records.",
+   "prompt": "Build a warehouse and equipment tracker with a 3D view. Track zones, racks (zone, row, column, levels) and equipment (name, type, rack, status: ok, needs service, down, last inspected date). Add a 3D view screen using Three.js: draw the floor, racks as boxes placed by row and column, and colour each rack green, amber or red from the worst status of its equipment. Let people orbit and zoom with the mouse or fingers, and click a rack to open its records. Add a dashboard with counts by status."
+  },
+  {
+   "id": "classroom-quiz",
+   "title": "Classroom quiz",
+   "collection": "live",
+   "summary": "Students answer from their phones and see a live leaderboard.",
+   "prompt": "Build a classroom quiz game. Teachers create quizzes with multiple-choice questions and run a session with a join code. Students join from a phone with just a nickname (a public live room per session), answer each question within a time limit, and see a live leaderboard. Save each session's final scores. Don't collect student emails or personal details."
+  },
+  {
+   "id": "team-whiteboard",
+   "title": "Team whiteboard",
+   "collection": "live",
+   "summary": "Sticky notes and arrows with everyone's cursor, saved automatically.",
+   "prompt": "Build a shared whiteboard: sticky notes, text and arrows, every member sees the others' cursors and changes live, boards save automatically."
+  },
+  {
+   "id": "quote-builder-with-pdf",
+   "title": "Quote builder with PDF",
+   "collection": "live",
+   "summary": "Totals update as you go; download a branded quote PDF.",
+   "prompt": "Build a quoting app for a small business. Track customers, products (name, unit price, unit) and quotes with line items (product, quantity, discount %), numbered automatically like Q-2026-00001, status draft, sent, accepted, declined. Add a Quote builder screen: pick a customer, add products, see subtotal, tax and total update as you type, then save and download a branded PDF of the quote (logo text, customer, line items, totals, valid-until date) using the built-in jsPDF. Totals must always be calculated from the saved prices, not typed in."
+  },
+  {
+   "id": "live-operations-dashboard",
+   "title": "Live operations dashboard",
+   "collection": "live",
+   "summary": "Charts that update the moment an order or ticket changes.",
+   "prompt": "Build an operations dashboard for orders and support tickets. Track orders (customer, amount, status, created date) and tickets (subject, priority, status, assigned agent). Add a Live dashboard screen with the built-in MUI X Charts: orders per day (last 30 days), revenue this week, open tickets by priority and average time to close. When anyone creates or changes an order or ticket, announce it in a members-only live room so every open dashboard refreshes within a second. Managers see everything; agents see their own tickets."
+  },
+  {
+   "id": "starfall-arena-multiplayer-space-game",
+   "title": "Starfall Arena: multiplayer space game",
+   "collection": "live",
+   "summary": "A 3D dogfight for signed-in players, with sound, a scoreboard and match codes.",
+   "prompt": "Build Starfall Arena, a multiplayer space game for my team. Players sign in, pick a callsign, ship shape and colour, and join a match with a code (up to 8 players a match). Use a members-only live room and a Three.js custom screen: keyboard flight, asteroids and collisions, lasers, hits, explosions, respawn, a scoreboard and kill feed. Generate thruster, laser and explosion sounds and music that follows combat intensity with Web Audio, with a mute button. Send each player's position every 50 ms. Follow samples/space-arena in the NeoApps repository if it is available. Explain that each player's browser decides its own hits, so it suits friends and teams rather than prize competitions."
+  },
+  {
+   "id": "team-chat-with-who-s-online",
+   "title": "Team chat with who’s online",
+   "collection": "live",
+   "summary": "Channels, saved message history, instant delivery and an online list.",
+   "prompt": "Build a team chat app. Members sign in and post in channels; keep every message in a messages table so history and search work, and use a members-only live room per channel so new messages, typing indicators and who's online appear instantly. Admins create channels and choose who can join. Live rooms hold up to 50 people, so explain how larger channels would be split."
+  },
+  {
+   "id": "live-dispatch-board",
+   "title": "Live dispatch board",
+   "collection": "live",
+   "summary": "Jobs move between columns and every dispatcher sees it at once.",
+   "prompt": "Build a live dispatch board for a service team. Jobs have a customer, address, priority, assigned technician and status (new, assigned, en route, on site, done). Show a board with a column per status that updates for every signed-in dispatcher as soon as anyone moves a job, using a members-only live room to announce changes. Keep the job history in the database and show who changed what."
+  },
+  {
+   "id": "shared-whiteboard-with-live-cursors",
+   "title": "Shared whiteboard with live cursors",
+   "collection": "live",
+   "summary": "Sticky notes and arrows that a team edits together, with each person’s cursor.",
+   "prompt": "Build a shared whiteboard for workshops. Members create boards with sticky notes, text and arrows. When several people open the same board, show each person's cursor and changes live through a members-only room, and save the board to the database every few seconds so nothing is lost if everyone leaves."
+  },
+  {
+   "id": "field-inspection-app",
+   "title": "Field Inspection App",
+   "collection": "field",
+   "summary": "Quality checks, predictive-maintenance records and construction safety inspections.",
+   "prompt": "Build a mobile-friendly field inspection app for quality control, equipment maintenance, and construction safety. Include configurable checklists, sites and assets, assigned inspectors, photos and notes, severity-ranked findings, corrective actions, due dates, repeat inspections, and an auditable history. Work offline only if the current platform supports it; otherwise explain the limitation and provide a clear online workflow."
+  },
+  {
+   "id": "food-truck-daily-prep-waste-log",
+   "title": "Food Truck Daily Prep & Waste Log",
+   "collection": "field",
+   "summary": "Tracks batch quantities made vs. sold at each location.",
+   "prompt": "Build “Food Truck Daily Prep & Waste Log” on NeoApps for a food truck owner. Compare prep, sales, waste and remaining portions by batch and location. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Start with 50 portions, sell 37 and record 5 wasted. Eight remain at that location.",
+   "for": "Food truck owner",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "boutique-bakery-custom-cake-order-form",
+   "title": "Boutique Bakery Custom Cake Order Form",
+   "collection": "field",
+   "summary": "Captures tier sizes, flavors, allergies, and pickup times.",
+   "prompt": "Build “Boutique Bakery Custom Cake Order Form” on NeoApps for an independent baker. Collect tier, flavor, allergy notes and pickup date. Configure base prices, a fondant surcharge and daily capacity. Give staff a private prep list. Open only the submission or booking form to the public and keep the organizer view private. Include a demo with fictional records.",
+   "test": "A $60 cake plus $15 fondant quotes $75. With three orders booked and a daily limit of three, a fourth booking is blocked.",
+   "for": "Independent baker",
+   "access": "Public submission",
+   "ai": false
+  },
+  {
+   "id": "auto-repair-shop-digital-inspection-checklist",
+   "title": "Auto Repair Shop Digital Inspection Checklist",
+   "collection": "field",
+   "summary": "Lets mechanics check off brake/tire status and text a summary link.",
+   "prompt": "Build “Auto Repair Shop Digital Inspection Checklist” on NeoApps for an auto repair shop manager. Record vehicle inspection checks and prepare a customer-specific summary link for the service adviser to send. Limit each participant to their assigned workspace and give managers scoped access. Include a demo with fictional records.",
+   "test": "Flag one tire item. The customer’s link shows that inspection only and a second customer cannot use their own link to retrieve it.",
+   "for": "Auto repair shop manager",
+   "access": "Restricted client workspace",
+   "ai": false
+  },
+  {
+   "id": "farmers-market-booth-inventory-cash-tally",
+   "title": "Farmers Market Booth Inventory & Cash Tally",
+   "collection": "field",
+   "summary": "Tracks starting vs. ending stock for weekend vendors.",
+   "prompt": "Build “Farmers Market Booth Inventory & Cash Tally” on NeoApps for a farmers market vendor. Capture opening stock, sales and counted cash by booth and show closing variances. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Start with 30 jars, sell 8 at $5 cash and count $38 of sales cash. Show 22 jars and a $2 shortfall.",
+   "for": "Farmers market vendor",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "gym-equipment-maintenance-issue-reporter",
+   "title": "Gym Equipment Maintenance & Issue Reporter",
+   "collection": "field",
+   "summary": "QR code on machines letting members flag broken cables.",
+   "prompt": "Build “Gym Equipment Maintenance & Issue Reporter” on NeoApps for a gym operator. Give each machine a QR reporting form and let staff assign and close issues. Open only the submission or booking form to the public and keep the organizer view private. Include a demo with fictional records.",
+   "test": "Scan machine M4 and submit once. Staff see one open M4 issue and the public form hides internal notes.",
+   "for": "Gym operator",
+   "access": "Public submission",
+   "ai": false
+  },
+  {
+   "id": "salon-barber-formula-card-tracker",
+   "title": "Salon & Barber Formula Card Tracker",
+   "collection": "field",
+   "summary": "Logs custom hair dye mixes and cut notes per returning client.",
+   "prompt": "Build “Salon & Barber Formula Card Tracker” on NeoApps for a salon owner. Store dated formula and cut cards for returning clients with stylist-only access. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Save two visits with different color formulas. The most recent appears first and the older visit remains accessible.",
+   "for": "Salon owner",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "landscaping-seasonal-route-gate-code-sheet",
+   "title": "Landscaping Seasonal Route & Gate-Code Sheet",
+   "collection": "field",
+   "summary": "Mobile route card for crews visiting residential yards.",
+   "prompt": "Build “Landscaping Seasonal Route & Gate-Code Sheet” on NeoApps for a landscaping crew manager. Build a seasonal mobile route card. Limit gate-code access to the assigned crew and exclude codes from ordinary exports. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Reassign a stop from crew A to B. A loses code access, B gains it and the route export omits the code.",
+   "for": "Landscaping crew manager",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "coffee-roaster-batch-cupping-tasting-notes",
+   "title": "Coffee Roaster Batch Cupping & Tasting Notes",
+   "collection": "field",
+   "summary": "Logs roast curves and flavor scores for small-batch beans.",
+   "prompt": "Build “Coffee Roaster Batch Cupping & Tasting Notes” on NeoApps for a coffee roaster. Record roast curve points, batch identifiers and cupping scores in one tasting log. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Save two temperatures and three tasting notes for batch R7. Filtering to R7 retrieves all five observations.",
+   "for": "Coffee roaster",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "pop-up-shop-fitting-room-waitlist",
+   "title": "Pop-Up Shop Fitting Room Waitlist",
+   "collection": "field",
+   "summary": "Simple iPad queue manager for weekend retail pop-ups.",
+   "prompt": "Build “Pop-Up Shop Fitting Room Waitlist” on NeoApps for a pop-up retailer. Manage a first-in queue, call the next shopper and show a public board with anonymous ticket numbers. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Issue tickets 14 and 15. Calling next advances 14, while 15 remains waiting.",
+   "for": "Pop-up retailer",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "small-warehouse-bin-location-finder",
+   "title": "Small Warehouse Bin Location Finder",
+   "collection": "field",
+   "summary": "Lightweight barcode/sku lookup tool for seasonal stockrooms.",
+   "prompt": "Build “Small Warehouse Bin Location Finder” on NeoApps for a warehouse supervisor. Look up stock by SKU or barcode and show quantities by bin. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Place 8 units in A1 and 5 in B2. Scanning the SKU displays both bins and a total of 13.",
+   "for": "Warehouse supervisor",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "one-off-csv-cleaner-column-mapper",
+   "title": "One-Off CSV Cleaner & Column Mapper",
+   "collection": "data",
+   "summary": "Uploads messy spreadsheets, normalizes dates/phones, and exports clean CSVs.",
+   "prompt": "Build “One-Off CSV Cleaner & Column Mapper” on NeoApps for an operations analyst. Map input columns, preview date and phone normalization, and export accepted rows alongside a reject report. Keep records private to their owner and make any sharing opt-in. Include a demo with fictional records.",
+   "test": "Import two valid dates and one impossible date. Two rows export and the rejected row retains its original value.",
+   "for": "Operations analyst",
+   "access": "Personal workspace",
+   "ai": false
+  },
+  {
+   "id": "customer-interview-transcript-tagger",
+   "title": "Customer Interview Transcript Tagger",
+   "collection": "data",
+   "summary": "AI-assisted tool that highlights pain points across 15 user interview notes.",
+   "prompt": "Build “Customer Interview Transcript Tagger” on NeoApps for a product researcher. Use a configured model to propose pain-point tags with supporting transcript excerpts. Let a researcher accept, rename or reject each tag. Limit records and exported data to the owning team. Include a demo with fictional records. Use a configured model and show when the usage limit is reached.",
+   "test": "On a fictional interview, accept one suggestion and reject another. Only the accepted tag appears in the findings export with its source quote.",
+   "for": "Product researcher",
+   "access": "Team workspace",
+   "ai": true
+  },
+  {
+   "id": "competitor-pricing-change-monitor",
+   "title": "Competitor Pricing Change Monitor",
+   "collection": "data",
+   "summary": "Structured table comparing tier features and pricing updates.",
+   "prompt": "Build “Competitor Pricing Change Monitor” on NeoApps for a product marketing lead. Record dated competitor plan snapshots and show field-level differences. Allow manual entry for the first release. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Enter $20 and $25 in successive snapshots for one plan. Show a $5 increase with both dates.",
+   "for": "Product marketing lead",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "academic-paper-literature-matrix",
+   "title": "Academic Paper Literature Matrix",
+   "collection": "data",
+   "summary": "Organizes papers by methodology, sample size, and key findings.",
+   "prompt": "Build “Academic Paper Literature Matrix” on NeoApps for a research lead. Index papers by citation, method, sample and finding and filter the comparison matrix. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Filter a review containing two surveys and one trial to trials. One paper remains with its citation.",
+   "for": "Research lead",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "job-application-referral-pipeline-tracker",
+   "title": "Job Application & Referral Pipeline Tracker",
+   "collection": "data",
+   "summary": "Custom CRM for tracking applications, recruiter calls, and follow-ups.",
+   "prompt": "Build “Job Application & Referral Pipeline Tracker” on NeoApps for a job seeker. Track applications, referrals, interview dates and next actions in a personal pipeline. Keep records private to their owner and make any sharing opt-in. Include a demo with fictional records.",
+   "test": "Move one application to interview. Its referrer and next follow-up date persist after reload.",
+   "for": "Job seeker",
+   "access": "Personal workspace",
+   "ai": false
+  },
+  {
+   "id": "user-testing-script-observation-logger",
+   "title": "User Testing Script & Observation Logger",
+   "collection": "data",
+   "summary": "Live note-taking grid during usability sessions.",
+   "prompt": "Build “User Testing Script & Observation Logger” on NeoApps for an ux researcher. Group timestamped observations by participant alias, session and test-script step. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Attach a note to task 2. Filtering by that task retains the participant alias and timestamp.",
+   "for": "UX researcher",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "a-b-test-sample-size-significance-calculator",
+   "title": "A/B Test Sample Size & Significance Calculator",
+   "collection": "data",
+   "summary": "Tailored calculator built around your exact conversion funnel.",
+   "prompt": "Build “A/B Test Sample Size & Significance Calculator” on NeoApps for an experiment analyst. Expose baseline rate, target effect, power, significance level and method. Provide sample planning and observed-result views with assumptions. Keep records private to their owner and make any sharing opt-in. Include a demo with fictional records.",
+   "test": "With 50 conversions in each of two groups of 1,000, the two-sided comparison shows zero lift and p = 1. Compare planning output with a documented fixture.",
+   "for": "Experiment analyst",
+   "access": "Personal workspace",
+   "ai": false
+  },
+  {
+   "id": "survey-data-cross-tab-explorer",
+   "title": "Survey Data Cross-Tab Explorer",
+   "collection": "data",
+   "summary": "Interactive filter tool for exploring poll results with teammates.",
+   "prompt": "Build “Survey Data Cross-Tab Explorer” on NeoApps for a survey analyst. Cross-tab two selected survey fields and show cell counts, row percentages and denominators. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Three of four respondents in one segment answer Yes. That row displays 3 and 75%.",
+   "for": "Survey analyst",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "ai-prompt-library-output-evaluator",
+   "title": "AI Prompt Library & Output Evaluator",
+   "collection": "data",
+   "summary": "Shared sandbox where a team tests and rates prompt variations side-by-side.",
+   "prompt": "Build “AI Prompt Library & Output Evaluator” on NeoApps for an ai product team lead. Save prompt and model versions, run the same examples side by side and collect blinded ratings. Limit records and exported data to the owning team. Include a demo with fictional records. Use a configured model and show when the usage limit is reached.",
+   "test": "Run two variants on one input. Each output keeps its prompt version, model identifier and reviewer score.",
+   "for": "AI product team lead",
+   "access": "Team workspace",
+   "ai": true
+  },
+  {
+   "id": "changelog-release-note-generator",
+   "title": "Changelog & Release Note Generator",
+   "collection": "data",
+   "summary": "Turns raw Git commit lists into customer-friendly release summaries.",
+   "prompt": "Build “Changelog & Release Note Generator” on NeoApps for a release manager. Draft release notes from pasted commits, preserve commit references and allow editing before export. Limit records and exported data to the owning team. Include a demo with fictional records. Use a configured model and show when the usage limit is reached.",
+   "test": "Select two commits for a release. Both references are traceable and the export uses the approved wording.",
+   "for": "Release manager",
+   "access": "Team workspace",
+   "ai": true
+  },
+  {
+   "id": "cold-email-personalization-sandbox",
+   "title": "Cold Email Personalization Sandbox",
+   "collection": "data",
+   "summary": "Uploads a 50-lead CSV and drafts tailored opening lines for review.",
+   "prompt": "Build “Cold Email Personalization Sandbox” on NeoApps for a sales development lead. Import a prospect CSV and draft personalized opening lines from supplied facts with human review. Limit records and exported data to the owning team. Include a demo with fictional records. Use a configured model and show when the usage limit is reached.",
+   "test": "Import three fictional leads. Each draft cites its input detail and stays in review until a rep accepts it.",
+   "for": "Sales development lead",
+   "access": "Team workspace",
+   "ai": true
+  },
+  {
+   "id": "meeting-transcript-action-item-extractor",
+   "title": "Meeting Transcript Action-Item Extractor",
+   "collection": "data",
+   "summary": "Pastes raw call notes and assigns tasks with due dates.",
+   "prompt": "Build “Meeting Transcript Action-Item Extractor” on NeoApps for a project manager. Extract proposed actions from meeting notes, show the supporting sentence and ask a reviewer to confirm owners and dates. Limit records and exported data to the owning team. Include a demo with fictional records. Use a configured model and show when the usage limit is reached.",
+   "test": "For “Jo will send the brief Friday,” suggest Jo and the action. A task enters the board only after confirmation.",
+   "for": "Project manager",
+   "access": "Team workspace",
+   "ai": true
+  },
+  {
+   "id": "localization-translation-review-table",
+   "title": "Localization & Translation Review Table",
+   "collection": "data",
+   "summary": "Side-by-side string editor for native speakers reviewing app copy.",
+   "prompt": "Build “Localization & Translation Review Table” on NeoApps for a localization lead. Display source strings and translations side by side with language, reviewer and status. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Approve a French string, then revise its source. The French translation is flagged for another review.",
+   "for": "Localization lead",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "sql-query-snippet-schema-explorer",
+   "title": "SQL Query Snippet & Schema Explorer",
+   "collection": "data",
+   "summary": "Searchable cheat sheet of common analytics queries for non-engineers.",
+   "prompt": "Build “SQL Query Snippet & Schema Explorer” on NeoApps for an analytics lead. Catalog saved SQL snippets and schema descriptions and search by business question or table name. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Search “monthly sales.” The matching saved snippet and described tables are displayed for copying.",
+   "for": "Analytics lead",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "grant-application-eligibility-deadline-matcher",
+   "title": "Grant Application Eligibility & Deadline Matcher",
+   "collection": "data",
+   "summary": "Filters startup or research grants by region and sector.",
+   "prompt": "Build “Grant Application Eligibility & Deadline Matcher” on NeoApps for a grants coordinator. Maintain dated grant records with source links, region, sector and deadline filters. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Choose NB and a future cutoff date. Expired and out-of-region records leave the filtered list.",
+   "for": "Grants coordinator",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "podcast-guest-research-dossier-builder",
+   "title": "Podcast Guest Research Dossier Builder",
+   "collection": "data",
+   "summary": "Organizes bio notes, past interviews, and suggested questions.",
+   "prompt": "Build “Podcast Guest Research Dossier Builder” on NeoApps for a podcast researcher. Build guest dossiers from supplied bios, previous interview links and a question shortlist. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Save two source links and three questions. The host’s brief displays all five items against the correct guest.",
+   "for": "Podcast researcher",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "product-naming-domain-brainstorm-voter",
+   "title": "Product Naming & Domain Brainstorm Voter",
+   "collection": "data",
+   "summary": "Lists name candidates with availability notes and team votes.",
+   "prompt": "Build “Product Naming & Domain Brainstorm Voter” on NeoApps for a founder or brand lead. Collect candidate names, dated domain availability notes and one vote per teammate per name. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "One person votes twice for the same name. Its tally increases by one and the date of the availability note remains visible.",
+   "for": "Founder or brand lead",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "support-ticket-root-cause-categorizer",
+   "title": "Support Ticket Root-Cause Categorizer",
+   "collection": "data",
+   "summary": "AI classifier for tagging a batch of 200 exported support tickets.",
+   "prompt": "Build “Support Ticket Root-Cause Categorizer” on NeoApps for a support operations lead. Classify an exported ticket batch using a controlled taxonomy, surface evidence and allow human overrides. Limit records and exported data to the owning team. Include a demo with fictional records. Use a configured model and show when the usage limit is reached.",
+   "test": "Change one ticket from Billing to Login. Category totals shift by one in each direction and the reviewed CSV reflects the edit.",
+   "for": "Support operations lead",
+   "access": "Team workspace",
+   "ai": true
+  },
+  {
+   "id": "api-webhook-payload-inspector",
+   "title": "API Webhook Payload Inspector",
+   "collection": "data",
+   "summary": "Temporary endpoint for testing and viewing incoming JSON payloads.",
+   "prompt": "Build “API Webhook Payload Inspector” on NeoApps for an integration developer. Capture sample JSON sent by a configured test integration at an expiring endpoint. Redact sensitive headers and show recent payloads to its owner. Limit records and exported data to the owning team. Include a demo with fictional records.",
+   "test": "Send one sample event, confirm that the authorization header is hidden, then expire the endpoint and verify collection stops.",
+   "for": "Integration developer",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "json-to-invoice-pdf-renderer",
+   "title": "JSON-to-Invoice PDF Renderer",
+   "collection": "data",
+   "summary": "Turns structured order data into branded downloadable receipts.",
+   "prompt": "Build “JSON-to-Invoice PDF Renderer” on NeoApps for a billing operations lead. Validate order JSON, calculate line totals and render a branded invoice PDF for download. Keep records private to their owner and make any sharing opt-in. Include a demo with fictional records.",
+   "test": "Render two $30 units and a $10 fee. The PDF lists both lines and a $70 subtotal.",
+   "for": "Billing operations lead",
+   "access": "Personal workspace",
+   "ai": false
+  },
+  {
+   "id": "ai-case-investigation-agent",
+   "title": "AI Case Investigation Agent",
+   "collection": "agents",
+   "summary": "Plan bounded investigations and maintain a source-linked evidence ledger.",
+   "prompt": "Build an AI case investigation agent on top of a case workspace. Inspect the current repository for document retrieval, tool permissions, workflow execution, and durable job support. Let the agent propose an investigation plan, query only approved sources, record citations and contradictions in an evidence ledger, and prepare findings for a human reviewer. Add bounded retries, timeouts, execution history, and approval states; never fabricate evidence."
+  },
+  {
+   "id": "autonomous-procurement-agent",
+   "title": "Autonomous Procurement Agent",
+   "collection": "agents",
+   "summary": "Detect supply risks and prepare recommendations with purchase approval gates.",
+   "prompt": "Build an AI procurement agent that monitors authorized inventory and delivery data, identifies shortages or delays, compares approved supplier options, and drafts a recommendation or purchase request. Use a restricted tool registry, execution limits, and durable audit history. Require an authorized person to approve any purchase or supplier contact. If supplier or ERP APIs are unavailable, add mock adapters and document the integration contract."
+  },
+  {
+   "id": "multi-agent-permit-review",
+   "title": "Multi-Agent Permit Review",
+   "collection": "agents",
+   "summary": "Coordinate specialized review agents while preserving conflicts for a municipal officer.",
+   "prompt": "Build a multi-agent permit review workspace with Intake, Zoning Reference, Document Completeness, Cross-Document Consistency, and Coordinator roles. Give each agent isolated inputs and source-linked findings; show disagreements instead of hiding them. Add task states, timeouts, retries, and an evidence package. Agents are advisory: only an authorized municipal officer can issue an official decision."
+  },
+  {
+   "id": "self-improving-workflow-agent",
+   "title": "Self-Improving Workflow Agent",
+   "collection": "agents",
+   "summary": "Use corrections to propose tested improvements, with approval and rollback.",
+   "prompt": "Build a controlled workflow improvement agent. Version prompts and workflow definitions, capture human corrections, maintain an approved evaluation dataset, generate candidate changes, and compare them with the current baseline. Show examples, scores, regressions, and a human release decision. Keep production unchanged until an authorized owner approves; support rollback and an audit history. Do not automatically train or deploy changes."
+  },
+  {
+   "id": "slack-customer-support-agent",
+   "title": "Slack Customer Support Agent",
+   "collection": "agents",
+   "summary": "Answer in a Slack thread from authorized company sources and escalate when needed.",
+   "prompt": "Build a customer-support agent for an authorized Slack workspace. On a support question, retrieve only knowledge the agent may access, use approved CRM and ticketing tools when available, draft a source-grounded reply in the thread, and route uncertain or sensitive issues to an employee. Define approved channels, email actions, permissions, escalation rules, and audit logs. Do not claim Slack, CRM, ticketing, or email integration exists unless a working connector is available; provide mock adapters otherwise."
+  },
+  {
+   "id": "meeting-to-application-agent",
+   "title": "Meeting-to-Application Agent",
+   "collection": "agents",
+   "summary": "Turn a consented meeting into requirements, an approved blueprint and a build.",
+   "prompt": "Build a Meeting-to-Application workflow. Use meeting audio or transcripts only when the meeting platform and participant consent allow it. Extract requirements, decisions, tasks, open questions, and an application specification; ask participants to resolve gaps; show a NeoApps blueprint; wait for approval; then invoke supported generation, report build results, and share a preview or deployed URL only after approval. Do not join, record, or publish meetings without explicit authorization."
+  },
+  {
+   "id": "meeting-summary-agent",
+   "title": "Meeting Summary Agent",
+   "collection": "agents",
+   "summary": "Summarize an authorized transcript and track decisions, owners and follow-ups.",
+   "prompt": "Build a small meeting summary agent. Given an authorized transcript, produce a concise summary, decisions, unresolved questions, action items with named owners and due dates, and citations or timestamps when available. Let a human edit and approve the summary before sharing. Do not record meetings or send follow-ups without consent and explicit authorization."
+  },
+  {
+   "id": "email-drafting-agent",
+   "title": "Email Drafting Agent",
+   "collection": "agents",
+   "summary": "Sort and draft email replies from approved context; never send without review.",
+   "prompt": "Build an email drafting agent that classifies incoming messages, retrieves only approved company context, prepares a suggested reply, and flags missing information or sensitive requests. Show the message and sources to a human reviewer before sending. Do not send email, alter contacts, or make commitments unless an authorized user approves through a supported integration."
+  },
+  {
+   "id": "lead-qualifier-agent",
+   "title": "Lead Qualifier Agent",
+   "collection": "agents",
+   "summary": "Apply configurable qualification criteria and prepare reviewed CRM updates.",
+   "prompt": "Build a lead qualification agent that reads authorized lead details, applies configurable criteria, records evidence for each qualification signal, drafts a score and next-step recommendation, and prepares a CRM update for approval. Avoid unsupported demographic inference. Do not contact prospects or write to a CRM unless the user approves and the integration is available."
+  },
+  {
+   "id": "invoice-extraction-agent",
+   "title": "Invoice Extraction Agent",
+   "collection": "agents",
+   "summary": "Extract invoice fields with document citations and route mismatches for review.",
+   "prompt": "Build an invoice extraction agent for uploaded supplier invoices. Extract vendor, invoice number, dates, line items, tax, total, and purchase-order reference; cite page or region evidence where supported; flag mismatches and duplicate candidates; and prepare a payable record for staff review. Do not approve or pay invoices automatically. Keep original documents and extraction corrections auditable."
+  },
+  {
+   "id": "research-assistant-agent",
+   "title": "Research Assistant Agent",
+   "collection": "agents",
+   "summary": "Search approved sources, compare evidence and produce cited research notes.",
+   "prompt": "Build a research assistant agent for an internal research team. Search only authorized source collections, summarize findings with citations, distinguish evidence from inference, surface conflicting sources, and maintain a research question and notes workspace. Do not fabricate references or make high-impact decisions. Require a researcher to review findings before external sharing."
+  },
+  {
+   "id": "hr-assistant-agent",
+   "title": "HR Assistant Agent",
+   "collection": "agents",
+   "summary": "Answer employee policy questions from approved HR sources and route private cases.",
+   "prompt": "Build an HR assistant agent that answers employee questions from current approved policies, cites the source and version, and routes uncertain or personal cases to HR. Let HR maintain content ownership, access controls, and escalation paths. Do not make hiring, discipline, compensation, or leave decisions; protect employee records and avoid exposing one employee's information to another."
+  },
+  {
+   "id": "follow-up-agent",
+   "title": "Follow-up Agent",
+   "collection": "agents",
+   "summary": "Find overdue commitments and prepare reminders for human approval.",
+   "prompt": "Build a follow-up agent that monitors authorized tasks and meeting action items, identifies overdue commitments, groups them by owner and priority, and drafts reminder messages. Let users tune timing and exclusions. Keep task sources visible and require approval before sending messages or changing deadlines. Log actions and provide a pause control."
+  },
+  {
+   "id": "document-assistant-agent",
+   "title": "Document Assistant Agent",
+   "collection": "agents",
+   "summary": "Answer questions about approved documents with source-linked responses.",
+   "prompt": "Build a document assistant agent for an approved knowledge collection. Support document owners, versions, access policies, search, answers with page-level citations where available, and feedback when an answer is wrong or sources conflict. Check permissions before retrieval and never invent missing information. If document parsing or semantic search is not currently available, build the governed collection and clearly label the limitation."
+  },
+  {
+   "id": "grant-application-portal",
+   "title": "Grant Application Portal",
+   "collection": "nonprofit",
+   "summary": "Government innovation and foundation application intake and review.",
+   "prompt": "Build a grant application portal for a government innovation program or foundation. Let applicants save applications, upload evidence, see missing items and status, and receive requests for clarification. Give reviewers configurable criteria, scoring notes, conflict declarations, assignment queues, panel decisions, approval records, and award reporting. Keep eligibility and funding decisions with authorized reviewers; make criteria configurable rather than assuming a program's rules.",
+   "test": "A capital request without a budget stays in draft. After submission, two assigned reviewers score it 3 and 5 out of 5. The officer sees an average of 4 and releases the decision. Another applicant cannot see the file."
+  },
+  {
+   "id": "grant-compliance-reporting-tracker",
+   "title": "Grant Compliance & Reporting Tracker",
+   "collection": "nonprofit",
+   "summary": "Keep grant deadlines, receipts, delivery targets and funder sign-off together so staff can see what is ready to report.",
+   "prompt": "Build “Grant Compliance & Reporting Tracker” on NeoApps for a nonprofit. Track each reporting period, due date, owner, evidence and outstanding requirements. Log the actor and time for every progress entry and approval. Freeze an approved report and keep the approval history. Program leads record progress for assigned awards. Finance staff attach receipts. A grants manager approves reports and can export a funder summary. Use fictional records for the demo.",
+   "test": "Start with 12 of 20 sessions and one missing receipt. Log four sessions with an evidence reference to reach 80%. Approval stays blocked until finance links the receipt. Approve once and export the same 16-session total and decision history.",
+   "for": "Program lead",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "in-kind-donation-intake-portal",
+   "title": "In-Kind Donation Intake Portal",
+   "collection": "nonprofit",
+   "summary": "Let donors offer goods with a photo and pickup window, then issue an acknowledgment once staff confirm receipt.",
+   "prompt": "Build “In-Kind Donation Intake Portal” on NeoApps for a nonprofit. Record item, quantity, condition, pickup window and optional photo. Schedule approved offers, confirm the quantity received and create a single acknowledgment. Donors may submit an offer and view their own receipt link. Staff approve or decline it. Assigned drivers see pickup details only. Use fictional records for the demo.",
+   "test": "A donor offers 12 coats. Staff approve pickup and record 10 received. The acknowledgment shows 10 coats and a second receipt confirmation cannot create another acknowledgment.",
+   "for": "Donations coordinator",
+   "access": "Public submission",
+   "ai": false
+  },
+  {
+   "id": "sponsorship-major-donor-pipeline",
+   "title": "Sponsorship & Major Donor Pipeline",
+   "collection": "nonprofit",
+   "summary": "Track sponsor conversations, pledged and received gifts, and the recognition each sponsor was promised.",
+   "prompt": "Build “Sponsorship & Major Donor Pipeline” on NeoApps for a nonprofit. Track stages from prospect to pledged to received. Assign an owner and due date for logo placement, signage or acknowledgments. Keep pledge balances separate from cash received. Development staff see assigned contacts and private notes. Finance records receipts. Event staff see only their recognition tasks. Use fictional records for the demo.",
+   "test": "A sponsor pledges $5,000 and pays $2,000. Finance sees $3,000 outstanding. Event staff see the logo deadline and cannot read cultivation notes.",
+   "for": "Development director",
+   "access": "Restricted team workspace",
+   "ai": false
+  },
+  {
+   "id": "client-beneficiary-intake-portal",
+   "title": "Client & Beneficiary Intake Portal",
+   "collection": "nonprofit",
+   "summary": "Give applicants a private status page while caseworkers review eligibility forms and supporting documents.",
+   "prompt": "Build “Client & Beneficiary Intake Portal” on NeoApps for a nonprofit. Collect the minimum fields for the program. Request proof only when required, use private document links, record document access and show applicants a clear next step. Applicants can access only their own submission and requested documents. Assigned caseworkers can review their cases. Supervisors assign cases and set document retention. Use fictional records for the demo.",
+   "test": "Request proof of income from applicant A. A sees the request and uploads a fictional file. Applicant B cannot retrieve that file or status. The assigned worker can mark the file reviewed.",
+   "for": "Intake supervisor",
+   "access": "Restricted client workspace",
+   "ai": false
+  },
+  {
+   "id": "scholarship-bursary-or-micro-grant-portal",
+   "title": "Scholarship, Bursary, or Micro-Grant Portal",
+   "collection": "nonprofit",
+   "summary": "Route applications, transcripts and references to a review panel and record award decisions.",
+   "prompt": "Build “Scholarship, Bursary, or Micro-Grant Portal” on NeoApps for a nonprofit. Set a submission deadline and distinguish incomplete applications from ready ones. Collect rubric scores and conflict-of-interest declarations. Withhold confidential references from applicants. Applicants can view their own application. Referees can upload one reference to their invitation. Assigned panelists see their review packet. The coordinator releases awards. Use fictional records for the demo.",
+   "test": "A file with a missing reference remains incomplete. Adding the invited reference makes it ready. A panelist who declares a conflict cannot score it and the coordinator can assign a replacement.",
+   "for": "Awards coordinator",
+   "access": "Public submission",
+   "ai": false
+  },
+  {
+   "id": "case-note-referral-tracker",
+   "title": "Case Note & Referral Tracker",
+   "collection": "nonprofit",
+   "summary": "Link a client milestone to a named follow-up and track whether a partner agency accepted the referral.",
+   "prompt": "Build “Case Note & Referral Tracker” on NeoApps for a nonprofit. Capture consent scope, referral date, assigned worker, next contact and partner response. Keep internal case notes separate from the shared referral. Assigned caseworkers see their cases. Supervisors reassign follow-ups. A partner sees only a specifically authorized referral summary. Use fictional records for the demo.",
+   "test": "With consent for a housing referral, a worker sends the approved summary. The partner can accept it and cannot read internal notes. The worker sees the follow-up move to accepted.",
+   "for": "Casework supervisor",
+   "access": "Restricted client workspace",
+   "ai": false
+  },
+  {
+   "id": "program-waitlist-enrollment-manager",
+   "title": "Program Waitlist & Enrollment Manager",
+   "collection": "nonprofit",
+   "summary": "Fill workshops, counseling groups and training cohorts while giving applicants a clear place on the waitlist.",
+   "prompt": "Build “Program Waitlist & Enrollment Manager” on NeoApps for a nonprofit. Track confirmed, offered and waiting places separately. Reserve one seat for each active offer. On cancellation, invite the earliest eligible applicant using a configurable response window. Applicants see only their own offer or waitlist status. Coordinators set capacity, issue offers and approve enrollment. Use fictional records for the demo.",
+   "test": "With two confirmed seats and one waitlisted applicant, a cancellation creates one offer. Accepting it restores two confirmed seats. Retrying acceptance leaves enrollment at two.",
+   "for": "Program coordinator",
+   "access": "Public submission",
+   "ai": false
+  },
+  {
+   "id": "volunteer-recruitment-onboarding-hub",
+   "title": "Volunteer Recruitment & Onboarding Hub",
+   "collection": "nonprofit",
+   "summary": "Take volunteer applications, review screening documents and invite approved volunteers to orientation.",
+   "prompt": "Build “Volunteer Recruitment & Onboarding Hub” on NeoApps for a nonprofit. Separate screening files from orientation tasks. Track references, review outcome, invitation expiry, and completion of training. Keep screening material out of general coordinator exports. Applicants submit their own materials. Authorized screeners review restricted files. Approved volunteers use expiring passwordless email links to open their own checklist. Use fictional records for the demo.",
+   "test": "Approving a fictional applicant sends one sample invitation. Its valid link opens only that applicant’s checklist, an expired link is rejected, and a coordinator’s roster export omits screening files.",
+   "for": "Volunteer coordinator",
+   "access": "Public submission",
+   "ai": false
+  },
+  {
+   "id": "volunteer-hours-activity-log",
+   "title": "Volunteer Hours & Activity Log",
+   "collection": "nonprofit",
+   "summary": "Verify submitted shifts before including them in annual reports or grant-matching totals.",
+   "prompt": "Build “Volunteer Hours & Activity Log” on NeoApps for a nonprofit. Record shift date, activity, duration in minutes and a short note. Keep pending and returned entries out of verified totals. Export the approved log with a reviewer and timestamp. Volunteers submit and view their own shifts. Coordinators approve or return entries. Program leads export verified hours by project. Use fictional records for the demo.",
+   "test": "Two pending shifts of 90 and 150 minutes start at zero verified hours. Approve the first to reach 1 h 30 min. Approve the second to reach 4 h. Reopening the export gives the same total.",
+   "for": "Volunteer coordinator",
+   "access": "Invited group",
+   "ai": false
+  },
+  {
+   "id": "board-vote-policy-approval-tracker",
+   "title": "Board Vote & Policy Approval Tracker",
+   "collection": "nonprofit",
+   "summary": "Keep motions, comments, votes and the approved version of each policy in one decision register.",
+   "prompt": "Build “Board Vote & Policy Approval Tracker” on NeoApps for a nonprofit. Attach a version identifier to each motion. Configure quorum and approval threshold from the board’s own rules. Record amendments and keep a timestamped decision history. The secretary opens and closes votes. Eligible board members review, comment and vote once. Invited observers have read-only access to released minutes. Use fictional records for the demo.",
+   "test": "For a five-member sample board with quorum three and simple majority, two votes leave a motion pending. A third vote makes a 2–1 result eligible for approval. A repeated vote cannot increase turnout.",
+   "for": "Board secretary",
+   "access": "Invited board workspace",
+   "ai": false
+  },
+  {
+   "id": "staff-expense-purchase-leave-approvals",
+   "title": "Staff Expense, Purchase & Leave Approvals",
+   "collection": "nonprofit",
+   "summary": "Route receipts, purchase requests and leave dates to the right manager and keep the decision with the request.",
+   "prompt": "Build “Staff Expense, Purchase & Leave Approvals” on NeoApps for a nonprofit. Use separate forms for expense, purchase and leave. Require receipts when the expense rule calls for one, route purchases by amount and log every decision. Block self-approval. Staff submit and view their own requests. Assigned managers approve or return them. Finance sees approved financial items and HR sees leave records. Use fictional records for the demo.",
+   "test": "A $600 purchase crosses a sample $500 approval threshold and goes to the director. Its requester cannot approve it. Finance sees the approved purchase and cannot access a colleague’s leave details.",
+   "for": "Operations manager",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "site-shelter-safety-inspection-checklist",
+   "title": "Site & Shelter Safety Inspection Checklist",
+   "collection": "nonprofit",
+   "summary": "Record a site inspection from a phone, attach photos and assign failed checks for repair.",
+   "prompt": "Build “Site & Shelter Safety Inspection Checklist” on NeoApps for a nonprofit. Version the checklist, capture site, time and optional photo, and turn failed items into assigned corrective actions with a due date. Preserve the inspection as recorded. Inspectors create checks for assigned sites. Facilities staff own repair tasks. A supervisor reviews evidence and closes a finding. Use fictional records for the demo.",
+   "test": "One failed lighting check on a six-item inspection creates one repair. Completing it leaves the original failed observation intact and a supervisor can close the finding with evidence.",
+   "for": "Facilities coordinator",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "food-pantry-supply-inventory-tracker",
+   "title": "Food Pantry & Supply Inventory Tracker",
+   "collection": "nonprofit",
+   "summary": "Track donations by lot, expiry date and location and see what remains after each distribution.",
+   "prompt": "Build “Food Pantry & Supply Inventory Tracker” on NeoApps for a nonprofit. Record receipts and distributions in the same units. Pick eligible lots with the earliest expiry first, exclude expired lots and reconcile transfers between sites. Intake volunteers log receipts at their own site. Pantry leads post distributions and transfers. Operations staff see stock and low-stock alerts across sites. Use fictional records for the demo.",
+   "test": "Two eligible lots have 8 and 10 units. Distributing 12 uses 8 from the earlier lot and 4 from the later one. Six remain and one alert appears at a threshold of 7.",
+   "for": "Pantry operations lead",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "event-vendor-speaker-portal",
+   "title": "Event Vendor & Speaker Portal",
+   "collection": "nonprofit",
+   "summary": "Collect speaker bios, headshots, booth requirements and insurance certificates before event day.",
+   "prompt": "Build “Event Vendor & Speaker Portal” on NeoApps for a nonprofit. Assign a checklist by participant type. Track missing or expired certificates privately and route approved bios and headshots into the public program. Each invited vendor or speaker edits their own submission. Event staff review requirements. The public program shows only approved publication fields. Use fictional records for the demo.",
+   "test": "A speaker supplies a bio and headshot. A vendor missing insurance remains incomplete. Publishing the speaker profile exposes neither the vendor certificate nor private contact details.",
+   "for": "Event producer",
+   "access": "Invited respondents",
+   "ai": false
+  },
+  {
+   "id": "shared-equipment-vehicle-check-out-log",
+   "title": "Shared Equipment & Vehicle Check-Out Log",
+   "collection": "nonprofit",
+   "summary": "Reserve vans, laptops and outreach kits and record their condition at checkout and return.",
+   "prompt": "Build “Shared Equipment & Vehicle Check-Out Log” on NeoApps for a nonprofit. Track a start and end time, collection site, condition checklist and return photos. Prevent overlapping reservations and hold an item for inspection when damage is reported. Staff request assets and record their own handoffs. Coordinators approve reservations, review condition photos and block assets needing service. Use fictional records for the demo.",
+   "test": "A van booked 09:00–12:00 rejects an overlapping 11:00 pickup. A damaged return puts it on hold. Only the coordinator’s clearance makes it available again.",
+   "for": "Fleet and equipment coordinator",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "outreach-crisis-response-live-board",
+   "title": "Outreach & Crisis Response Live Board",
+   "collection": "nonprofit",
+   "summary": "Coordinate shelter availability, field team status and staff chat during an outreach shift.",
+   "prompt": "Build “Outreach & Crisis Response Live Board” on NeoApps for a nonprofit. Timestamp each update and flag stale data. Include reconnect and conflict handling. Keep locations of individual clients and staff chat private, and provide an existing dispatch contact for urgent escalation. Partner leads update capacity at their site. Assigned teams share availability and staff-only messages. Duty coordinators see all participating sites. Use fictional records for the demo.",
+   "test": "In two signed-in sessions a shelter lead changes 6 beds to 4. The coordinator sees 4 without refresh. Disconnect the coordinator, make another update, and confirm reconnect shows the newest count and timestamp.",
+   "for": "Outreach duty coordinator",
+   "access": "Restricted team workspace",
+   "ai": false
+  },
+  {
+   "id": "live-event-day-command-center",
+   "title": "Live Event Day Command Center",
+   "collection": "nonprofit",
+   "summary": "Give event teams a shared view of arrivals, incident assignments and which leads are online.",
+   "prompt": "Build “Live Event Day Command Center” on NeoApps for a nonprofit. Use a stable check-in identifier to deduplicate retries. Stream count and incident changes, show the connection state, and reconcile missed events after reconnect. Check-in volunteers record arrivals. Assigned leads own incidents. Event managers see counts and presence. Shared displays contain aggregate counts only. Use fictional records for the demo.",
+   "test": "With 20 attendees checked in, scan one pass twice on two devices. The shared count reaches 21. Assigning an incident updates the lead’s dashboard while the shared display omits the incident details.",
+   "for": "Event operations lead",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "community-resource-map-tracker",
+   "title": "Community Resource Map & Tracker",
+   "collection": "nonprofit",
+   "summary": "Show current food distribution sites, mobile clinics and drop-off points on a public map and accessible list.",
+   "prompt": "Build “Community Resource Map & Tracker” on NeoApps for a nonprofit. Provide map and list views, filters by service and hours, an update timestamp, and a stale status. Separate public service points from confidential sites and internal contact notes. The public sees approved locations and service hours. Partners update their assigned site. A coordinator approves new locations and manages visibility. Use fictional records for the demo.",
+   "test": "Change a public drop-off site to closed. Its map pin and list entry agree after the update. A staff-only shelter address is absent from public results and responses.",
+   "for": "Community partnerships lead",
+   "access": "Public directory with partner access",
+   "ai": false
+  },
+  {
+   "id": "hackathon-team-finder-idea-pitch-board",
+   "title": "Hackathon Team Finder & Idea Pitch Board",
+   "collection": "education",
+   "summary": "Lets participants post project ideas and recruit teammates.",
+   "prompt": "Build “Hackathon Team Finder & Idea Pitch Board” on NeoApps for a hackathon organizer. Let participants pitch ideas, list skills sought and request to join teams with open seats. Use invitations and scope records to this group. Include a demo with fictional records.",
+   "test": "Fill the last seat on a three-person team. Further applicants see the team as full.",
+   "for": "Hackathon organizer",
+   "access": "Invited group",
+   "ai": false
+  },
+  {
+   "id": "classroom-exit-ticket-quick-quiz-app",
+   "title": "Classroom Exit-Ticket & Quick Quiz App",
+   "collection": "education",
+   "summary": "3-question comprehension check at the end of a lecture.",
+   "prompt": "Build “Classroom Exit-Ticket & Quick Quiz App” on NeoApps for a classroom teacher. Collect three end-of-class answers, tally them and show a private teacher summary. Give invited respondents their own response and the organizer an aggregate view. Include a demo with fictional records.",
+   "test": "Submit answers for two learners. The teacher sees two submissions and each learner sees only their own.",
+   "for": "Classroom teacher",
+   "access": "Invited respondents",
+   "ai": false
+  },
+  {
+   "id": "study-group-flashcard-practice-quiz-maker",
+   "title": "Study Group Flashcard & Practice Quiz Maker",
+   "collection": "education",
+   "summary": "Generates custom quizzes from uploaded lecture notes.",
+   "prompt": "Build “Study Group Flashcard & Practice Quiz Maker” on NeoApps for a study group leader. Turn uploaded notes into draft flashcards and quizzes. Let the group leader check each answer against its source. Use invitations and scope records to this group. Include a demo with fictional records. Use a configured model and show when the usage limit is reached.",
+   "test": "Generate a question from sample notes and edit its answer. The quiz uses the approved answer and links to the source excerpt.",
+   "for": "Study group leader",
+   "access": "Invited group",
+   "ai": true
+  },
+  {
+   "id": "community-potluck-volunteer-shift-sign-up",
+   "title": "Community Potluck & Volunteer Shift Sign-Up",
+   "collection": "education",
+   "summary": "Prevents 10 people from bringing potato salad.",
+   "prompt": "Build “Community Potluck & Volunteer Shift Sign-Up” on NeoApps for a community volunteer coordinator. Set dish categories and shift capacities, allow sign-up and cancellation and show which places remain. Open only the submission or booking form to the public and keep the organizer view private. Include a demo with fictional records.",
+   "test": "A shift with capacity two accepts its first two volunteers and closes. A cancellation reopens one place.",
+   "for": "Community volunteer coordinator",
+   "access": "Public submission",
+   "ai": false
+  },
+  {
+   "id": "youth-sports-team-snack-carpool-roster",
+   "title": "Youth Sports Team Snack & Carpool Roster",
+   "collection": "education",
+   "summary": "Coordinates parent driving duties and game schedules.",
+   "prompt": "Build “Youth Sports Team Snack & Carpool Roster” on NeoApps for a youth sports coordinator. Collect guardian availability for snack and carpool duties and show assignments to invited families. Give invited respondents their own response and the organizer an aggregate view. Include a demo with fictional records.",
+   "test": "Assign the final driving slot, then withdraw. Capacity reopens and family contact details stay inside the roster.",
+   "for": "Youth sports coordinator",
+   "access": "Invited respondents",
+   "ai": false
+  },
+  {
+   "id": "local-running-club-route-pace-group-matcher",
+   "title": "Local Running Club Route & Pace Group Matcher",
+   "collection": "education",
+   "summary": "Lets runners RSVP to weekly runs by target pace.",
+   "prompt": "Build “Local Running Club Route & Pace Group Matcher” on NeoApps for a running club organizer. List routes and target pace bands, collect RSVPs and tally attendance by pace group. Use invitations and scope records to this group. Include a demo with fictional records.",
+   "test": "Three members choose 6 min/km and one moves groups. The original group lists two.",
+   "for": "Running club organizer",
+   "access": "Invited group",
+   "ai": false
+  },
+  {
+   "id": "book-swap-little-free-library-catalog",
+   "title": "Book Swap & Little Free Library Catalog",
+   "collection": "education",
+   "summary": "Tracks books available in a neighborhood or office shelf.",
+   "prompt": "Build “Book Swap & Little Free Library Catalog” on NeoApps for a neighborhood library steward. List physical copies by shelf, availability and exchange status. Use invitations and scope records to this group. Include a demo with fictional records.",
+   "test": "Two copies of one title are on the shelf. Swap one and the available count falls to one.",
+   "for": "Neighborhood library steward",
+   "access": "Invited group",
+   "ai": false
+  },
+  {
+   "id": "alumni-mentorship-office-hours-booker",
+   "title": "Alumni Mentorship Office-Hours Booker",
+   "collection": "education",
+   "summary": "Simple slot picker for students booking 15-minute chats.",
+   "prompt": "Build “Alumni Mentorship Office-Hours Booker” on NeoApps for an alumni program manager. Publish mentors’ 15-minute slots and let invited students book or cancel them. Give invited respondents their own response and the organizer an aggregate view. Include a demo with fictional records.",
+   "test": "Two students pick the same last slot. One booking succeeds and cancellation releases the slot.",
+   "for": "Alumni program manager",
+   "access": "Invited respondents",
+   "ai": false
+  },
+  {
+   "id": "science-fair-judge-scoring-sheet",
+   "title": "Science Fair Judge Scoring Sheet",
+   "collection": "education",
+   "summary": "Mobile rubric that automatically tallies judge scores.",
+   "prompt": "Build “Science Fair Judge Scoring Sheet” on NeoApps for a science fair coordinator. Give assigned judges a mobile rubric and combine submitted scores with configured weights. Use invitations and scope records to this group. Include a demo with fictional records.",
+   "test": "A project earning 4 of 5 on two equally weighted criteria totals 80%. Other judges’ drafts stay private.",
+   "for": "Science fair coordinator",
+   "access": "Invited group",
+   "ai": false
+  },
+  {
+   "id": "board-game-night-game-voter-scorekeeper",
+   "title": "Board Game Night Game Voter & Scorekeeper",
+   "collection": "education",
+   "summary": "Tracks win/loss stats and custom game house rules.",
+   "prompt": "Build “Board Game Night Game Voter & Scorekeeper” on NeoApps for a board game host. Vote on games, store house rules and record results per session. Use invitations and scope records to this group. Include a demo with fictional records.",
+   "test": "Record one win for Alex and one for Sam. Both appear tied on one win.",
+   "for": "Board game host",
+   "access": "Invited group",
+   "ai": false
+  },
+  {
+   "id": "pta-fundraiser-raffle-auction-bid-tracker",
+   "title": "PTA Fundraiser Raffle & Auction Bid Tracker",
+   "collection": "education",
+   "summary": "Live item catalog and bid log for school events.",
+   "prompt": "Build “PTA Fundraiser Raffle & Auction Bid Tracker” on NeoApps for a pta event organizer. Catalog items, record raffle entries and bids, close bidding at a set time and export an organizer tally. Use invitations and scope records to this group. Include a demo with fictional records.",
+   "test": "An auction closed at 18:00 keeps the last eligible bid of $45. A later $50 bid cannot change the result.",
+   "for": "PTA event organizer",
+   "access": "Invited group",
+   "ai": false
+  },
+  {
+   "id": "language-exchange-conversation-prompt-spinner",
+   "title": "Language Exchange Conversation Prompt Spinner",
+   "collection": "education",
+   "summary": "Generates topical questions for practice partners.",
+   "prompt": "Build “Language Exchange Conversation Prompt Spinner” on NeoApps for a language exchange host. Generate practice questions for a selected topic and level and let partners save the questions they use. Use invitations and scope records to this group. Include a demo with fictional records. Use a configured model and show when the usage limit is reached.",
+   "test": "Request a beginner-level travel prompt, save it and find the same text in the session history.",
+   "for": "Language exchange host",
+   "access": "Invited group",
+   "ai": true
+  },
+  {
+   "id": "music-teacher-recital-program-practice-log",
+   "title": "Music Teacher Recital Program & Practice Log",
+   "collection": "education",
+   "summary": "Tracks student piece readiness ahead of a recital.",
+   "prompt": "Build “Music Teacher Recital Program & Practice Log” on NeoApps for a music teacher. Track repertoire and practice by student and arrange ready pieces into a recital program. Limit each participant to their assigned workspace and give managers scoped access. Include a demo with fictional records.",
+   "test": "Mark two of three pieces ready. The draft public program includes only the two selected pieces.",
+   "for": "Music teacher",
+   "access": "Restricted client workspace",
+   "ai": false
+  },
+  {
+   "id": "community-garden-plot-harvest-log",
+   "title": "Community Garden Plot & Harvest Log",
+   "collection": "education",
+   "summary": "Coordinates watering duties and surplus produce sharing.",
+   "prompt": "Build “Community Garden Plot & Harvest Log” on NeoApps for a community garden coordinator. Assign watering duties by plot and record harvested quantities and surplus offers. Use invitations and scope records to this group. Include a demo with fictional records.",
+   "test": "Log 5 kg and 3 kg for one plot. Its total is 8 kg and a surplus offer appears once.",
+   "for": "Community garden coordinator",
+   "access": "Invited group",
+   "ai": false
+  },
+  {
+   "id": "trivia-night-live-scoreboard-answer-submitter",
+   "title": "Trivia Night Live Scoreboard & Answer Submitter",
+   "collection": "education",
+   "summary": "Lets pub or office trivia teams submit answers from phones.",
+   "prompt": "Build “Trivia Night Live Scoreboard & Answer Submitter” on NeoApps for a trivia host. Collect answers by team, lock each round and publish the host-approved leaderboard. Use invitations and scope records to this group. Include a demo with fictional records.",
+   "test": "Award 3 and 2 points over two rounds. The team has 5 points and closed answers stay locked.",
+   "for": "Trivia host",
+   "access": "Invited group",
+   "ai": false
+  },
+  {
+   "id": "personal-intelligence-os",
+   "title": "Personal Intelligence OS",
+   "collection": "platform",
+   "summary": "A private second brain for documents, preferences, projects and cited answers.",
+   "prompt": "Build a Personal Intelligence OS as a private second brain. Organize documents, notes, emails, and meeting transcripts; maintain editable memories for preferences, projects, decisions, and commitments; connect people and projects; and provide a searchable assistant that cites sources. Let me correct, export, and delete memories, and configure private workspaces and permissions. Do not silently retain or invent personal memories."
+  },
+  {
+   "id": "personal-ai-chief-of-staff",
+   "title": "Personal AI Chief of Staff",
+   "collection": "platform",
+   "summary": "Briefings, priorities, meetings and follow-ups with approval before external actions.",
+   "prompt": "Build a Personal AI Chief of Staff for goals, projects, daily tasks, meetings, pending decisions, and commitments. Prepare daily and weekly briefings, identify overdue follow-ups, and suggest priorities using visible rules. Support calendar, email, and document integrations only when available. Ask before sending messages or making commitments; keep a decision history and persistent context I can edit."
+  },
+  {
+   "id": "company-intelligence-os",
+   "title": "Company Intelligence OS",
+   "collection": "platform",
+   "summary": "Permission-aware institutional memory with source-cited answers.",
+   "prompt": "Build a Company Intelligence OS for SOPs, policies, contracts, decisions, and department knowledge. Organize sources by department and project, track owner and version, flag stale or conflicting material, and answer questions with citations. Create spaces for Management, Finance, Sales, Operations, HR, and Support. Enforce source permissions on every query and maintain an auditable retrieval history; use multi-tenant boundaries where the current architecture supports them."
+  },
+  {
+   "id": "company-sop-training-intelligence",
+   "title": "Company SOP & Training Intelligence",
+   "collection": "platform",
+   "summary": "Turn approved procedures into assigned learning, quizzes and competency tracking.",
+   "prompt": "Build an SOP and employee training platform. Manage versioned procedures, convert approved source documents into draft steps, create interactive training and quizzes, assign learning by role or department, track completion and competency, and capture manager approval. Include an AI trainer that answers from approved procedures with citations and flags knowledge gaps. Never replace or silently publish an approved SOP."
+  },
+  {
+   "id": "ai-workforce-manager",
+   "title": "AI Workforce Manager",
+   "collection": "platform",
+   "summary": "Configure, monitor, pause and govern a company’s AI workers.",
+   "prompt": "Build an AI Workforce Manager to define workers with a name, job, instructions, skills, approved knowledge, tools, permissions, memory, triggers, workflows, limits, and approval rules. Show execution logs, handoffs, performance, and operating costs where supported. Allow administrators to pause, inspect, modify, or revoke a worker. Prevent access beyond granted permissions and label unsupported integrations clearly."
+  },
+  {
+   "id": "ai-sales-development-employee",
+   "title": "AI Sales Development Employee",
+   "collection": "platform",
+   "summary": "Research leads, draft outreach and update the CRM with human approval.",
+   "prompt": "Build an AI sales development workspace that researches prospects from approved sources, maintains lead profiles, scores configurable qualification criteria, drafts personalized outreach, schedules follow-ups, updates CRM records, and prepares call briefs and pipeline reports. Provide a manager-configured approval queue for every external message and log the source behind lead facts. Do not send outreach or change CRM data without authorized approval."
+  },
+  {
+   "id": "ai-customer-support-department",
+   "title": "AI Customer Support Department",
+   "collection": "platform",
+   "summary": "Classify support work, answer from approved knowledge and escalate to people.",
+   "prompt": "Build an AI customer support department with shared approved knowledge, customer and account profiles, ticket intake, classification, priority, SLA timers, draft answers, human escalation, and billing, technical, and account-specialist queues. Add a customer-facing portal or chat only if supported. Require human approval for refunds, account closures, and other consequential actions. Cite the knowledge used and report unresolved or conflicting answers."
+  },
+  {
+   "id": "business-workflow-os",
+   "title": "Business Workflow OS",
+   "collection": "platform",
+   "summary": "A versioned workflow builder for triggers, decisions, agents and approvals.",
+   "prompt": "Build a Business Workflow OS for event-based and scheduled triggers, conditional branches, human approvals, AI worker steps, documents, notifications, and supported API or MCP actions. Provide workflow versions, testing, retries, failure handling, execution history, audit events, and a visual run debugger. Start with a usable workflow designer and mark connectors the current platform does not support."
+  },
+  {
+   "id": "intelligent-business-operations-manager",
+   "title": "Intelligent Business Operations Manager",
+   "collection": "platform",
+   "summary": "Coordinate Finance, HR, Sales, Procurement and Operations through owned workflows.",
+   "prompt": "Build an Intelligent Business Operations Manager for Finance, HR, Sales, Procurement, and Operations. Track tasks and process owners, approval hierarchies, SLAs, deadlines, documents, vendors, customers, status updates, exceptions, and management dashboards. Let administrators configure procedures without code where practical. Give every process an owner, state, history, escalation rule, and human approval for consequential actions."
+  },
+  {
+   "id": "accounting-saas",
+   "title": "Accounting SaaS",
+   "collection": "platform",
+   "summary": "Multi-tenant books, invoicing, expenses and reports with double-entry controls.",
+   "prompt": "Build a multi-tenant accounting SaaS for small businesses and accounting firms. Include customers, vendors, chart of accounts, invoices, recurring billing, expenses, bank-import staging, payables, receivables, tax settings, documents, approvals, and financial reports. Use balanced double-entry journal entries, immutable posted transactions, period controls, role permissions, audit logs, and organization boundaries. If any accounting or payment integration is unavailable, create a reviewable import workflow instead."
+  },
+  {
+   "id": "custom-crm-saas",
+   "title": "Custom CRM SaaS",
+   "collection": "platform",
+   "summary": "Configurable pipelines, fields, customer portals and sales insights.",
+   "prompt": "Build a configurable multi-tenant CRM SaaS. Manage contacts, companies, leads, deals, pipelines, custom fields, tasks, activities, customer portals, reports, permissions, imports, and subscriptions. Let each organization configure fields, stages, dashboards, and workflow rules. Add an AI sales assistant that uses authorized customer history and suggests cited next steps; keep external messages and record changes approval-gated."
+  },
+  {
+   "id": "modular-erp-saas",
+   "title": "Modular ERP SaaS",
+   "collection": "platform",
+   "summary": "Enable business modules per organization over a shared operational data model.",
+   "prompt": "Build a modular ERP SaaS for small and medium businesses. Provide optional Finance, Inventory, Procurement, Sales, Customer Management, HR, Projects, Assets, and Reporting modules, with per-module roles and configurable approvals over a consistent organization model. Let administrators enable modules per tenant. Preserve audit history and make integrations, multi-tenant controls, and subscription functions match actual repository capabilities."
+  },
+  {
+   "id": "ai-native-client-intake-portal",
+   "title": "AI-Native Client Intake Portal",
+   "collection": "platform",
+   "summary": "Branded forms, documents, consent and AI-prepared summaries for staff review.",
+   "prompt": "Build a configurable AI-native client intake SaaS with branded public and private portals, conditional forms, identity and contact details, document uploads, consent, extraction, missing-information checks, client notifications, and staff review queues. Generate structured intake summaries from submitted information and link extracted facts to source files. Support tenant isolation and retention settings only as implemented; require staff approval before decisions or submissions."
+  },
+  {
+   "id": "saas-app-marketplace",
+   "title": "SaaS App Marketplace",
+   "collection": "platform",
+   "summary": "Let creators publish, price, brand and support reusable applications.",
+   "prompt": "Design a SaaS app marketplace for NeoApps creators. Support app listings, reusable templates, previews, free and paid plans, white-label settings, customer invitations, subscription and usage views, release notes, support, and version updates across customer instances. Separate app ownership and licensing from hosting charges and customer data access. First inspect current billing, provisioning, and deployment capabilities; mark missing marketplace services as a phased roadmap, not working features."
+  },
+  {
+   "id": "consultant-to-saas-platform",
+   "title": "Consultant-to-SaaS Platform",
+   "collection": "platform",
+   "summary": "Package consulting expertise as branded apps for multiple independent clients.",
+   "prompt": "Build a consultant-to-SaaS workspace for agencies to productize their expertise. Include reusable industry templates, client onboarding, app customization, white-label settings, separate client workspaces, recurring billing records, usage analytics, support cases, release management, and distributed agents or workflows. Let consultants manage many customer instances while protecting tenant data. Confirm which billing, provisioning, and update features exist before promising them."
+  },
+  {
+   "id": "insurance-claims-intelligence-platform",
+   "title": "Insurance Claims Intelligence Platform",
+   "collection": "platform",
+   "summary": "Trace claim facts to evidence and keep coverage and payment decisions with adjusters.",
+   "prompt": "Build an insurance claims intelligence platform for adjusters, managers, administrators, and policyholders. Include claim registration, policy and customer records, document ingestion, evidence extraction with page citations, claim chronology, financial assessment, task assignment, customer communication, approvals, and status monitoring. Use approved policy knowledge, protect sensitive files, and require human validation for coverage decisions, reserves, and payments."
+  },
+  {
+   "id": "ai-company-operating-system",
+   "title": "AI Company Operating System",
+   "collection": "platform",
+   "summary": "Bring company knowledge, AI workers, workflows and apps into one governed workspace.",
+   "prompt": "Create a phased AI Company Operating System with company intelligence, permissioned knowledge, institutional memory, AI workers, a workflow studio, full-stack application generation, deployment and sharing, and a business dashboard. Include department workspaces, worker tools and limits, approval gates, workflow execution history, app usage, and operating costs where supported. Begin with a capability map against this repository; ship a coherent MVP and label all unsupported pillars as future work."
+  },
+  {
+   "id": "weekend-trip-expense-splitter",
+   "title": "Weekend Trip Expense Splitter",
+   "collection": "personal",
+   "summary": "Tracks shared Airbnb, gas, and dinner receipts with custom split rules for a 6-person trip.",
+   "prompt": "Build “Weekend Trip Expense Splitter” on NeoApps for a trip organizer. Split each receipt among selected travelers, attach a photo and show who owes whom. Use invitations and scope records to this group. Include a demo with fictional records.",
+   "test": "Maya pays $90 for three people and Liam pays $30 for himself and Maya. Chloe owes Maya $30 and Liam owes Maya $15.",
+   "for": "Trip organizer",
+   "access": "Invited group",
+   "ai": false
+  },
+  {
+   "id": "custom-habit-streak-tracker",
+   "title": "Custom Habit & Streak Tracker",
+   "collection": "personal",
+   "summary": "Logs specific daily habits with a tailored dashboard shared with an accountability partner.",
+   "prompt": "Build “Custom Habit & Streak Tracker” on NeoApps for accountability partners. Let each person rename habits, check off a day and share a read-only streak with a partner. Keep records private to their owner and make any sharing opt-in. Include a demo with fictional records.",
+   "test": "Check off Monday and Tuesday, then reload. The streak is two and the partner cannot edit it.",
+   "for": "Accountability partners",
+   "access": "Personal workspace",
+   "ai": false
+  },
+  {
+   "id": "home-renovation-budget-contractor-tracker",
+   "title": "Home Renovation Budget & Contractor Tracker",
+   "collection": "personal",
+   "summary": "Compares quotes, material receipts, and room-by-room spending.",
+   "prompt": "Build “Home Renovation Budget & Contractor Tracker” on NeoApps for a home renovator. Group quotes and receipts by room, choose a contractor and compare committed and actual costs. Use invitations and scope records to this group. Include a demo with fictional records.",
+   "test": "For a $5,000 room budget, record $3,200 of spending. Remaining budget shows $1,800.",
+   "for": "Home renovator",
+   "access": "Invited group",
+   "ai": false
+  },
+  {
+   "id": "gift-idea-secret-santa-organizer",
+   "title": "Gift Idea & Secret Santa Organizer",
+   "collection": "personal",
+   "summary": "Lets family members claim gift ideas anonymously without spoiling surprises.",
+   "prompt": "Build “Gift Idea & Secret Santa Organizer” on NeoApps for a family gift organizer. Let recipients maintain wish lists and other members reserve gifts anonymously. Use invitations and scope records to this group. Include a demo with fictional records.",
+   "test": "A second shopper sees a gift as reserved. The recipient cannot see the reservation or shopper.",
+   "for": "Family gift organizer",
+   "access": "Invited group",
+   "ai": false
+  },
+  {
+   "id": "pantry-fridge-expiry-tracker",
+   "title": "Pantry & Fridge Expiry Tracker",
+   "collection": "personal",
+   "summary": "Logs groceries and suggests recipes before items expire.",
+   "prompt": "Build “Pantry & Fridge Expiry Tracker” on NeoApps for a household cook. Sort pantry lots by expiry and suggest recipes from a tagged recipe list. Use invitations and scope records to this group. Include a demo with fictional records.",
+   "test": "Milk expires before rice. It appears first and links to a recipe containing milk.",
+   "for": "Household cook",
+   "access": "Invited group",
+   "ai": false
+  },
+  {
+   "id": "personal-book-movie-club-ranker",
+   "title": "Personal Book & Movie Club Ranker",
+   "collection": "personal",
+   "summary": "Lets friends rate and rank monthly picks using custom weighted criteria.",
+   "prompt": "Build “Personal Book & Movie Club Ranker” on NeoApps for a book or film club host. Set monthly picks and weighted criteria, collect member ratings and show the ranking. Use invitations and scope records to this group. Include a demo with fictional records.",
+   "test": "With 60% plot and 40% discussion, scores of 5 and 3 produce 4.2.",
+   "for": "Book or film club host",
+   "access": "Invited group",
+   "ai": false
+  },
+  {
+   "id": "moving-box-inventory-app",
+   "title": "Moving Box Inventory App",
+   "collection": "personal",
+   "summary": "Generates QR labels for moving boxes and lets you search which box holds specific items.",
+   "prompt": "Build “Moving Box Inventory App” on NeoApps for a household move coordinator. Assign a stable QR label to each box and search the contents by item or destination room. Use invitations and scope records to this group. Include a demo with fictional records.",
+   "test": "Scan Box 12 and find “kettle.” Searching for kettle returns Box 12.",
+   "for": "Household move coordinator",
+   "access": "Invited group",
+   "ai": false
+  },
+  {
+   "id": "pet-medication-vet-log",
+   "title": "Pet Medication & Vet Log",
+   "collection": "personal",
+   "summary": "Shared tracker for couples or pet sitters to log feeding times and doses.",
+   "prompt": "Build “Pet Medication & Vet Log” on NeoApps for a pet owner and sitter. Record the owner-provided schedule, feeding and administered doses with caregiver and time. Use invitations and scope records to this group. Include a demo with fictional records.",
+   "test": "A sitter logs the morning entry. The owner sees who recorded it and when.",
+   "for": "Pet owner and sitter",
+   "access": "Invited group",
+   "ai": false
+  },
+  {
+   "id": "baby-sleep-feeding-timer",
+   "title": "Baby Sleep & Feeding Timer",
+   "collection": "personal",
+   "summary": "Simple mobile-friendly tracker shared between parents and caregivers.",
+   "prompt": "Build “Baby Sleep & Feeding Timer” on NeoApps for parents and caregivers. Start and stop sleep timers and log feeds on a shared daily timeline. Use invitations and scope records to this group. Include a demo with fictional records.",
+   "test": "A nap from 13:10 to 14:00 totals 50 minutes and appears for both caregivers.",
+   "for": "Parents and caregivers",
+   "access": "Invited group",
+   "ai": false
+  },
+  {
+   "id": "apartment-hunting-comparison-matrix",
+   "title": "Apartment Hunting Comparison Matrix",
+   "collection": "personal",
+   "summary": "Scores rentals based on commute time, sunlight, rent, and neighborhood notes.",
+   "prompt": "Build “Apartment Hunting Comparison Matrix” on NeoApps for an apartment seeker. Weight rent, commute and sunlight and retain viewing notes beside each property. Keep records private to their owner and make any sharing opt-in. Include a demo with fictional records.",
+   "test": "Increase the commute weight. Recalculate the ranking and retain both original viewing notes.",
+   "for": "Apartment seeker",
+   "access": "Personal workspace",
+   "ai": false
+  },
+  {
+   "id": "wedding-guest-rsvp-dietary-collector",
+   "title": "Wedding Guest RSVP & Dietary Collector",
+   "collection": "personal",
+   "summary": "Custom RSVP page with seating notes and song requests.",
+   "prompt": "Build “Wedding Guest RSVP & Dietary Collector” on NeoApps for a wedding organizer. Collect party size, menu choices, dietary notes and song requests under a household invitation. Give invited respondents their own response and the organizer an aggregate view. Include a demo with fictional records.",
+   "test": "A household changes its RSVP from two guests to three. The headcount grows by one.",
+   "for": "Wedding organizer",
+   "access": "Invited respondents",
+   "ai": false
+  },
+  {
+   "id": "workout-progressive-overload-logger",
+   "title": "Workout & Progressive Overload Logger",
+   "collection": "personal",
+   "summary": "Tailored specifically to your custom 4-day gym split.",
+   "prompt": "Build “Workout & Progressive Overload Logger” on NeoApps for a strength trainee. Define a four-day split and compare sets, reps and loads by exercise across sessions. Keep records private to their owner and make any sharing opt-in. Include a demo with fictional records.",
+   "test": "Log 3 sets of 5 at 50 kg. Session volume is 750 kg.",
+   "for": "Strength trainee",
+   "access": "Personal workspace",
+   "ai": false
+  },
+  {
+   "id": "subscription-audit-cancellation-reminder",
+   "title": "Subscription Audit & Cancellation Reminder",
+   "collection": "personal",
+   "summary": "Tracks renewal dates and flags unused recurring charges.",
+   "prompt": "Build “Subscription Audit & Cancellation Reminder” on NeoApps for a household budget owner. Record renewal dates, monthly-equivalent cost, usage flags and reminder preferences. Keep records private to their owner and make any sharing opt-in. Include a demo with fictional records.",
+   "test": "A $120 annual subscription adds $10 to the monthly view. A cancelled one leaves the upcoming list.",
+   "for": "Household budget owner",
+   "access": "Personal workspace",
+   "ai": false
+  },
+  {
+   "id": "plant-watering-schedule-photo-journal",
+   "title": "Plant Watering Schedule & Photo Journal",
+   "collection": "personal",
+   "summary": "Tracks watering intervals and growth photos for indoor plants.",
+   "prompt": "Build “Plant Watering Schedule & Photo Journal” on NeoApps for an indoor gardener. Record watering intervals and dated photos for each plant. Keep records private to their owner and make any sharing opt-in. Include a demo with fictional records.",
+   "test": "Water a plant on May 1 with a seven-day interval. Its next due date is May 8.",
+   "for": "Indoor gardener",
+   "access": "Personal workspace",
+   "ai": false
+  },
+  {
+   "id": "neighborhood-tool-lending-library",
+   "title": "Neighborhood Tool Lending Library",
+   "collection": "personal",
+   "summary": "Lets neighbors list and borrow drills, ladders, and pressure washers.",
+   "prompt": "Build “Neighborhood Tool Lending Library” on NeoApps for a neighborhood lending organizer. Track inventory, reservations, checkout and return by neighbor. Use invitations and scope records to this group. Include a demo with fictional records.",
+   "test": "Check out the only drill. A second overlapping checkout is blocked until return.",
+   "for": "Neighborhood lending organizer",
+   "access": "Invited group",
+   "ai": false
+  },
+  {
+   "id": "ai-assisted-case-review-workbench",
+   "title": "AI-Assisted Case Review Workbench",
+   "collection": "developers",
+   "summary": "Assign cases, cite evidence, review findings and approve reports.",
+   "prompt": "Build an AI-assisted case review workbench. Manage clients, cases, source documents, assignments, evidence references, reviewer findings, corrections, expert approvals, and exportable reports. Let AI draft summaries only from available documents and link each finding to its source. Keep expert approval explicit and record who changed or approved each finding."
+  },
+  {
+   "id": "benefits-application-organizer",
+   "title": "Benefits Application Organizer",
+   "collection": "developers",
+   "summary": "A workflow organizer for applicants and caseworkers, not an eligibility authority.",
+   "prompt": "Build a benefits application organizer for applicants and caseworkers. Maintain applicant and household profiles, configurable program checklists, applications, documents, verification tasks, missing-information requests, status history, renewals, and caseworker dashboards. Applicants can see only their own applications. This is an organizer, not an official eligibility or submission service; a human caseworker verifies requirements and decisions."
+  },
+  {
+   "id": "permit-inspection-tracker",
+   "title": "Permit & Inspection Tracker",
+   "collection": "developers",
+   "summary": "Follow permit applications from completeness review through inspection.",
+   "prompt": "Build a permit and inspection tracker for a small municipality. Link applicants and properties to permit applications, required documents, completeness checks, assigned reviewers, comments, correction requests, inspections, decisions, and aging dashboards. Use configurable requirements and roles. Only authorized municipal staff can issue official decisions; keep every status change and review note auditable."
+  },
+  {
+   "id": "private-knowledge-workflow-portal",
+   "title": "Private Knowledge & Workflow Portal",
+   "collection": "developers",
+   "summary": "Share approved internal knowledge with access-aware questions and approvals.",
+   "prompt": "Build a private knowledge and workflow portal for company departments. Organize document collections, owners, access policies, review dates, requests, workflow runs, approvals, and an audit log. If AI question answering exists, restrict retrieval to the user's permissions and cite source documents; otherwise build the governed content and request workflow first. Do not claim air-gapped operation or formal certification without evidence."
+  },
+  {
+   "id": "procurement-supplier-tracker",
+   "title": "Procurement & Supplier Tracker",
+   "collection": "developers",
+   "summary": "Track purchase requests, approvals, suppliers, orders and delivery status.",
+   "prompt": "Build a procurement and supplier tracker for an operations team. Manage materials, suppliers, purchase requests, approval steps, purchase orders, delivery dates, shortages, receipts, and status dashboards. Prevent unauthorized purchases and preserve change history. Keep ERP connections, supplier communications, risk scoring, and automated ordering as clearly labeled integrations unless current tools support them."
+  },
+  {
+   "id": "ai-workflow-evaluation-hub",
+   "title": "AI Workflow Evaluation Hub",
+   "collection": "developers",
+   "summary": "Compare workflow versions against approved examples before a human releases changes.",
+   "prompt": "Build an AI workflow evaluation hub. Store workflow versions, approved reference examples, run outputs, human corrections, evaluation criteria, scorecards, release approvals, and rollback history. Compare a candidate version with the approved baseline and show failures and trade-offs. Never train or change a production workflow automatically; a named owner must approve each release."
+  },
+  {
+   "id": "neoapps-agent-studio",
+   "title": "NeoApps Agent Studio",
+   "collection": "developers",
+   "summary": "Describe, configure, test, share and monitor agents and their workflows.",
+   "prompt": "Design an Agent Studio that lets a user describe an agent in chat, then review its instructions, knowledge, tools, triggers, memory, permissions, execution limits, and approval rules. Provide visual workflow editing, simulation, tool-call inspection, version history, publishing targets, and run monitoring. Reuse one portable agent definition across channels where supported. Inspect the current codebase first and propose a staged implementation."
+  },
+  {
+   "id": "autonomous-generator-r-d-bench",
+   "title": "Autonomous Generator R&D Bench",
+   "collection": "developers",
+   "summary": "Compare isolated generator changes against baseline apps and open a reviewable PR.",
+   "prompt": "Design a safe R&D benchmark for improving the NeoApps code generator. Separate the improvement branch from a stable benchmark environment, running locally or in a controlled hybrid setup where supported. Let an agent inspect the repository, state one testable hypothesis, make an isolated change, generate the same accounting, CRM, intake, and ERP benchmark apps with baseline and candidate versions, build and evaluate them against fixed quality, security, usability, performance, and cost rubrics, then produce a comparison report. Never merge or release automatically; open a GitHub pull request only after all configured gates pass and require human review. Record failures and regression results."
+  },
+  {
+   "id": "dental-clinic-os",
+   "title": "Dental Clinic OS",
+   "collection": "developers",
+   "summary": "Coordinate patients, appointments, treatment plans and billing follow-up.",
+   "prompt": "Build a dental clinic operations app for administrators, dentists, hygienists, and patients. Include patient records, appointment schedules, treatment plans, procedures, consent, reminders, invoices, and follow-up tasks. Keep clinical notes role-restricted and use synthetic patient data. Confirm which scheduling, email, and payment integrations exist before using them; qualified clinicians remain responsible for care decisions."
+  },
+  {
+   "id": "constructos",
+   "title": "ConstructOS",
+   "collection": "developers",
+   "summary": "Manage construction work, equipment, documents and field operations.",
+   "prompt": "Build ConstructOS, a construction operations app for project managers and field teams. Track projects, sites, crews, work orders, equipment, materials, safety checklists, documents, issues, and approvals. Provide a mobile-friendly field workflow and dashboards for overdue work and equipment. Use the existing generator's supported stack and separate real-time, offline, map, and accounting integrations as follow-up items if unavailable."
+  },
+  {
+   "id": "expertos",
+   "title": "ExpertOS",
+   "collection": "developers",
+   "summary": "Turn a professional services firm’s repeatable expertise into client workflows.",
+   "prompt": "Build ExpertOS for a professional services firm. Capture service offerings, reusable playbooks, clients, matters or projects, deliverables, evidence, milestones, review steps, client portal access, and recurring follow-ups. Let experts turn approved process knowledge into templates and track work across separate customer spaces. Preserve consultant approval and keep client data isolated."
+  },
+  {
+   "id": "splitshare",
+   "title": "SplitShare",
+   "collection": "developers",
+   "summary": "Track shared expenses, participants, balances and settlement status.",
+   "prompt": "Build SplitShare, a shared expense tracking app. Manage groups, participants, expenses, contributors, split rules, balances, settlement records, comments, and exportable summaries. Support clear correction history and user-specific access. Do not initiate real payments; show settlement suggestions and let members confirm them through an authorized payment service if one is later integrated."
+  },
+  {
+   "id": "billflow",
+   "title": "BillFlow",
+   "collection": "developers",
+   "summary": "Track customer onboarding and billing tasks with an AI-assisted operator.",
+   "prompt": "Build BillFlow, a billing and customer-onboarding workflow app. Manage customers, plans, invoices, onboarding steps, support tasks, approvals, and a status dashboard. Add an AI operator that can summarize a customer record and prepare next actions using approved data. Require human approval before changing billing or contacting a customer; use a mock billing adapter if no provider integration exists."
+  },
+  {
+   "id": "clinical-research-site",
+   "title": "Clinical Research Site",
+   "collection": "developers",
+   "summary": "Coordinate study visits, participant records, forms and review queues.",
+   "prompt": "Build a clinical research site operations app. Manage studies, participant codes, visits, research forms, consent status, document requests, data queries, staff assignments, and review history. Protect identifying information and keep research records access-controlled. Use synthetic demo data, preserve source and correction history, and leave clinical judgments to qualified investigators."
+  },
+  {
+   "id": "todo-app-generator-baseline",
+   "title": "Todo App Generator Baseline",
+   "collection": "developers",
+   "summary": "A small reference app for checking basic schema-to-UI generation.",
+   "prompt": "Use the repository's smallest todo-app sample as a generator baseline. Inspect its schema and generated files, then create a simple task app with owners, priorities, due dates, completion status, filters, and a compact dashboard. Preserve the project's conventions and use this build as a smoke benchmark for changes to schema, API, or React generation."
+  },
+  {
+   "id": "custom-background-job-with-approval",
+   "title": "Custom Background Job with Approval",
+   "collection": "developers",
+   "summary": "Run a long task with progress, approval, resume, cancellation and history.",
+   "prompt": "Build a custom background job example that demonstrates a long-running business task. Include queued, running, awaiting-approval, completed, failed, and cancelled states; progress updates; durable history; authorized approve, reject, resume, and cancel actions; and safe retry behavior. Inspect existing NeoApps job patterns first and use the repository implementation rather than inventing another framework."
+  },
+  {
+   "id": "custom-api-browser-job",
+   "title": "Custom API Browser Job",
+   "collection": "developers",
+   "summary": "Capture a Playwright run with screenshots, video and browser/network diagnostics.",
+   "prompt": "Build a custom browser-job example using the repository's existing Playwright patterns. Run an authorized browser flow against a local demo app, capture screenshots and video, and record console messages, failed requests, and network errors with progress updates. Restrict the job to approved URLs and test accounts; never capture real customer data or credentials. Store artifacts with the job record and show them in a reviewable job detail screen."
+  }
+ ]
+}

@@ -3,12 +3,17 @@
 Run from the repo root: python3 scripts/build_website.py
 Edit the page bodies below, then rebuild; the HTML files are what GitHub Pages serves.
 """
+import json
+import os
 from html import escape
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent / "website"
 CLOUD_URL = "https://cloud.neoapps.ai/mcp"
 SIGNUP_URL = "https://cloud.neoapps.ai/signup"
+_RECIPES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "recipes.json"), encoding="utf-8"))
+RECIPES, RECIPE_COLLECTIONS = _RECIPES["recipes"], _RECIPES["collections"]
+DEV_BUILD_INSTRUCTIONS = "Shared build instructions: Inspect the NeoApps repository, README, and relevant docs/ files if they are available; if only the hosted Cloud MCP is connected, inspect its available tools and Cloud guidance instead. Ask me focused discovery questions, then show a blueprint covering roles, data, screens, workflows, permissions, integrations, acceptance checks, and risks; wait for my approval before generating. Use the repository's supported stack and preserve existing data and migration safety when working locally. Enforce permissions in the backend, use synthetic demo data, and record important changes. Treat AI output as advisory, cite source documents for extracted facts, and require authorized human approval for consequential decisions or external actions. Do not invent platform features or integrations: mock unavailable connections and list them as follow-up work. Ask whether I want a local/self-hosted build or managed NeoApps Cloud. For local builds, build and show the app locally first. For managed deployment, guide me to add the connector https://cloud.neoapps.ai/mcp (Claude: Settings → Connectors → Add custom connector; Codex: codex mcp add neoapps --url https://cloud.neoapps.ai/mcp; ChatGPT: Settings → Apps & Connectors → Create, with Developer mode on; Gemini: Connectors → + Custom, then type @NeoApps Cloud in a chat) and create my account there, explain the US$49/month one-app and US$149/month three-app plans (hosting and database included), and wait for my approval and an active plan before publishing. Use the region the service offers (US today), verify the returned status, and share the actual app URL. Never ask me for passwords, card numbers or API keys in this chat; AI keys are added on the NeoApps AI settings page. Keep source and application definitions in my Git repository where the selected flow supports it; explain runtime model/API charges separately."
 GITHUB = "https://github.com/Neopric-Inc/NeoApps.AI-CodeGenerator"
 
 EXTRA_CSS = """
@@ -50,8 +55,9 @@ NAV = [
         ("use-cases.html#education", "Education"),
         ("use-cases.html#public", "Nonprofit and government"),
         ("#sep", ""),
-        ("use-cases.html#prompt-library", "Prompt library"),
+        ("recipes.html", "All recipes"),
     ]),
+    ("recipes.html", "Recipes", None),
     ("pricing.html", "Pricing", None),
     ("docs.html", "Docs", None),
     ("developers.html", "Developers", [
@@ -100,7 +106,7 @@ FOOTER = f"""  <footer>
     <div class="wrap footer-row">
       <a class="brand" href="index.html"><span class="brand-mark">N</span>NeoApps.AI</a>
       <span>Custom software, built by your AI, owned by you.</span>
-      <div class="footer-links"><a href="get-started.html">Assistant setup guide</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="developers.html">Developers</a><a href="security.html">Security</a><a href="llms.txt">For agents</a><a href="{GITHUB}">GitHub</a><a href="mailto:info@neopric.com">Contact</a></div>
+      <div class="footer-links"><a href="get-started.html">Assistant setup guide</a><a href="recipes.html">Recipes</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="developers.html">Developers</a><a href="security.html">Security</a><a href="llms.txt">For agents</a><a href="{GITHUB}">GitHub</a><a href="mailto:info@neopric.com">Contact</a></div>
     </div>
   </footer>"""
 
@@ -375,7 +381,7 @@ home = """    <section class="hero">
         <div class="featured-grid">
 {home_examples}
         </div>
-        <p><a class="text-link" href="use-cases.html#prompt-library">Browse all starter prompts →</a></p>""") \
+        <p><a class="text-link" href="recipes.html">Browse all {len(RECIPES)} recipes →</a></p>""") \
 + section("showcase", "Built in ChatGPT", "A 3D apartment map, from one conversation", None,
     '        <div class="video-grid"><div class="video-frame"><video controls muted playsinline preload="none" poster="assets/img/apartment-facility-map-poster.jpg" style="object-fit:contain" aria-label="Apartment Facility Map, built in ChatGPT with NeoApps: the prompt, then each floor as a furnished 3D cutaway, an exploded view of the building, and one apartment isolated with its appliances and open tickets"><source src="assets/video/apartment-facility-map.mp4" type="video/mp4"><a href="assets/video/apartment-facility-map.mp4">Download the Apartment Facility Map video (MP4)</a></video></div>'
     '<div class="video-copy"><ul><li>Describe the app in ChatGPT with the NeoApps connector: buildings, units, tickets and who can do what.</li>'
@@ -470,7 +476,7 @@ uc = section("app-types", "Use cases", "Start with the kind of app you need.", "
           <article class="tile"><h3>Live operations boards</h3><p>Dispatch maps, 3D floor plans and dashboards that update the moment a record changes, with the same access rules as the rest of the app.</p><a class="text-link" href="#live">See live operations ideas →</a></article>
         </div>''', first=True) + section("featured", "Examples", "Three workflows to start with.", "These sample screens show how a NeoApps app can work. Choose an example and copy its prompt to plan your own app.",
     '        <div class="featured-grid">\n' + "\n".join(starter_card(*example) for example in FEATURED)
-    + '\n        </div>\n        <p style="margin:20px 0 0"><a class="button" href="' + SIGNUP_URL + '">Start free</a> <a class="text-link" href="#prompt-library">Browse more starter prompts →</a></p>')
+    + '\n        </div>\n        <p style="margin:20px 0 0"><a class="button" href="' + SIGNUP_URL + '">Start free</a> <a class="text-link" href="recipes.html">Browse all ' + str(len(RECIPES)) + ' recipes →</a></p>')
 MANUFACTURING_IDEAS = [
     ("Live press-floor board", "Every press on a 2D or 3D floor plan, coloured by status: running, set-up, down or quality hold. A change shows on every screen within a second.",
      "Build a live production floor board: every injection molding press drawn on a 2D or 3D floor plan, coloured by its status (running, set-up, down, quality hold). Click a press to see the job, mold and part running on it and today's set-up queue. Status changes must appear on every screen within a second. Roles: operator (updates their press), set-up technician, quality (places and releases quality holds), plant manager."),
@@ -533,34 +539,54 @@ uc += section("live", "Live boards, maps and 3D", "Operations views that update 
     '        <div class="tiles">' + idea_tiles(LIVE_OPS) + '</div>\n'
     '        <h3 style="margin-top:36px">More ideas you can build today</h3><div class="tiles">' + idea_tiles(LIVE_IDEAS) + '</div>\n'
     '        <p class="fine" style="margin-top:20px">The same live engine also runs a 3D multiplayer game: <a class="text-link" href="assets/video/starfall-trailer.mp4">watch the Starfall Arena trailer (MP4)</a>.</p>')
-uc += """    <section class="section white" id="prompt-library">
-      <div class="wrap">
-        <div class="section-heading">
-          <div class="kicker">Prompt library</div>
-          <h2>Start from a ready-made prompt.</h2>
-          <p>Copy one into Claude, ChatGPT, Codex or Gemini. Your assistant asks questions and shows a preview before building.</p>
-        </div>
-        <div class="library-tools" role="search">
-          <input id="prompt-search" type="search" placeholder="Search apps, industries or workflows…" aria-label="Search prompt library">
-          <select id="prompt-category" aria-label="Filter prompt category">
-            <option value="all">All categories</option>
-            <option value="catalog">NeoApps app catalog</option>
-            <option value="industry">Industry scenarios</option>
-            <option value="repo">Repository app ideas</option>
-            <option value="agent">Advanced agents</option>
-            <option value="platform">Platform and SaaS ideas</option>
-            <option value="studio">Agent Studio and R&amp;D</option>
-            <option value="samples">Repository sample apps</option>
-            <option value="live">Live, 3D, maps and charts</option>
-          </select>
-        </div>
-        <div class="library-meta"><span id="prompt-count" aria-live="polite"></span><span>Copy any prompt; build instructions are included.</span></div>
-        <div class="prompt-library-grid" id="prompt-grid"></div>
-      </div>
-    </section>
-"""
-page("use-cases.html", "Use cases · NeoApps.AI", "Business apps for healthcare, legal, accounting, field operations and education, with ready-made prompts.", uc,
-     scripts=("assets/prompts.js", "assets/site.js"))
+uc += section("recipes", "Recipes", f"{len(RECIPES)} ready-made recipes", "Every app idea on this site, plus many more, in one searchable place. Copy a recipe into Claude, ChatGPT, Codex or Gemini.",
+    '        <p><a class="button" href="recipes.html">Browse all recipes</a></p>', white=True)
+page("use-cases.html", "Use cases · NeoApps.AI", "Business apps for healthcare, legal, accounting, field operations and education, with ready-made prompts.", uc)
+
+# ---------------------------------------------------------------- Recipes (scripts/recipes.json is the single source)
+RECIPE_TAIL = "\n\nAsk me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing."
+DEV_TAIL = "\n\n" + DEV_BUILD_INSTRUCTIONS
+
+
+def recipe_text(r):
+    t = r["prompt"]
+    if r["collection"] != "developers" and "neoapps" not in t.lower():
+        t = "Use the NeoApps connector. " + t
+    if r.get("test"):
+        t += "\n\nAcceptance test: " + r["test"]
+    return t + (DEV_TAIL if r["collection"] == "developers" else RECIPE_TAIL)
+
+
+def recipe_card(r):
+    tags = [x for x in (r.get("for"), r.get("access"), "Uses AI" if r.get("ai") else None) if x]
+    tag_html = ('<div class="recipe-tags">' + "".join(f"<span>{escape(x)}</span>" for x in tags) + "</div>") if tags else ""
+    return (f'<article class="prompt-card recipe" id="r-{r["id"]}" data-collection="{r["collection"]}">'
+            f'<h3>{escape(r["title"])}</h3>{tag_html}<p>{escape(r["summary"])}</p>'
+            f'<details><summary>Recipe{" and acceptance test" if r.get("test") else ""}</summary>{prompt_box(escape(recipe_text(r)), "Copy recipe")}</details></article>')
+
+
+rc = section(None, "Recipes", f"{len(RECIPES)} ready-made app recipes",
+    "Copy a recipe into Claude, ChatGPT, Codex or Gemini with the NeoApps connector. Your assistant asks a few questions and shows you the screens and access rules before anything is built. Many recipes include an acceptance test, so you can check the finished app does what it should.",
+    '        <div class="library-tools" role="search"><input id="recipe-search" type="search" placeholder="Search recipes: invoices, volunteers, inspections, 3D…" aria-label="Search recipes">'
+    '<select id="recipe-collection" aria-label="Filter by collection"><option value="all">All collections</option>'
+    + "".join(f'<option value="{c["id"]}">{escape(c["name"])}</option>' for c in RECIPE_COLLECTIONS) + '</select></div>'
+    '<div class="library-meta"><span id="recipe-count" aria-live="polite">' + f'{len(RECIPES)} recipes' + '</span><span>Free to copy and adapt.</span></div>', first=True)
+for i, c in enumerate(RECIPE_COLLECTIONS):
+    items = [r for r in RECIPES if r["collection"] == c["id"]]
+    rc += (f'    <section class="section{" white" if i % 2 == 0 else ""} recipe-collection" id="{c["id"]}">\n      <div class="wrap">\n'
+           f'        <div class="section-heading"><h2>{escape(c["name"])} <span class="recipe-n">{len(items)}</span></h2><p>{escape(c["description"])}</p></div>\n'
+           f'        <div class="prompt-library-grid">{"".join(recipe_card(r) for r in items)}</div>\n      </div>\n    </section>\n')
+rc += '    <p class="recipe-empty wrap" hidden>No recipe matches. Try another word, or describe your own app to your assistant.</p>\n'
+page("recipes.html", f"Recipes · {len(RECIPES)} app recipes · NeoApps.AI",
+     f"{len(RECIPES)} ready-made recipes for business apps: client portals, approvals, field and plant-floor apps, live 3D boards, AI agents and more. Copy one into your AI assistant.",
+     rc, scripts=("assets/recipes.js", "assets/site.js"))
+with open(os.path.join(ROOT, "recipes.txt"), "w", encoding="utf-8") as fh:
+    fh.write(f"# NeoApps.AI recipes ({len(RECIPES)})\n\nCopy a recipe into an AI assistant connected to NeoApps (https://cloud.neoapps.ai/mcp). Web page: https://neoapps.ai/recipes.html\n")
+    for c in RECIPE_COLLECTIONS:
+        fh.write(f"\n## {c['name']}\n\n{c['description']}\n")
+        for r in RECIPES:
+            if r["collection"] == c["id"]:
+                fh.write(f"\n### {r['title']}\n\nhttps://neoapps.ai/recipes.html#r-{r['id']}\n\n{r['summary']}\n\n{recipe_text(r)}\n")
 
 # ---------------------------------------------------------------- Get started
 def copy_inline(text):

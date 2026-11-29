@@ -360,3 +360,10 @@
       .tile { padding: 24px; }
       .footer-row { align-items: flex-start; flex-direction: column; }
     }
+
+/* Recipes */
+.recipe-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px; }
+.recipe-tags span { padding: 2px 8px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--soft); font-size: .74rem; }
+.recipe-n { margin-left: 8px; color: var(--faint); font-size: .6em; font-weight: 500; vertical-align: middle; }
+.recipe-empty { padding: 40px 0; color: var(--muted); }
+.recipe-collection .section-heading { margin-bottom: 22px; }
