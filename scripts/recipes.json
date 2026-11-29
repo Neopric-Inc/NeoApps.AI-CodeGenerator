@@ -26,6 +26,16 @@
    "description": "Orders, bookings, job sheets, inspections and inventory."
   },
   {
+   "id": "hospitality",
+   "name": "Hospitality and food",
+   "description": "Hotels, restaurants, cafés, caterers, bakeries and delivery: bookings, kitchens, food safety and orders."
+  },
+  {
+   "id": "construction",
+   "name": "Construction and property",
+   "description": "Bids, sites, inspections and property: estimates, site diaries, punch lists and real estate."
+  },
+  {
    "id": "data",
    "name": "Data, research and AI utilities",
    "description": "Cleaning data, tagging interviews, surveys, prompt libraries and reports."
@@ -247,7 +257,7 @@
   {
    "id": "construction-project-os",
    "title": "Construction Project OS",
-   "collection": "industry",
+   "collection": "construction",
    "summary": "Coordinate projects, contractors, work, documents, equipment and approvals.",
    "prompt": "Build a Construction Project OS for owners, general contractors, subcontractors, and field teams. Track projects, sites, contractors, submittals, drawings, RFIs, work packages, equipment, safety inspections, change requests, schedules, approvals, and closeout documents. Enforce project-specific access and maintain versioned records. Begin with the workflows the generator can support and list integrations such as scheduling or accounting separately."
   },
@@ -261,7 +271,7 @@
   {
    "id": "real-estate-intelligence",
    "title": "Real Estate Intelligence",
-   "collection": "industry",
+   "collection": "construction",
    "summary": "Manage properties, maintenance, leasing workflows and tenant portals.",
    "prompt": "Build a real estate intelligence app for property managers. Track properties, units, owners, tenants, leases, documents, maintenance requests, inspections, vendors, payments status, renewals, and tenant communications. Provide owner and tenant portals with strict record access. Do not send notices, charge payments, or make legal or credit decisions without authorized approval."
   },
@@ -600,7 +610,7 @@
   {
    "id": "real-estate-open-house-sign-in-feedback-app",
    "title": "Real Estate Open House Sign-In & Feedback App",
-   "collection": "client",
+   "collection": "construction",
    "summary": "Tablet-friendly visitor log with instant follow-up notes.",
    "prompt": "Build “Real Estate Open House Sign-In & Feedback App” on NeoApps for a real estate agent. Offer tablet sign-in, private viewing feedback and an agent follow-up list. Open only the submission or booking form to the public and keep the organizer view private. Include a demo with fictional records.",
    "test": "Submit as Visitor A. The next visitor sees a fresh form and the agent sees one lead.",
@@ -677,7 +687,7 @@
   {
    "id": "custom-catering-menu-tasting-scorecard",
    "title": "Custom Catering Menu & Tasting Scorecard",
-   "collection": "client",
+   "collection": "hospitality",
    "summary": "Lets wedding or corporate clients rate dishes after a tasting.",
    "prompt": "Build “Custom Catering Menu & Tasting Scorecard” on NeoApps for a caterer. Collect dish scores by event and lock the client’s final menu selections. Limit each participant to their assigned workspace and give managers scoped access. Include a demo with fictional records.",
    "test": "Rate two dishes 3 and 5. Their average is 4 and the selected dish appears on the final menu.",
@@ -699,7 +709,7 @@
   {
    "id": "architecture-site-visit-punch-list-app",
    "title": "Architecture Site Visit Punch-List App",
-   "collection": "client",
+   "collection": "construction",
    "summary": "Mobile checklist for logging construction defects with photos.",
    "prompt": "Build “Architecture Site Visit Punch-List App” on NeoApps for an architecture project lead. Record site defects by location with photos, assignee and completion status. Limit records and exported data to the owning team. Include a demo with fictional records.",
    "test": "Log three issues and close one. The open punch list exports two.",
@@ -848,7 +858,7 @@
   {
    "id": "food-truck-daily-prep-waste-log",
    "title": "Food Truck Daily Prep & Waste Log",
-   "collection": "field",
+   "collection": "hospitality",
    "summary": "Tracks batch quantities made vs. sold at each location.",
    "prompt": "Build “Food Truck Daily Prep & Waste Log” on NeoApps for a food truck owner. Compare prep, sales, waste and remaining portions by batch and location. Limit records and exported data to the owning team. Include a demo with fictional records.",
    "test": "Start with 50 portions, sell 37 and record 5 wasted. Eight remain at that location.",
@@ -859,7 +869,7 @@
   {
    "id": "boutique-bakery-custom-cake-order-form",
    "title": "Boutique Bakery Custom Cake Order Form",
-   "collection": "field",
+   "collection": "hospitality",
    "summary": "Captures tier sizes, flavors, allergies, and pickup times.",
    "prompt": "Build “Boutique Bakery Custom Cake Order Form” on NeoApps for an independent baker. Collect tier, flavor, allergy notes and pickup date. Configure base prices, a fondant surcharge and daily capacity. Give staff a private prep list. Open only the submission or booking form to the public and keep the organizer view private. Include a demo with fictional records.",
    "test": "A $60 cake plus $15 fondant quotes $75. With three orders booked and a daily limit of three, a fourth booking is blocked.",
@@ -925,7 +935,7 @@
   {
    "id": "coffee-roaster-batch-cupping-tasting-notes",
    "title": "Coffee Roaster Batch Cupping & Tasting Notes",
-   "collection": "field",
+   "collection": "hospitality",
    "summary": "Logs roast curves and flavor scores for small-batch beans.",
    "prompt": "Build “Coffee Roaster Batch Cupping & Tasting Notes” on NeoApps for a coffee roaster. Record roast curve points, batch identifiers and cupping scores in one tasting log. Limit records and exported data to the owning team. Include a demo with fictional records.",
    "test": "Save two temperatures and three tasting notes for batch R7. Filtering to R7 retrieves all five observations.",
@@ -2050,7 +2060,7 @@
   {
    "id": "small-hotel-front-desk",
    "title": "Small hotel front desk",
-   "collection": "field",
+   "collection": "hospitality",
    "summary": "Rooms, reservations, check-in and check-out, guest folios and a housekeeping board.",
    "prompt": "Build a front desk app for a 20-room inn: room types and rooms, guests, reservations with arrival and departure dates (no double booking of a room), check-in and check-out, a folio of charges per stay with a printable bill, and a housekeeping board showing each room as clean, dirty or out of order that updates live. Roles: front desk, housekeeping (sees and updates room status only), manager (rates, reports). Dashboard: arrivals and departures today, occupancy this week, revenue this month."
   },
@@ -2071,14 +2081,14 @@
   {
    "id": "restaurant-ops-hub",
    "title": "Restaurant daily operations",
-   "collection": "field",
-   "summary": "Opening and closing checklists, temperature logs, prep lists and waste, per location.",
-   "prompt": "Build a restaurant operations app: locations, opening and closing checklists completed by shift leads, fridge and freezer temperature logs (warn when out of range), daily prep lists, and a waste log with cost. Shift leads see only their own location; the owner sees all. Dashboard: checklists missed this week, temperature warnings, waste cost this month by location."
+   "collection": "hospitality",
+   "summary": "Opening and closing checklists, fridge temperature logs, food safety checks and staff rotas, per location.",
+   "prompt": "Build a restaurant operations app: locations, opening and closing checklists completed by shift leads, fridge and freezer temperature logs (warn when a reading is out of range), food safety checks with corrective actions, and a weekly staff rota per location. Shift leads see only their own location; the owner sees all. Dashboard: checklists missed this week, temperature warnings, open corrective actions by location."
   },
   {
    "id": "digital-menu-and-orders",
    "title": "QR menu and table orders",
-   "collection": "field",
+   "collection": "hospitality",
    "summary": "Guests scan a QR code, browse the menu and send an order to the kitchen screen.",
    "prompt": "Build a QR menu and ordering app: menu categories and items with price, photo, allergens and sold-out switch, tables with a QR code each, a public menu page per table where guests place an order with notes, and a live kitchen screen where orders move from new to preparing to served. Prices always come from the database. Roles: server, kitchen, manager."
   },
@@ -2204,14 +2214,14 @@
   {
    "id": "recipe-nutrition-labels",
    "title": "Recipe costing and nutrition labels",
-   "collection": "field",
+   "collection": "hospitality",
    "summary": "Ingredients with cost and nutrition per 100 g; recipes calculate cost per serving, nutrition and allergens.",
    "prompt": "Build a recipe app for a small food business: ingredients with cost per kg, nutrition per 100 g and allergens, recipes with ingredient quantities and servings, and a recipe page that calculates cost per serving, nutrition per serving and the list of allergens. Changing an ingredient's cost updates every recipe. Dashboard: recipes with the highest cost per serving."
   },
   {
    "id": "hotel-housekeeping-board",
    "title": "Live housekeeping board",
-   "collection": "live",
+   "collection": "hospitality",
    "summary": "Every room on a floor plan, coloured clean, dirty, inspecting or out of order, updated live.",
    "prompt": "Build a live housekeeping board: floors and rooms drawn as a 2D plan, each room coloured by status (dirty, cleaning, inspecting, clean, out of order), housekeepers who update only the rooms assigned to them from their phone, and supervisors who inspect and release rooms. Changes appear on the front desk screen within a second."
   },
@@ -2225,14 +2235,14 @@
   {
    "id": "construction-tenders-estimates",
    "title": "Construction tenders and estimates",
-   "collection": "industry",
+   "collection": "construction",
    "summary": "Track tenders to bid on, build estimates from line items, and turn won bids into projects.",
    "prompt": "Build a construction bidding app: tenders with owner, closing date and scope, a go or no-go decision, estimates with line items for labour, materials and subcontractors and a markup, submission tracking, and won bids converted into projects with a budget. An estimate is locked once submitted. Roles: estimator, project manager, owner (approves bids above $250,000). Dashboard: tenders closing this week, win rate, value submitted this quarter."
   },
   {
    "id": "construction-site-diary",
    "title": "Construction site diary",
-   "collection": "field",
+   "collection": "construction",
    "summary": "Daily site entries with weather, crew, work done, photos, risks and sign-off.",
    "prompt": "Build a site diary app: projects, daily site entries with weather, crew on site, work completed, delays and photos, a risk register per project, and site instructions that need the project manager's approval. Entries are locked after the superintendent signs them off at day end. Superintendents see only their own projects. Dashboard: entries missing today, open risks by project, delays this month."
   },
@@ -2247,7 +2257,7 @@
    "id": "creator-campaign-marketplace",
    "title": "Creator campaign marketplace",
    "collection": "client",
-   "summary": "Brands post content campaigns, creators apply and submit their posts, brands approve and track payouts.",
+   "summary": "An open board of paid content campaigns: creators apply, get accepted, deliver, and are paid from a payout ledger.",
    "prompt": "Build a creator campaign app: brands post campaigns with a brief, budget per post and deadline; creators apply; the brand accepts creators; accepted creators submit a link to their post; the brand approves or asks for changes; approved posts create a payout record. Creators see only campaigns open to them and their own submissions. Dashboard: open campaigns, submissions to review, payouts owed."
   },
   {
@@ -2267,7 +2277,7 @@
   {
    "id": "food-delivery-with-drivers",
    "title": "Food delivery with drivers",
-   "collection": "live",
+   "collection": "hospitality",
    "summary": "Restaurants receive orders, a dispatcher assigns drivers, and drivers update each delivery from their phone.",
    "prompt": "Build a delivery app for a group of local restaurants: restaurants with menus, customer orders from a public ordering page, a live dispatch board where orders move from new to preparing to ready, drivers assigned to ready orders, and a phone screen for drivers to mark picked up and delivered. Restaurants see only their own orders; drivers see only their own deliveries. Prices always come from the database. Dashboard: orders today, average delivery time, orders by restaurant."
   },

@@ -266,16 +266,6 @@ Use the NeoApps connector. Build a legal case intelligence workspace for lawyers
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
-### Construction Project OS
-
-https://neoapps.ai/recipes.html#r-construction-project-os
-
-Coordinate projects, contractors, work, documents, equipment and approvals.
-
-Use the NeoApps connector. Build a Construction Project OS for owners, general contractors, subcontractors, and field teams. Track projects, sites, contractors, submittals, drawings, RFIs, work packages, equipment, safety inspections, change requests, schedules, approvals, and closeout documents. Enforce project-specific access and maintain versioned records. Begin with the workflows the generator can support and list integrations such as scheduling or accounting separately.
-
-Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
-
 ### Recruitment Intelligence
 
 https://neoapps.ai/recipes.html#r-recruitment-intelligence
@@ -283,16 +273,6 @@ https://neoapps.ai/recipes.html#r-recruitment-intelligence
 Manage candidates, job pipelines and structured human-reviewed screening.
 
 Use the NeoApps connector. Build a recruitment intelligence platform for a hiring team. Manage job requisitions, candidate profiles, applications, interview stages, structured notes, skills evidence, scheduling tasks, and hiring decisions. Make evaluation criteria visible and configurable, protect candidate data, and require human review for screening and selection. Do not infer protected characteristics or automatically reject candidates.
-
-Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
-
-### Real Estate Intelligence
-
-https://neoapps.ai/recipes.html#r-real-estate-intelligence
-
-Manage properties, maintenance, leasing workflows and tenant portals.
-
-Use the NeoApps connector. Build a real estate intelligence app for property managers. Track properties, units, owners, tenants, leases, documents, maintenance requests, inspections, vendors, payments status, renewals, and tenant communications. Provide owner and tenant portals with strict record access. Do not send notices, charge payments, or make legal or credit decisions without authorized approval.
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
@@ -343,16 +323,6 @@ https://neoapps.ai/recipes.html#r-ai-system-register
 List every AI tool in use, its owner, data and risk level, with periodic reviews and approvals.
 
 Use the NeoApps connector. Build an AI governance app: AI systems with owner, vendor, purpose, data used and risk level, risk assessments with a questionnaire, required controls per risk level, and a review that must be approved by the governance lead before a high-risk system goes live. Reviews are due every 6 months with reminders. Dashboard: systems by risk level, reviews overdue, systems waiting for approval.
-
-Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
-
-### Construction tenders and estimates
-
-https://neoapps.ai/recipes.html#r-construction-tenders-estimates
-
-Track tenders to bid on, build estimates from line items, and turn won bids into projects.
-
-Use the NeoApps connector. Build a construction bidding app: tenders with owner, closing date and scope, a go or no-go decision, estimates with line items for labour, materials and subcontractors and a markup, submission tracking, and won bids converted into projects with a budget. An estimate is locked once submitted. Roles: estimator, project manager, owner (approves bids above $250,000). Dashboard: tenders closing this week, win rate, value submitted this quarter.
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
@@ -748,18 +718,6 @@ Acceptance test: A missing headshot is flagged. Adding it completes the entry an
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
-### Real Estate Open House Sign-In & Feedback App
-
-https://neoapps.ai/recipes.html#r-real-estate-open-house-sign-in-feedback-app
-
-Tablet-friendly visitor log with instant follow-up notes.
-
-Build “Real Estate Open House Sign-In & Feedback App” on NeoApps for a real estate agent. Offer tablet sign-in, private viewing feedback and an agent follow-up list. Open only the submission or booking form to the public and keep the organizer view private. Include a demo with fictional records.
-
-Acceptance test: Submit as Visitor A. The next visitor sees a fresh form and the agent sees one lead.
-
-Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
-
 ### Photography Shoot Shot-List & Wardrobe Planner
 
 https://neoapps.ai/recipes.html#r-photography-shoot-shot-list-wardrobe-planner
@@ -832,18 +790,6 @@ Acceptance test: Assign homework to learner A. Their guardian sees it and learne
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
-### Custom Catering Menu & Tasting Scorecard
-
-https://neoapps.ai/recipes.html#r-custom-catering-menu-tasting-scorecard
-
-Lets wedding or corporate clients rate dishes after a tasting.
-
-Build “Custom Catering Menu & Tasting Scorecard” on NeoApps for a caterer. Collect dish scores by event and lock the client’s final menu selections. Limit each participant to their assigned workspace and give managers scoped access. Include a demo with fictional records.
-
-Acceptance test: Rate two dishes 3 and 5. Their average is 4 and the selected dish appears on the final menu.
-
-Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
-
 ### Agency Influencer Campaign Deliverable Tracker
 
 https://neoapps.ai/recipes.html#r-agency-influencer-campaign-deliverable-tracker
@@ -853,18 +799,6 @@ Tracks draft submissions, post links, and promo codes per creator.
 Build “Agency Influencer Campaign Deliverable Tracker” on NeoApps for an influencer campaign manager. Track each creator’s draft, post URL, coupon code and approval deadline. Limit each participant to their assigned workspace and give managers scoped access. Include a demo with fictional records.
 
 Acceptance test: A creator submits a draft. The manager sees it pending and other creators cannot edit it.
-
-Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
-
-### Architecture Site Visit Punch-List App
-
-https://neoapps.ai/recipes.html#r-architecture-site-visit-punch-list-app
-
-Mobile checklist for logging construction defects with photos.
-
-Build “Architecture Site Visit Punch-List App” on NeoApps for an architecture project lead. Record site defects by location with photos, assignee and completion status. Limit records and exported data to the owning team. Include a demo with fictional records.
-
-Acceptance test: Log three issues and close one. The open punch list exports two.
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
@@ -938,7 +872,7 @@ Ask me a few questions, then show me the screens, roles and access rules, and wa
 
 https://neoapps.ai/recipes.html#r-creator-campaign-marketplace
 
-Brands post content campaigns, creators apply and submit their posts, brands approve and track payouts.
+An open board of paid content campaigns: creators apply, get accepted, deliver, and are paid from a payout ledger.
 
 Use the NeoApps connector. Build a creator campaign app: brands post campaigns with a brief, budget per post and deadline; creators apply; the brand accepts creators; accepted creators submit a link to their post; the brand approves or asks for changes; approved posts create a payout record. Creators see only campaigns open to them and their own submissions. Dashboard: open campaigns, submissions to review, payouts owed.
 
@@ -1088,26 +1022,6 @@ Use the NeoApps connector. Build a shared whiteboard for workshops. Members crea
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
-### Live housekeeping board
-
-https://neoapps.ai/recipes.html#r-hotel-housekeeping-board
-
-Every room on a floor plan, coloured clean, dirty, inspecting or out of order, updated live.
-
-Use the NeoApps connector. Build a live housekeeping board: floors and rooms drawn as a 2D plan, each room coloured by status (dirty, cleaning, inspecting, clean, out of order), housekeepers who update only the rooms assigned to them from their phone, and supervisors who inspect and release rooms. Changes appear on the front desk screen within a second.
-
-Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
-
-### Food delivery with drivers
-
-https://neoapps.ai/recipes.html#r-food-delivery-with-drivers
-
-Restaurants receive orders, a dispatcher assigns drivers, and drivers update each delivery from their phone.
-
-Use the NeoApps connector. Build a delivery app for a group of local restaurants: restaurants with menus, customer orders from a public ordering page, a live dispatch board where orders move from new to preparing to ready, drivers assigned to ready orders, and a phone screen for drivers to mark picked up and delivered. Restaurants see only their own orders; drivers see only their own deliveries. Prices always come from the database. Dashboard: orders today, average delivery time, orders by restaurant.
-
-Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
-
 ## Small business and field operations
 
 Orders, bookings, job sheets, inspections and inventory.
@@ -1119,30 +1033,6 @@ https://neoapps.ai/recipes.html#r-field-inspection-app
 Quality checks, predictive-maintenance records and construction safety inspections.
 
 Use the NeoApps connector. Build a mobile-friendly field inspection app for quality control, equipment maintenance, and construction safety. Include configurable checklists, sites and assets, assigned inspectors, photos and notes, severity-ranked findings, corrective actions, due dates, repeat inspections, and an auditable history. Work offline only if the current platform supports it; otherwise explain the limitation and provide a clear online workflow.
-
-Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
-
-### Food Truck Daily Prep & Waste Log
-
-https://neoapps.ai/recipes.html#r-food-truck-daily-prep-waste-log
-
-Tracks batch quantities made vs. sold at each location.
-
-Build “Food Truck Daily Prep & Waste Log” on NeoApps for a food truck owner. Compare prep, sales, waste and remaining portions by batch and location. Limit records and exported data to the owning team. Include a demo with fictional records.
-
-Acceptance test: Start with 50 portions, sell 37 and record 5 wasted. Eight remain at that location.
-
-Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
-
-### Boutique Bakery Custom Cake Order Form
-
-https://neoapps.ai/recipes.html#r-boutique-bakery-custom-cake-order-form
-
-Captures tier sizes, flavors, allergies, and pickup times.
-
-Build “Boutique Bakery Custom Cake Order Form” on NeoApps for an independent baker. Collect tier, flavor, allergy notes and pickup date. Configure base prices, a fondant surcharge and daily capacity. Give staff a private prep list. Open only the submission or booking form to the public and keep the organizer view private. Include a demo with fictional records.
-
-Acceptance test: A $60 cake plus $15 fondant quotes $75. With three orders booked and a daily limit of three, a fourth booking is blocked.
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
@@ -1206,18 +1096,6 @@ Acceptance test: Reassign a stop from crew A to B. A loses code access, B gains 
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
-### Coffee Roaster Batch Cupping & Tasting Notes
-
-https://neoapps.ai/recipes.html#r-coffee-roaster-batch-cupping-tasting-notes
-
-Logs roast curves and flavor scores for small-batch beans.
-
-Build “Coffee Roaster Batch Cupping & Tasting Notes” on NeoApps for a coffee roaster. Record roast curve points, batch identifiers and cupping scores in one tasting log. Limit records and exported data to the owning team. Include a demo with fictional records.
-
-Acceptance test: Save two temperatures and three tasting notes for batch R7. Filtering to R7 retrieves all five observations.
-
-Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
-
 ### Pop-Up Shop Fitting Room Waitlist
 
 https://neoapps.ai/recipes.html#r-pop-up-shop-fitting-room-waitlist
@@ -1242,16 +1120,6 @@ Acceptance test: Place 8 units in A1 and 5 in B2. Scanning the SKU displays both
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
-### Small hotel front desk
-
-https://neoapps.ai/recipes.html#r-small-hotel-front-desk
-
-Rooms, reservations, check-in and check-out, guest folios and a housekeeping board.
-
-Use the NeoApps connector. Build a front desk app for a 20-room inn: room types and rooms, guests, reservations with arrival and departure dates (no double booking of a room), check-in and check-out, a folio of charges per stay with a printable bill, and a housekeeping board showing each room as clean, dirty or out of order that updates live. Roles: front desk, housekeeping (sees and updates room status only), manager (rates, reports). Dashboard: arrivals and departures today, occupancy this week, revenue this month.
-
-Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
-
 ### Local service booking and client manager
 
 https://neoapps.ai/recipes.html#r-local-pro-booking
@@ -1269,26 +1137,6 @@ https://neoapps.ai/recipes.html#r-salon-chair-manager
 Stylists, services, appointments and client history, with each stylist seeing only their own day.
 
 Use the NeoApps connector. Build a salon app: stylists, services with duration and price, clients with notes and past services, and appointments per stylist with no overlaps. Stylists see only their own appointments and can mark them done or no-show; the front desk books for everyone. Dashboard: today's appointments per stylist, rebooking rate, revenue this month.
-
-Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
-
-### Restaurant daily operations
-
-https://neoapps.ai/recipes.html#r-restaurant-ops-hub
-
-Opening and closing checklists, temperature logs, prep lists and waste, per location.
-
-Use the NeoApps connector. Build a restaurant operations app: locations, opening and closing checklists completed by shift leads, fridge and freezer temperature logs (warn when out of range), daily prep lists, and a waste log with cost. Shift leads see only their own location; the owner sees all. Dashboard: checklists missed this week, temperature warnings, waste cost this month by location.
-
-Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
-
-### QR menu and table orders
-
-https://neoapps.ai/recipes.html#r-digital-menu-and-orders
-
-Guests scan a QR code, browse the menu and send an order to the kitchen screen.
-
-Use the NeoApps connector. Build a QR menu and ordering app: menu categories and items with price, photo, allergens and sold-out switch, tables with a QR code each, a public menu page per table where guests place an order with notes, and a live kitchen screen where orders move from new to preparing to served. Prices always come from the database. Roles: server, kitchen, manager.
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
@@ -1322,6 +1170,88 @@ Use the NeoApps connector. Build an office app for a vehicle transport broker: c
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
+## Hospitality and food
+
+Hotels, restaurants, cafés, caterers, bakeries and delivery: bookings, kitchens, food safety and orders.
+
+### Custom Catering Menu & Tasting Scorecard
+
+https://neoapps.ai/recipes.html#r-custom-catering-menu-tasting-scorecard
+
+Lets wedding or corporate clients rate dishes after a tasting.
+
+Build “Custom Catering Menu & Tasting Scorecard” on NeoApps for a caterer. Collect dish scores by event and lock the client’s final menu selections. Limit each participant to their assigned workspace and give managers scoped access. Include a demo with fictional records.
+
+Acceptance test: Rate two dishes 3 and 5. Their average is 4 and the selected dish appears on the final menu.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Food Truck Daily Prep & Waste Log
+
+https://neoapps.ai/recipes.html#r-food-truck-daily-prep-waste-log
+
+Tracks batch quantities made vs. sold at each location.
+
+Build “Food Truck Daily Prep & Waste Log” on NeoApps for a food truck owner. Compare prep, sales, waste and remaining portions by batch and location. Limit records and exported data to the owning team. Include a demo with fictional records.
+
+Acceptance test: Start with 50 portions, sell 37 and record 5 wasted. Eight remain at that location.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Boutique Bakery Custom Cake Order Form
+
+https://neoapps.ai/recipes.html#r-boutique-bakery-custom-cake-order-form
+
+Captures tier sizes, flavors, allergies, and pickup times.
+
+Build “Boutique Bakery Custom Cake Order Form” on NeoApps for an independent baker. Collect tier, flavor, allergy notes and pickup date. Configure base prices, a fondant surcharge and daily capacity. Give staff a private prep list. Open only the submission or booking form to the public and keep the organizer view private. Include a demo with fictional records.
+
+Acceptance test: A $60 cake plus $15 fondant quotes $75. With three orders booked and a daily limit of three, a fourth booking is blocked.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Coffee Roaster Batch Cupping & Tasting Notes
+
+https://neoapps.ai/recipes.html#r-coffee-roaster-batch-cupping-tasting-notes
+
+Logs roast curves and flavor scores for small-batch beans.
+
+Build “Coffee Roaster Batch Cupping & Tasting Notes” on NeoApps for a coffee roaster. Record roast curve points, batch identifiers and cupping scores in one tasting log. Limit records and exported data to the owning team. Include a demo with fictional records.
+
+Acceptance test: Save two temperatures and three tasting notes for batch R7. Filtering to R7 retrieves all five observations.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Small hotel front desk
+
+https://neoapps.ai/recipes.html#r-small-hotel-front-desk
+
+Rooms, reservations, check-in and check-out, guest folios and a housekeeping board.
+
+Use the NeoApps connector. Build a front desk app for a 20-room inn: room types and rooms, guests, reservations with arrival and departure dates (no double booking of a room), check-in and check-out, a folio of charges per stay with a printable bill, and a housekeeping board showing each room as clean, dirty or out of order that updates live. Roles: front desk, housekeeping (sees and updates room status only), manager (rates, reports). Dashboard: arrivals and departures today, occupancy this week, revenue this month.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Restaurant daily operations
+
+https://neoapps.ai/recipes.html#r-restaurant-ops-hub
+
+Opening and closing checklists, fridge temperature logs, food safety checks and staff rotas, per location.
+
+Use the NeoApps connector. Build a restaurant operations app: locations, opening and closing checklists completed by shift leads, fridge and freezer temperature logs (warn when a reading is out of range), food safety checks with corrective actions, and a weekly staff rota per location. Shift leads see only their own location; the owner sees all. Dashboard: checklists missed this week, temperature warnings, open corrective actions by location.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### QR menu and table orders
+
+https://neoapps.ai/recipes.html#r-digital-menu-and-orders
+
+Guests scan a QR code, browse the menu and send an order to the kitchen screen.
+
+Use the NeoApps connector. Build a QR menu and ordering app: menu categories and items with price, photo, allergens and sold-out switch, tables with a QR code each, a public menu page per table where guests place an order with notes, and a live kitchen screen where orders move from new to preparing to served. Prices always come from the database. Roles: server, kitchen, manager.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
 ### Recipe costing and nutrition labels
 
 https://neoapps.ai/recipes.html#r-recipe-nutrition-labels
@@ -1329,6 +1259,84 @@ https://neoapps.ai/recipes.html#r-recipe-nutrition-labels
 Ingredients with cost and nutrition per 100 g; recipes calculate cost per serving, nutrition and allergens.
 
 Use the NeoApps connector. Build a recipe app for a small food business: ingredients with cost per kg, nutrition per 100 g and allergens, recipes with ingredient quantities and servings, and a recipe page that calculates cost per serving, nutrition per serving and the list of allergens. Changing an ingredient's cost updates every recipe. Dashboard: recipes with the highest cost per serving.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Live housekeeping board
+
+https://neoapps.ai/recipes.html#r-hotel-housekeeping-board
+
+Every room on a floor plan, coloured clean, dirty, inspecting or out of order, updated live.
+
+Use the NeoApps connector. Build a live housekeeping board: floors and rooms drawn as a 2D plan, each room coloured by status (dirty, cleaning, inspecting, clean, out of order), housekeepers who update only the rooms assigned to them from their phone, and supervisors who inspect and release rooms. Changes appear on the front desk screen within a second.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Food delivery with drivers
+
+https://neoapps.ai/recipes.html#r-food-delivery-with-drivers
+
+Restaurants receive orders, a dispatcher assigns drivers, and drivers update each delivery from their phone.
+
+Use the NeoApps connector. Build a delivery app for a group of local restaurants: restaurants with menus, customer orders from a public ordering page, a live dispatch board where orders move from new to preparing to ready, drivers assigned to ready orders, and a phone screen for drivers to mark picked up and delivered. Restaurants see only their own orders; drivers see only their own deliveries. Prices always come from the database. Dashboard: orders today, average delivery time, orders by restaurant.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+## Construction and property
+
+Bids, sites, inspections and property: estimates, site diaries, punch lists and real estate.
+
+### Construction Project OS
+
+https://neoapps.ai/recipes.html#r-construction-project-os
+
+Coordinate projects, contractors, work, documents, equipment and approvals.
+
+Use the NeoApps connector. Build a Construction Project OS for owners, general contractors, subcontractors, and field teams. Track projects, sites, contractors, submittals, drawings, RFIs, work packages, equipment, safety inspections, change requests, schedules, approvals, and closeout documents. Enforce project-specific access and maintain versioned records. Begin with the workflows the generator can support and list integrations such as scheduling or accounting separately.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Real Estate Intelligence
+
+https://neoapps.ai/recipes.html#r-real-estate-intelligence
+
+Manage properties, maintenance, leasing workflows and tenant portals.
+
+Use the NeoApps connector. Build a real estate intelligence app for property managers. Track properties, units, owners, tenants, leases, documents, maintenance requests, inspections, vendors, payments status, renewals, and tenant communications. Provide owner and tenant portals with strict record access. Do not send notices, charge payments, or make legal or credit decisions without authorized approval.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Real Estate Open House Sign-In & Feedback App
+
+https://neoapps.ai/recipes.html#r-real-estate-open-house-sign-in-feedback-app
+
+Tablet-friendly visitor log with instant follow-up notes.
+
+Build “Real Estate Open House Sign-In & Feedback App” on NeoApps for a real estate agent. Offer tablet sign-in, private viewing feedback and an agent follow-up list. Open only the submission or booking form to the public and keep the organizer view private. Include a demo with fictional records.
+
+Acceptance test: Submit as Visitor A. The next visitor sees a fresh form and the agent sees one lead.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Architecture Site Visit Punch-List App
+
+https://neoapps.ai/recipes.html#r-architecture-site-visit-punch-list-app
+
+Mobile checklist for logging construction defects with photos.
+
+Build “Architecture Site Visit Punch-List App” on NeoApps for an architecture project lead. Record site defects by location with photos, assignee and completion status. Limit records and exported data to the owning team. Include a demo with fictional records.
+
+Acceptance test: Log three issues and close one. The open punch list exports two.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Construction tenders and estimates
+
+https://neoapps.ai/recipes.html#r-construction-tenders-estimates
+
+Track tenders to bid on, build estimates from line items, and turn won bids into projects.
+
+Use the NeoApps connector. Build a construction bidding app: tenders with owner, closing date and scope, a go or no-go decision, estimates with line items for labour, materials and subcontractors and a markup, submission tracking, and won bids converted into projects with a budget. An estimate is locked once submitted. Roles: estimator, project manager, owner (approves bids above $250,000). Dashboard: tenders closing this week, win rate, value submitted this quarter.
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
