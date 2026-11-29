@@ -62,6 +62,7 @@ namespace nkv.MicroService.API.Jobs
             public TimeZoneInfo Zone = TimeZoneInfo.Utc;
             public bool Weekdays;
             public JsonObject ForEach, Input, Remind;
+            public string Message;
             public JsonArray Notify;
             public TimeSpan Step => Unit switch { "m" => TimeSpan.FromMinutes(Amount), "h" => TimeSpan.FromHours(Amount), "w" => TimeSpan.FromDays(7 * Amount), _ => TimeSpan.FromDays(Amount) };
             public bool Daily => Unit is "d" or "w";
@@ -82,7 +83,7 @@ namespace nkv.MicroService.API.Jobs
                     Workflow = o["workflow"]?.ToString(), Job = o["job"]?.ToString(), Note = o["note"]?.ToString(), RunAs = o["runAs"]?.ToString(),
                     Weekdays = o["weekdays"]?.GetValueKind() == System.Text.Json.JsonValueKind.True,
                     ForEach = o["forEach"] as JsonObject, Input = o["input"] as JsonObject, Remind = o["remind"] as JsonObject,
-                    Notify = o["notify"] as JsonArray, Spec = o.ToJsonString(),
+                    Notify = o["notify"] as JsonArray, Spec = o.ToJsonString(), Message = o["message"]?.ToString(),
                 };
                 list.Add(s);
                 if (string.IsNullOrWhiteSpace(s.Id) || s.Id.Length > 90 || s.Id.StartsWith("__")) { s.Error = "needs an \"id\" (up to 90 characters)"; continue; }
@@ -95,8 +96,10 @@ namespace nkv.MicroService.API.Jobs
                 if (o["timezone"]?.ToString() is { Length: > 0 } tz)
                     try { s.Zone = TimeZoneInfo.FindSystemTimeZoneById(tz); }
                     catch (Exception) { s.Error = $"unknown timezone '{tz}' (use an IANA name such as America/Toronto)"; continue; }
-                var actions = new[] { s.Workflow, s.Job, s.Remind != null ? "remind" : null }.Count(a => !string.IsNullOrEmpty(a));
-                if (actions != 1) { s.Error = "needs exactly one of \"workflow\", \"job\" or \"remind\""; continue; }
+                var actions = new[] { s.Workflow, s.Job, s.Remind != null ? "remind" : null, s.Message }.Count(a => !string.IsNullOrEmpty(a));
+                if (actions != 1) { s.Error = "needs exactly one of \"workflow\", \"job\", \"remind\" or \"message\""; continue; }
+                if (s.Message != null && DataGuard.FindMessageRule(s.Message) is not { } mr) { s.Error = $"no message '{s.Message}' in messaging.messages"; continue; }
+                if (s.Message != null && s.ForEach == null) s.ForEach = new JsonObject { ["table"] = DataGuard.FindMessageRule(s.Message).Table };
                 if (s.Workflow != null && s.ForEach?["table"] is not JsonValue) { s.Error = "a workflow schedule needs \"forEach\": {\"table\": ...}"; continue; }
                 foreach (var t in new[] { s.ForEach?["table"]?.ToString(), s.Remind?["table"]?.ToString(), s.Remind?["unless"]?["table"]?.ToString() })
                     if (t != null && !DataGuard.Columns.ContainsKey(t)) s.Error = $"unknown table '{t}'";
@@ -397,6 +400,17 @@ namespace nkv.MicroService.API.Jobs
             var handlers = scope.ServiceProvider.GetServices<JobHandler>().ToList();
 
             if (s.Remind != null) return Remind(s, period, today);
+
+            if (s.Message != null)
+            {
+                // one message per matching row, at most once per row and run day (re-runs don't send twice)
+                var rule = DataGuard.FindMessageRule(s.Message);
+                var mpk = DataGuard.PrimaryKeys[rule.Table];
+                var mrows = Rows(rule.Table, s.ForEach["where"] as JsonObject, today);
+                var queued = 0;
+                foreach (var r in mrows) queued += Messaging.QueueNow(s.Message, r[mpk], caller, $"{s.Id}:{r[mpk]}:{period.runDate}");
+                return $"Queued {queued} message{(queued == 1 ? "" : "s")} for {mrows.Count} {rule.Table}.";
+            }
 
             if (s.Workflow != null)
             {

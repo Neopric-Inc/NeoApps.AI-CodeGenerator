@@ -60,7 +60,7 @@ export const Shell: React.FC = () => {
   const pages = useMenuPages().filter((p) => !hiddenPages.has(p.to));
   const pageOf = (to: string) => pages.find((p) => p.to === to);
   const grouped = new Set(menu.flatMap((g) => g.items.filter((i) => i.startsWith("/"))));
-  const links = ["/", "/admin/members", "/admin/roles", "/admin/customize", ...pages.map((p) => p.to),
+  const links = ["/", "/admin/members", "/admin/roles", "/admin/customize", "/admin/messages", ...pages.map((p) => p.to),
     ...menu.flatMap((g) => g.items.filter((i) => !i.startsWith("/")).map((i) => `/r/${i}`))];
   const active = activeLink(pathname, links);
   const item = (i: string) => {
@@ -95,6 +95,7 @@ export const Shell: React.FC = () => {
             <NavItem to="/admin/members" icon="group_add" label={t("Members")} onClick={close} />
             <NavItem to="/admin/roles" icon="security" label={t("Roles & permissions")} onClick={close} />
             <NavItem to="/admin/customize" icon="palette" label={t("Customize UI")} onClick={close} />
+            {(config as any)?.messaging && <NavItem to="/admin/messages" icon="chat" label={t("Messages")} onClick={close} />}
           </List>
         )}
       </Box>

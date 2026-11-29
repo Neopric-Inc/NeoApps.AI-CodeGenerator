@@ -228,6 +228,7 @@ namespace nkv.MicroService.Utility
             if (_outboxTable != null) _immutable[_outboxTable] = new(StringComparer.OrdinalIgnoreCase) { "*" };
             LoadNumbering(c);
             InitNotifications(c);
+            InitMessaging(c);
             LoadPolicies();
         }
 
@@ -321,6 +322,7 @@ namespace nkv.MicroService.Utility
                 QueueChange(c, table, "create", id);
                 WriteOutbox(c, caller, table, "insert", id, row, null);
                 Notify(c, caller, table, "create", id, row, null);
+                QueueMessages(c, caller, table, "create", id, row, null);
             });
         }
 
@@ -426,6 +428,7 @@ namespace nkv.MicroService.Utility
                 QueueChange(c, table, isSoftDelete ? "delete" : "update", id);
                 WriteOutbox(c, caller, table, isSoftDelete ? "delete" : "update", id, after, current);
                 if (!isSoftDelete) Notify(c, caller, table, "update", id, after, current);
+                if (!isSoftDelete) QueueMessages(c, caller, table, "update", id, after, current);
             });
         }
 

@@ -292,6 +292,33 @@ internal static class UiConfigTools
               (environment only), with Notifications__AppUrl for the link, or a relay that sends for the app
               (Notifications__Relay__Url + Notifications__Relay__Token; NeoApps Cloud sets these, so apps hold no email key).
               Retried up to 5 times.
+          "messaging": { ... }  Messages to CUSTOMERS who are not app members (email, SMS, WhatsApp): confirmations, reminders,
+              review requests, overdue notices. (Members are told through "notifications" instead.)
+                "live": false,                       // test mode until true: only "testTo" gets messages, marked as tests
+                "testTo": { "email": "owner@example.com", "sms": "+15065550100", "whatsapp": "+15065550100" },
+                "dailyLimit": 300, "quietHours": { "from": "21:00", "to": "08:00", "timezone": "America/Toronto" },
+                "email": { "from": "Acme <hello@acme.com>", "replyTo": "help@acme.com", "smtpHost": "smtp.sendgrid.net", "smtpPort": 587, "smtpUser": "apikey" },
+                "sms": { "from": "+15065550100" },  // a Twilio number, or a Messaging Service SID (MG...)
+                "whatsapp": { "provider": "twilio", "from": "+15065550100" },   // or { "provider": "meta", "phoneNumberId": "..." }
+                "contacts": [ { "table": "customers", "email": "email", "phone": "phone", "name": "full_name",
+                                "consent": { "whatsapp": "whatsapp_opt_in", "sms": "sms_marketing_opt_in", "email": "email_marketing_opt_in" } } ],
+                "messages": [ { "id": "booking_confirmed", "table": "bookings", "when": { "to": "Confirmed" }, "to": "customer_id",
+                                "channels": ["email", "sms"], "kind": "transactional",
+                                "subject": "Booking {booking_number} confirmed",
+                                "body": "Hi {customer.full_name}, see you on {start_date}. Reply here with any questions.",
+                                "whatsapp": { "template": "booking_confirmed", "language": "en", "params": ["{customer.full_name}", "{start_date}"] } } ]
+              "when" as in notifications ({ "to": state(s) }, { "changed": col }, { "on": "create" }), or "on": "schedule" plus a
+              jobs.schedules entry { "id": "overdue_reminder", "every": "1d", "at": "09:00", "message": "invoice_overdue",
+              "forEach": { "where": { "status": "Overdue" } } } (once per row per day). "to": "self" when the table is a contacts
+              table, else the column pointing at one. Placeholders: {column}, {id}, {customer.full_name} (through customer_id).
+              "channels": all listed channels that have an address; "firstAvailable": true sends only the first.
+              Consent (enforced): an opt-out (STOP reply, unsubscribe link) always wins; WhatsApp and "kind": "marketing" need
+              the contact's consent column to be true (collect it on the form people fill in). WhatsApp outside 24 hours of the
+              customer's last message needs an approved template: for Twilio its Content SID (HX...), for Meta its name.
+              Only the official WhatsApp Business Platform is used. Never put keys in the plan: the user adds secret settings on
+              NeoApps (SMTP_PASSWORD; TWILIO_ACCOUNT_SID + TWILIO_AUTH_TOKEN; WHATSAPP_TOKEN + WHATSAPP_APP_SECRET + WHATSAPP_VERIFY_TOKEN
+              for Meta). Admin > Messages shows status, what is missing, a test send, every message and the replies; webhooks
+              to give Twilio/Meta are listed there. Customer emails use the app's own sender (no NeoApps relay).
           "validations": { "customer_invoices": {
               "contact_email": { "format": "email" }, "website": { "format": "url" }, "phone": { "format": "phone" },
               "invoice_number": { "pattern": "^INV-[0-9]{4,}$", "message": "Use INV- followed by digits" },

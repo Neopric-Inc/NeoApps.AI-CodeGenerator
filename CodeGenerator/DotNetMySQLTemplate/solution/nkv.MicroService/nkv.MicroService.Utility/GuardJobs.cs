@@ -35,6 +35,7 @@ namespace nkv.MicroService.Utility
             _rabbitUri = cfg?.GetConnectionString("RabitMQ");
             DataGuard.SetSigningSecret(cfg?["AppSettings:Secret"]);
             NotificationMailer.Start(cfg);
+            Messaging.Start(cfg);
             if (DataGuard.Config["outbox"] is JsonObject ob)
             {
                 _exchange = ob["exchange"]?.GetValue<string>() ?? _exchange;

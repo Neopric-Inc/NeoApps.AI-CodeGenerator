@@ -8,6 +8,7 @@ import { Alert, Box, CircularProgress, CssBaseline } from "@mui/material";
 import { createTheme, ThemeProvider } from "@mui/material/styles";
 import { AppProvider, useApp } from "./AppContext";
 import { Customize } from "./admin/Customize";
+import { Messages } from "./admin/Messages";
 import { Members } from "./admin/Members";
 import { Roles } from "./admin/Roles";
 import { Assistant } from "./ai/Assistant";
@@ -137,6 +138,7 @@ const Routed: React.FC = () => {
           <Route path="/admin/members" element={<AdminOnly element={<Members />} />} />
           <Route path="/admin/roles" element={<AdminOnly element={<Roles />} />} />
           <Route path="/admin/customize" element={<AdminOnly element={<Customize />} />} />
+          <Route path="/admin/messages" element={<AdminOnly element={<Messages />} />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
