@@ -1,0 +1,270 @@
+{
+  "appName": "DispatchBoard",
+  "tagline": "Live dispatch for field service teams",
+  "theme": {
+    "primary": "#ea580c"
+  },
+  "menu": [
+    {
+      "group": "Dispatch",
+      "items": [
+        "jobs",
+        "technicians",
+        "customers",
+        "audit_logs"
+      ]
+    }
+  ],
+  "roles": {
+    "Dispatcher": {
+      "jobs": "crud",
+      "technicians": "cru",
+      "customers": "cru",
+      "audit_logs": "r"
+    },
+    "Technician": {
+      "jobs": "ru",
+      "customers": "r",
+      "technicians": "r"
+    }
+  },
+  "rowScopes": [
+    {
+      "name": "tech",
+      "roles": [
+        "Technician"
+      ],
+      "column": "technician_id",
+      "tables": [
+        "jobs"
+      ],
+      "userValue": {
+        "table": "technicians",
+        "match": "login_username",
+        "column": "technician_id"
+      }
+    }
+  ],
+  "editableFields": {
+    "Technician": {
+      "jobs": [
+        "job_status",
+        "notes"
+      ]
+    }
+  },
+  "lifecycles": {
+    "jobs": {
+      "column": "job_status",
+      "initial": [
+        "Unassigned",
+        "Assigned"
+      ],
+      "frozen": [
+        "Done"
+      ],
+      "transitions": [
+        {
+          "from": "Unassigned",
+          "to": "Assigned",
+          "roles": [
+            "Dispatcher"
+          ]
+        },
+        {
+          "from": "Assigned",
+          "to": "Unassigned",
+          "roles": [
+            "Dispatcher"
+          ]
+        },
+        {
+          "from": "Assigned",
+          "to": "En route",
+          "roles": [
+            "Technician",
+            "Dispatcher"
+          ]
+        },
+        {
+          "from": "En route",
+          "to": "On site",
+          "roles": [
+            "Technician",
+            "Dispatcher"
+          ]
+        },
+        {
+          "from": "On site",
+          "to": "Done",
+          "roles": [
+            "Technician",
+            "Dispatcher"
+          ]
+        }
+      ]
+    }
+  },
+  "validations": {
+    "jobs": {
+      "technician_id": {
+        "requiredWhen": {
+          "job_status": [
+            "Assigned",
+            "En route",
+            "On site",
+            "Done"
+          ]
+        },
+        "message": "Pick a technician first."
+      }
+    }
+  },
+  "numbering": {
+    "jobs": {
+      "column": "job_number",
+      "pattern": "JOB-{seq:4}"
+    }
+  },
+  "immutable": {
+    "audit_logs": "*"
+  },
+  "audit": {
+    "table": "audit_logs"
+  },
+  "live": {
+    "rooms": {
+      "dispatch": "members"
+    },
+    "tables": {
+      "jobs": "dispatch",
+      "technicians": "dispatch"
+    }
+  },
+  "dashboard": {
+    "cards": [
+      {
+        "table": "jobs",
+        "label": "Unassigned",
+        "where": {
+          "job_status": "Unassigned"
+        }
+      },
+      {
+        "table": "jobs",
+        "label": "On the road",
+        "where": {
+          "job_status": "En route"
+        }
+      },
+      {
+        "table": "jobs",
+        "label": "Urgent",
+        "where": {
+          "priority": "Urgent"
+        }
+      },
+      {
+        "table": "jobs",
+        "label": "Done",
+        "where": {
+          "job_status": "Done"
+        }
+      }
+    ]
+  },
+  "tables": {
+    "jobs": {
+      "label": "Jobs",
+      "singular": "Job",
+      "icon": "construction",
+      "displayField": "job_number",
+      "fields": {
+        "priority": {
+          "widget": "select",
+          "options": [
+            "Low",
+            "Normal",
+            "Urgent"
+          ],
+          "colors": {
+            "Low": "default",
+            "Normal": "info",
+            "Urgent": "error"
+          }
+        },
+        "job_type": {
+          "widget": "select",
+          "options": [
+            "HVAC",
+            "Plumbing",
+            "Electrical"
+          ]
+        },
+        "job_status": {
+          "widget": "select",
+          "options": [
+            "Unassigned",
+            "Assigned",
+            "En route",
+            "On site",
+            "Done"
+          ],
+          "colors": {
+            "Unassigned": "default",
+            "Assigned": "info",
+            "En route": "warning",
+            "On site": "secondary",
+            "Done": "success"
+          }
+        },
+        "notes": {
+          "widget": "textarea"
+        }
+      },
+      "listColumns": [
+        "job_number",
+        "title",
+        "customer_id",
+        "priority",
+        "technician_id",
+        "job_status"
+      ]
+    },
+    "technicians": {
+      "label": "Technicians",
+      "singular": "Technician",
+      "icon": "engineering",
+      "displayField": "full_name",
+      "fields": {
+        "skill": {
+          "widget": "select",
+          "options": [
+            "HVAC",
+            "Plumbing",
+            "Electrical"
+          ]
+        }
+      }
+    },
+    "customers": {
+      "label": "Customers",
+      "singular": "Customer",
+      "icon": "home_work",
+      "displayField": "customer_name"
+    },
+    "audit_logs": {
+      "label": "Audit log",
+      "singular": "Audit entry",
+      "icon": "fact_check",
+      "displayField": "action_code",
+      "listColumns": [
+        "action_code",
+        "entity_type",
+        "entity_ref",
+        "actor_ref",
+        "createdAt"
+      ]
+    }
+  }
+}

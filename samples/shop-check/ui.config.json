@@ -1,0 +1,257 @@
+{
+  "appName": "ShopCheck",
+  "tagline": "Digital vehicle inspections your customers approve from their phone",
+  "theme": {
+    "primary": "#0284c7"
+  },
+  "menu": [
+    {
+      "group": "Shop",
+      "items": [
+        "inspections",
+        "inspection_items",
+        "vehicles",
+        "customers",
+        "audit_logs"
+      ]
+    }
+  ],
+  "roles": {
+    "Technician": {
+      "inspections": "cru",
+      "inspection_items": "crud",
+      "vehicles": "cru",
+      "customers": "r"
+    },
+    "Service Advisor": {
+      "*": "cru",
+      "audit_logs": "r"
+    }
+  },
+  "editableFields": {
+    "Technician": {
+      "inspections": [
+        "mileage",
+        "inspection_status",
+        "technician"
+      ]
+    }
+  },
+  "lifecycles": {
+    "inspections": {
+      "column": "inspection_status",
+      "initial": [
+        "In progress"
+      ],
+      "frozen": [
+        "Closed"
+      ],
+      "transitions": [
+        {
+          "from": "In progress",
+          "to": "Ready for review",
+          "roles": [
+            "Technician",
+            "Service Advisor"
+          ]
+        },
+        {
+          "from": "Ready for review",
+          "to": "Sent to customer",
+          "roles": [
+            "Service Advisor"
+          ]
+        },
+        {
+          "from": "Sent to customer",
+          "to": "Closed",
+          "roles": [
+            "Service Advisor"
+          ]
+        }
+      ]
+    }
+  },
+  "validations": {
+    "inspections": {
+      "customer_note": {
+        "requiredWhen": {
+          "customer_decision": [
+            "Declined"
+          ]
+        },
+        "message": "Let us know why, so we can help."
+      }
+    }
+  },
+  "numbering": {
+    "inspections": {
+      "column": "inspection_number",
+      "pattern": "INSP-{seq:5}"
+    }
+  },
+  "immutable": {
+    "audit_logs": "*"
+  },
+  "audit": {
+    "table": "audit_logs"
+  },
+  "dashboard": {
+    "cards": [
+      {
+        "table": "inspections",
+        "label": "In the bay",
+        "where": {
+          "inspection_status": "In progress"
+        }
+      },
+      {
+        "table": "inspections",
+        "label": "Ready for review",
+        "where": {
+          "inspection_status": "Ready for review"
+        }
+      },
+      {
+        "table": "inspections",
+        "label": "Waiting on customers",
+        "where": {
+          "customer_decision": "Waiting"
+        }
+      },
+      {
+        "table": "inspections",
+        "label": "Approved work",
+        "sum": "estimate_total",
+        "where": {
+          "customer_decision": "Approved all"
+        },
+        "format": "currency"
+      }
+    ]
+  },
+  "tables": {
+    "inspections": {
+      "label": "Inspections",
+      "singular": "Inspection",
+      "icon": "fact_check",
+      "displayField": "inspection_number",
+      "fields": {
+        "inspection_status": {
+          "widget": "select",
+          "options": [
+            "In progress",
+            "Ready for review",
+            "Sent to customer",
+            "Closed"
+          ],
+          "colors": {
+            "In progress": "info",
+            "Ready for review": "warning",
+            "Sent to customer": "secondary",
+            "Closed": "default"
+          }
+        },
+        "customer_decision": {
+          "label": "Your decision",
+          "widget": "select",
+          "options": [
+            "Waiting",
+            "Approved all",
+            "Approved urgent only",
+            "Declined"
+          ],
+          "colors": {
+            "Waiting": "default",
+            "Approved all": "success",
+            "Approved urgent only": "success",
+            "Declined": "error"
+          }
+        },
+        "customer_note": {
+          "label": "Note for the shop",
+          "widget": "textarea"
+        },
+        "estimate_total": {
+          "format": "currency"
+        }
+      },
+      "listColumns": [
+        "inspection_number",
+        "vehicle_id",
+        "inspection_status",
+        "estimate_total",
+        "customer_decision"
+      ]
+    },
+    "inspection_items": {
+      "label": "Inspection items",
+      "singular": "Inspection item",
+      "icon": "checklist",
+      "displayField": "area",
+      "fields": {
+        "area": {
+          "widget": "select",
+          "options": [
+            "Brakes",
+            "Tires",
+            "Fluids",
+            "Battery",
+            "Lights",
+            "Suspension",
+            "Engine"
+          ]
+        },
+        "item_condition": {
+          "label": "Condition",
+          "widget": "select",
+          "options": [
+            "Good",
+            "Needs attention",
+            "Urgent"
+          ],
+          "colors": {
+            "Good": "success",
+            "Needs attention": "warning",
+            "Urgent": "error"
+          }
+        },
+        "estimate": {
+          "format": "currency"
+        }
+      },
+      "listColumns": [
+        "inspection_id",
+        "area",
+        "item_condition",
+        "finding",
+        "estimate"
+      ]
+    },
+    "vehicles": {
+      "label": "Vehicles",
+      "singular": "Vehicle",
+      "icon": "directions_car",
+      "displayField": "vehicle_name"
+    },
+    "customers": {
+      "label": "Customers",
+      "singular": "Customer",
+      "icon": "person",
+      "displayField": "full_name"
+    },
+    "audit_logs": {
+      "label": "Audit log",
+      "singular": "Audit entry",
+      "icon": "history",
+      "displayField": "action_code",
+      "listColumns": [
+        "action_code",
+        "entity_type",
+        "entity_ref",
+        "actor_ref",
+        "createdAt"
+      ]
+    }
+  }
+}

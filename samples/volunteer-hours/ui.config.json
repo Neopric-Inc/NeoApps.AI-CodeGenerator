@@ -1,0 +1,246 @@
+{
+  "appName": "VolunteerHours",
+  "tagline": "Volunteers log their hours; coordinators approve them",
+  "theme": {
+    "primary": "#16a34a"
+  },
+  "menu": [
+    {
+      "group": "Volunteering",
+      "items": [
+        "hour_logs",
+        "volunteers",
+        "programs",
+        "audit_logs"
+      ]
+    }
+  ],
+  "roles": {
+    "Volunteer": {
+      "hour_logs": "cr",
+      "programs": "r",
+      "volunteers": "r"
+    },
+    "Coordinator": {
+      "hour_logs": "cru",
+      "programs": "cru",
+      "volunteers": "cru",
+      "audit_logs": "r"
+    }
+  },
+  "rowScopes": [
+    {
+      "name": "self",
+      "roles": [
+        "Volunteer"
+      ],
+      "column": "volunteer_id",
+      "userValue": {
+        "table": "volunteers",
+        "match": "login_username",
+        "column": "volunteer_id"
+      }
+    }
+  ],
+  "hiddenFields": {
+    "Volunteer": {
+      "volunteers": [
+        "phone"
+      ]
+    }
+  },
+  "editableFields": {
+    "Coordinator": {
+      "hour_logs": [
+        "log_status",
+        "coordinator_note",
+        "hours"
+      ]
+    }
+  },
+  "lifecycles": {
+    "hour_logs": {
+      "column": "log_status",
+      "initial": [
+        "Submitted"
+      ],
+      "frozen": [
+        "Approved"
+      ],
+      "transitions": [
+        {
+          "from": "Submitted",
+          "to": "Approved",
+          "roles": [
+            "Coordinator"
+          ],
+          "adminBypass": false
+        },
+        {
+          "from": "Submitted",
+          "to": "Returned",
+          "roles": [
+            "Coordinator"
+          ]
+        },
+        {
+          "from": "Returned",
+          "to": "Submitted",
+          "roles": [
+            "Volunteer",
+            "Coordinator"
+          ]
+        }
+      ]
+    }
+  },
+  "validations": {
+    "hour_logs": {
+      "hours": {
+        "min": 0.5,
+        "max": 12,
+        "message": "Log between half an hour and 12 hours per day."
+      },
+      "coordinator_note": {
+        "requiredWhen": {
+          "log_status": [
+            "Returned"
+          ]
+        }
+      }
+    }
+  },
+  "budgets": [
+    {
+      "table": "hour_logs",
+      "sum": "hours",
+      "per": "volunteer_id",
+      "states": {
+        "column": "log_status",
+        "count": [
+          "Submitted",
+          "Approved"
+        ]
+      },
+      "period": {
+        "column": "work_date",
+        "unit": "week"
+      },
+      "max": {
+        "table": "volunteers",
+        "column": "weekly_hour_limit"
+      },
+      "message": "That would take you over your weekly limit. Talk to your coordinator."
+    }
+  ],
+  "immutable": {
+    "audit_logs": "*"
+  },
+  "audit": {
+    "table": "audit_logs"
+  },
+  "dashboard": {
+    "cards": [
+      {
+        "table": "hour_logs",
+        "label": "Waiting for approval",
+        "where": {
+          "log_status": "Submitted"
+        }
+      },
+      {
+        "table": "hour_logs",
+        "label": "Approved hours",
+        "sum": "hours",
+        "where": {
+          "log_status": "Approved"
+        }
+      },
+      {
+        "table": "volunteers",
+        "label": "Volunteers"
+      },
+      {
+        "table": "programs",
+        "label": "Programs"
+      }
+    ]
+  },
+  "tables": {
+    "hour_logs": {
+      "label": "Hours",
+      "singular": "Hours entry",
+      "icon": "schedule",
+      "displayField": "activity",
+      "fields": {
+        "log_status": {
+          "label": "Status",
+          "widget": "select",
+          "options": [
+            "Submitted",
+            "Approved",
+            "Returned"
+          ],
+          "colors": {
+            "Submitted": "info",
+            "Approved": "success",
+            "Returned": "warning"
+          }
+        },
+        "volunteer_id": {
+          "label": "Volunteer"
+        },
+        "program_id": {
+          "label": "Program"
+        }
+      },
+      "listColumns": [
+        "work_date",
+        "volunteer_id",
+        "program_id",
+        "activity",
+        "hours",
+        "log_status"
+      ],
+      "formOrder": [
+        "volunteer_id",
+        "program_id",
+        "work_date",
+        "hours",
+        "activity",
+        "log_status",
+        "coordinator_note"
+      ]
+    },
+    "volunteers": {
+      "label": "Volunteers",
+      "singular": "Volunteer",
+      "icon": "volunteer_activism",
+      "displayField": "full_name",
+      "listColumns": [
+        "full_name",
+        "phone",
+        "weekly_hour_limit"
+      ]
+    },
+    "programs": {
+      "label": "Programs",
+      "singular": "Program",
+      "icon": "diversity_3",
+      "displayField": "program_name"
+    },
+    "audit_logs": {
+      "label": "Audit log",
+      "singular": "Audit entry",
+      "icon": "fact_check",
+      "displayField": "action_code",
+      "listColumns": [
+        "action_code",
+        "entity_type",
+        "entity_ref",
+        "actor_ref",
+        "createdAt"
+      ]
+    }
+  }
+}

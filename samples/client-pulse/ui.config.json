@@ -1,0 +1,276 @@
+{
+  "appName": "ClientPulse",
+  "tagline": "Weekly status and approvals for every client",
+  "theme": {
+    "primary": "#db2777"
+  },
+  "menu": [
+    {
+      "group": "Work",
+      "items": [
+        "projects",
+        "deliverables",
+        "status_updates"
+      ]
+    },
+    {
+      "group": "Clients",
+      "items": [
+        "clients",
+        "client_contacts",
+        "audit_logs"
+      ]
+    }
+  ],
+  "roles": {
+    "Account Manager": {
+      "*": "crud",
+      "audit_logs": "r"
+    },
+    "Client": {
+      "clients": "r",
+      "projects": "r",
+      "status_updates": "r",
+      "deliverables": "ru"
+    }
+  },
+  "rowScopes": [
+    {
+      "name": "client",
+      "roles": [
+        "Client"
+      ],
+      "column": "client_id",
+      "userValue": {
+        "table": "client_contacts",
+        "match": "login_username",
+        "column": "client_id"
+      }
+    }
+  ],
+  "hiddenFields": {
+    "Client": {
+      "projects": [
+        "budget",
+        "internal_notes"
+      ]
+    }
+  },
+  "editableFields": {
+    "Client": {
+      "deliverables": [
+        "approval_status",
+        "client_feedback"
+      ]
+    }
+  },
+  "lifecycles": {
+    "deliverables": {
+      "column": "approval_status",
+      "initial": [
+        "In review"
+      ],
+      "frozen": [
+        "Approved"
+      ],
+      "transitions": [
+        {
+          "from": "In review",
+          "to": "Approved",
+          "roles": [
+            "Client"
+          ],
+          "adminBypass": false
+        },
+        {
+          "from": "In review",
+          "to": "Changes requested",
+          "roles": [
+            "Client"
+          ]
+        },
+        {
+          "from": "Changes requested",
+          "to": "In review",
+          "roles": [
+            "Account Manager"
+          ]
+        }
+      ]
+    }
+  },
+  "validations": {
+    "deliverables": {
+      "client_feedback": {
+        "requiredWhen": {
+          "approval_status": [
+            "Changes requested"
+          ]
+        },
+        "message": "Tell the team what to change."
+      }
+    }
+  },
+  "audit": {
+    "table": "audit_logs"
+  },
+  "dashboard": {
+    "cards": [
+      {
+        "table": "deliverables",
+        "label": "Waiting for your approval",
+        "where": {
+          "approval_status": "In review"
+        }
+      },
+      {
+        "table": "deliverables",
+        "label": "Changes requested",
+        "where": {
+          "approval_status": "Changes requested"
+        }
+      },
+      {
+        "table": "projects",
+        "label": "Projects at risk",
+        "where": {
+          "health": "At risk"
+        }
+      },
+      {
+        "table": "deliverables",
+        "label": "Approved",
+        "where": {
+          "approval_status": "Approved"
+        }
+      }
+    ]
+  },
+  "tables": {
+    "projects": {
+      "label": "Projects",
+      "singular": "Project",
+      "icon": "work",
+      "displayField": "project_name",
+      "fields": {
+        "health": {
+          "widget": "select",
+          "options": [
+            "On track",
+            "At risk",
+            "Blocked"
+          ],
+          "colors": {
+            "On track": "success",
+            "At risk": "warning",
+            "Blocked": "error"
+          }
+        },
+        "budget": {
+          "format": "currency"
+        },
+        "internal_notes": {
+          "widget": "textarea"
+        }
+      },
+      "listColumns": [
+        "project_name",
+        "client_id",
+        "health",
+        "due_date",
+        "budget"
+      ]
+    },
+    "status_updates": {
+      "label": "Weekly updates",
+      "singular": "Weekly update",
+      "icon": "event_note",
+      "displayField": "week_of",
+      "fields": {
+        "health": {
+          "widget": "select",
+          "options": [
+            "On track",
+            "At risk",
+            "Blocked"
+          ],
+          "colors": {
+            "On track": "success",
+            "At risk": "warning",
+            "Blocked": "error"
+          }
+        },
+        "summary": {
+          "widget": "textarea"
+        },
+        "next_steps": {
+          "widget": "textarea"
+        }
+      },
+      "listColumns": [
+        "project_id",
+        "week_of",
+        "health",
+        "summary"
+      ]
+    },
+    "deliverables": {
+      "label": "Deliverables",
+      "singular": "Deliverable",
+      "icon": "task_alt",
+      "displayField": "title",
+      "fields": {
+        "approval_status": {
+          "widget": "select",
+          "options": [
+            "In review",
+            "Changes requested",
+            "Approved"
+          ],
+          "colors": {
+            "In review": "info",
+            "Changes requested": "warning",
+            "Approved": "success"
+          }
+        },
+        "client_feedback": {
+          "widget": "textarea"
+        },
+        "link_url": {
+          "label": "Link"
+        }
+      },
+      "listColumns": [
+        "title",
+        "project_id",
+        "approval_status",
+        "modifiedAt"
+      ]
+    },
+    "clients": {
+      "label": "Clients",
+      "singular": "Client",
+      "icon": "storefront",
+      "displayField": "client_name"
+    },
+    "client_contacts": {
+      "label": "Client contacts",
+      "singular": "Client contact",
+      "icon": "contact_mail",
+      "displayField": "full_name"
+    },
+    "audit_logs": {
+      "label": "Audit log",
+      "singular": "Audit entry",
+      "icon": "fact_check",
+      "displayField": "action_code",
+      "listColumns": [
+        "action_code",
+        "entity_type",
+        "entity_ref",
+        "actor_ref",
+        "createdAt"
+      ]
+    }
+  }
+}

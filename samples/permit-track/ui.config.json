@@ -1,0 +1,268 @@
+{
+  "appName": "PermitTrack",
+  "tagline": "Building permits and inspections, with an API for your other systems",
+  "theme": {
+    "primary": "#334155"
+  },
+  "menu": [
+    {
+      "group": "Permits",
+      "items": [
+        "permits",
+        "inspections",
+        "applicants",
+        "permit_status_history",
+        "audit_logs"
+      ]
+    }
+  ],
+  "roles": {
+    "Clerk": {
+      "applicants": "cru",
+      "permits": "cru",
+      "inspections": "r",
+      "permit_status_history": "r"
+    },
+    "Inspector": {
+      "permits": "r",
+      "inspections": "cru",
+      "applicants": "r"
+    },
+    "Building Official": {
+      "*": "cru",
+      "audit_logs": "r"
+    }
+  },
+  "lifecycles": {
+    "permits": {
+      "column": "permit_status",
+      "initial": [
+        "Submitted"
+      ],
+      "frozen": [
+        "Issued",
+        "Refused"
+      ],
+      "history": {
+        "table": "permit_status_history",
+        "link": "permit_id",
+        "from": "from_status",
+        "to": "to_status",
+        "by": "changed_by"
+      },
+      "transitions": [
+        {
+          "from": "Submitted",
+          "to": "Under review",
+          "roles": [
+            "Clerk",
+            "Building Official"
+          ]
+        },
+        {
+          "from": "Under review",
+          "to": "Approved",
+          "roles": [
+            "Building Official"
+          ]
+        },
+        {
+          "from": "Under review",
+          "to": "Refused",
+          "roles": [
+            "Building Official"
+          ]
+        },
+        {
+          "from": "Approved",
+          "to": "Issued",
+          "roles": [
+            "Building Official"
+          ],
+          "adminBypass": false,
+          "requires": [
+            {
+              "table": "inspections",
+              "link": "permit_id",
+              "where": {
+                "inspection_type": "Final",
+                "result": "Passed"
+              },
+              "message": "needs a passed final inspection"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "validations": {
+    "permits": {
+      "valuation": {
+        "min": 0
+      }
+    },
+    "applicants": {
+      "email": {
+        "format": "email"
+      }
+    }
+  },
+  "numbering": {
+    "permits": {
+      "column": "permit_number",
+      "pattern": "PRM-{yyyy}-{seq:5}"
+    }
+  },
+  "immutable": {
+    "inspections": "*",
+    "permit_status_history": "*",
+    "audit_logs": "*"
+  },
+  "audit": {
+    "table": "audit_logs"
+  },
+  "dashboard": {
+    "cards": [
+      {
+        "table": "permits",
+        "label": "Under review",
+        "where": {
+          "permit_status": "Under review"
+        }
+      },
+      {
+        "table": "permits",
+        "label": "Approved, waiting for final inspection",
+        "where": {
+          "permit_status": "Approved"
+        }
+      },
+      {
+        "table": "permits",
+        "label": "Issued",
+        "where": {
+          "permit_status": "Issued"
+        }
+      },
+      {
+        "table": "inspections",
+        "label": "Inspections"
+      }
+    ]
+  },
+  "tables": {
+    "permits": {
+      "label": "Permits",
+      "singular": "Permit",
+      "icon": "assignment",
+      "displayField": "permit_number",
+      "fields": {
+        "permit_type": {
+          "widget": "select",
+          "options": [
+            "New build",
+            "Addition",
+            "Renovation",
+            "Demolition",
+            "Deck or fence"
+          ]
+        },
+        "permit_status": {
+          "widget": "select",
+          "options": [
+            "Submitted",
+            "Under review",
+            "Approved",
+            "Issued",
+            "Refused"
+          ],
+          "colors": {
+            "Submitted": "default",
+            "Under review": "info",
+            "Approved": "warning",
+            "Issued": "success",
+            "Refused": "error"
+          }
+        },
+        "valuation": {
+          "format": "currency"
+        }
+      },
+      "listColumns": [
+        "permit_number",
+        "site_address",
+        "permit_type",
+        "valuation",
+        "permit_status"
+      ]
+    },
+    "inspections": {
+      "label": "Inspections",
+      "singular": "Inspection",
+      "icon": "search_check",
+      "displayField": "inspection_type",
+      "fields": {
+        "inspection_type": {
+          "widget": "select",
+          "options": [
+            "Footing",
+            "Framing",
+            "Electrical",
+            "Plumbing",
+            "Final"
+          ]
+        },
+        "result": {
+          "widget": "select",
+          "options": [
+            "Passed",
+            "Failed"
+          ],
+          "colors": {
+            "Passed": "success",
+            "Failed": "error"
+          }
+        }
+      },
+      "listColumns": [
+        "permit_id",
+        "inspection_type",
+        "inspector",
+        "inspected_on",
+        "result"
+      ]
+    },
+    "applicants": {
+      "label": "Applicants",
+      "singular": "Applicant",
+      "icon": "person",
+      "displayField": "full_name"
+    },
+    "permit_status_history": {
+      "label": "Status history",
+      "singular": "Status change",
+      "icon": "history",
+      "displayField": "to_status",
+      "listColumns": [
+        "permit_id",
+        "from_status",
+        "to_status",
+        "changed_by",
+        "createdAt"
+      ]
+    },
+    "audit_logs": {
+      "label": "Audit log",
+      "singular": "Audit entry",
+      "icon": "fact_check",
+      "displayField": "action_code",
+      "listColumns": [
+        "action_code",
+        "entity_type",
+        "entity_ref",
+        "actor_ref",
+        "createdAt"
+      ]
+    }
+  }
+}

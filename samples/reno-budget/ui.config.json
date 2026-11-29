@@ -1,0 +1,214 @@
+{
+  "appName": "RenoBudget",
+  "tagline": "Our home renovation: budget per room, contractors and every receipt",
+  "theme": {
+    "primary": "#b45309"
+  },
+  "menu": [
+    {
+      "group": "Renovation",
+      "items": [
+        "expenses",
+        "rooms",
+        "contractors"
+      ]
+    }
+  ],
+  "roles": {
+    "Owner": {
+      "*": "crud"
+    }
+  },
+  "validations": {
+    "expenses": {
+      "amount": {
+        "min": 1,
+        "message": "Enter an amount."
+      }
+    },
+    "contractors": {
+      "rating": {
+        "min": 1,
+        "max": 5
+      }
+    },
+    "rooms": {
+      "budget": {
+        "min": 0
+      }
+    }
+  },
+  "dashboard": {
+    "cards": [
+      {
+        "table": "expenses",
+        "label": "Spent so far",
+        "sum": "amount",
+        "where": {
+          "expense_status": "Paid"
+        },
+        "format": "currency"
+      },
+      {
+        "table": "rooms",
+        "label": "Total budget",
+        "sum": "budget",
+        "format": "currency"
+      },
+      {
+        "table": "expenses",
+        "label": "Planned spending",
+        "sum": "amount",
+        "where": {
+          "expense_status": "Planned"
+        },
+        "format": "currency"
+      },
+      {
+        "table": "contractors",
+        "label": "Contractors"
+      }
+    ]
+  },
+  "i18n": {
+    "default": "en",
+    "languages": [
+      "en",
+      "fr"
+    ],
+    "translations": {
+      "fr": {
+        "Renovation": "Rénovation",
+        "Expenses": "Dépenses",
+        "Expense": "Dépense",
+        "Rooms": "Pièces",
+        "Room": "Pièce",
+        "Contractors": "Entrepreneurs",
+        "Contractor": "Entrepreneur",
+        "Spent so far": "Dépensé à ce jour",
+        "Total budget": "Budget total",
+        "Planned spending": "Dépenses prévues",
+        "Our home renovation: budget per room, contractors and every receipt": "Notre rénovation : budget par pièce, entrepreneurs et chaque reçu",
+        "Budget by room": "Budget par pièce",
+        "over budget": "au-dessus du budget",
+        "left": "restant",
+        "spent of": "dépensés sur",
+        "Description": "Description",
+        "Amount": "Montant",
+        "Date": "Date",
+        "Status": "Statut",
+        "Paid": "Payé",
+        "Planned": "Prévu",
+        "Planning": "Planification",
+        "In progress": "En cours",
+        "Done": "Terminé",
+        "Budget": "Budget",
+        "Trade": "Métier",
+        "Rating": "Note",
+        "Phone": "Téléphone",
+        "RenoBudget": "RenoBudget",
+        "Room Name": "Nom de la pièce",
+        "Contractor Name": "Nom de l'entrepreneur",
+        "Enter an amount.": "Entrez un montant.",
+        "Owner": "Propriétaire"
+      }
+    }
+  },
+  "tables": {
+    "expenses": {
+      "label": "Expenses",
+      "singular": "Expense",
+      "icon": "receipt_long",
+      "displayField": "description",
+      "fields": {
+        "amount": {
+          "label": "Amount",
+          "format": "currency"
+        },
+        "room_id": {
+          "label": "Room"
+        },
+        "contractor_id": {
+          "label": "Contractor"
+        },
+        "expense_date": {
+          "label": "Date"
+        },
+        "description": {
+          "label": "Description"
+        },
+        "expense_status": {
+          "label": "Status",
+          "widget": "select",
+          "options": [
+            "Paid",
+            "Planned"
+          ],
+          "colors": {
+            "Paid": "success",
+            "Planned": "info"
+          }
+        }
+      },
+      "listColumns": [
+        "expense_date",
+        "room_id",
+        "description",
+        "contractor_id",
+        "amount",
+        "expense_status"
+      ],
+      "formOrder": [
+        "room_id",
+        "description",
+        "amount",
+        "expense_date",
+        "contractor_id",
+        "expense_status"
+      ]
+    },
+    "rooms": {
+      "label": "Rooms",
+      "singular": "Room",
+      "icon": "home",
+      "displayField": "room_name",
+      "fields": {
+        "budget": {
+          "label": "Budget",
+          "format": "currency"
+        },
+        "room_status": {
+          "label": "Status",
+          "widget": "select",
+          "options": [
+            "Planning",
+            "In progress",
+            "Done"
+          ],
+          "colors": {
+            "Planning": "default",
+            "In progress": "warning",
+            "Done": "success"
+          }
+        }
+      }
+    },
+    "contractors": {
+      "label": "Contractors",
+      "singular": "Contractor",
+      "icon": "handyman",
+      "displayField": "contractor_name",
+      "fields": {
+        "trade": {
+          "label": "Trade"
+        },
+        "rating": {
+          "label": "Rating"
+        },
+        "phone": {
+          "label": "Phone"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,271 @@
+{
+  "appName": "TenantCRM",
+  "tagline": "One CRM, many companies, each with its own private data",
+  "theme": {
+    "primary": "#2563eb"
+  },
+  "menu": [
+    {
+      "group": "Sales",
+      "items": [
+        "deals",
+        "accounts",
+        "contacts"
+      ]
+    },
+    {
+      "group": "Workspace",
+      "items": [
+        "subscriptions",
+        "tenants",
+        "audit_logs"
+      ]
+    }
+  ],
+  "roles": {
+    "Sales Rep": {
+      "deals": "crud",
+      "accounts": "crud",
+      "contacts": "crud",
+      "subscriptions": "r",
+      "tenants": "r"
+    }
+  },
+  "tenancy": {
+    "column": "tenant_id",
+    "tenantTable": "tenants",
+    "sharedWritable": []
+  },
+  "limits": [
+    {
+      "table": "contacts",
+      "max": {
+        "from": "subscriptions",
+        "column": "contact_limit",
+        "where": {
+          "subscription_status": "active"
+        }
+      }
+    }
+  ],
+  "lifecycles": {
+    "deals": {
+      "column": "deal_stage",
+      "initial": [
+        "Lead",
+        "Qualified"
+      ],
+      "frozen": [
+        "Won",
+        "Lost"
+      ],
+      "transitions": [
+        {
+          "from": "Lead",
+          "to": "Qualified",
+          "roles": [
+            "Sales Rep"
+          ]
+        },
+        {
+          "from": "Qualified",
+          "to": "Proposal",
+          "roles": [
+            "Sales Rep"
+          ]
+        },
+        {
+          "from": "Proposal",
+          "to": "Negotiation",
+          "roles": [
+            "Sales Rep"
+          ]
+        },
+        {
+          "from": "Negotiation",
+          "to": "Won",
+          "roles": [
+            "Sales Rep"
+          ]
+        },
+        {
+          "from": "Proposal",
+          "to": "Won",
+          "roles": [
+            "Sales Rep"
+          ]
+        },
+        {
+          "from": "Qualified",
+          "to": "Lost",
+          "roles": [
+            "Sales Rep"
+          ]
+        },
+        {
+          "from": "Proposal",
+          "to": "Lost",
+          "roles": [
+            "Sales Rep"
+          ]
+        },
+        {
+          "from": "Negotiation",
+          "to": "Lost",
+          "roles": [
+            "Sales Rep"
+          ]
+        }
+      ]
+    }
+  },
+  "validations": {
+    "contacts": {
+      "email": {
+        "format": "email"
+      }
+    },
+    "deals": {
+      "amount": {
+        "min": 0
+      }
+    }
+  },
+  "immutable": {
+    "audit_logs": "*"
+  },
+  "audit": {
+    "table": "audit_logs"
+  },
+  "dashboard": {
+    "cards": [
+      {
+        "table": "deals",
+        "label": "In negotiation",
+        "sum": "amount",
+        "where": {
+          "deal_stage": "Negotiation"
+        },
+        "format": "currency"
+      },
+      {
+        "table": "deals",
+        "label": "Won",
+        "sum": "amount",
+        "where": {
+          "deal_stage": "Won"
+        },
+        "format": "currency"
+      },
+      {
+        "table": "accounts",
+        "label": "Accounts"
+      },
+      {
+        "table": "contacts",
+        "label": "Contacts"
+      }
+    ]
+  },
+  "tables": {
+    "deals": {
+      "label": "Deals",
+      "singular": "Deal",
+      "icon": "handshake",
+      "displayField": "deal_name",
+      "fields": {
+        "deal_stage": {
+          "label": "Stage",
+          "widget": "select",
+          "options": [
+            "Lead",
+            "Qualified",
+            "Proposal",
+            "Negotiation",
+            "Won",
+            "Lost"
+          ],
+          "colors": {
+            "Lead": "default",
+            "Qualified": "info",
+            "Proposal": "secondary",
+            "Negotiation": "warning",
+            "Won": "success",
+            "Lost": "error"
+          }
+        },
+        "amount": {
+          "format": "currency"
+        },
+        "account_id": {
+          "label": "Account"
+        }
+      },
+      "listColumns": [
+        "deal_name",
+        "account_id",
+        "amount",
+        "deal_stage",
+        "close_date"
+      ]
+    },
+    "accounts": {
+      "label": "Accounts",
+      "singular": "Account",
+      "icon": "business",
+      "displayField": "account_name",
+      "listColumns": [
+        "account_name",
+        "industry",
+        "city"
+      ]
+    },
+    "contacts": {
+      "label": "Contacts",
+      "singular": "Contact",
+      "icon": "contacts",
+      "displayField": "full_name",
+      "fields": {
+        "account_id": {
+          "label": "Account"
+        }
+      },
+      "listColumns": [
+        "full_name",
+        "account_id",
+        "job_title",
+        "email"
+      ]
+    },
+    "subscriptions": {
+      "label": "Plan",
+      "singular": "Plan",
+      "icon": "workspace_premium",
+      "displayField": "plan_name",
+      "listColumns": [
+        "plan_name",
+        "contact_limit",
+        "subscription_status"
+      ]
+    },
+    "tenants": {
+      "label": "Companies",
+      "singular": "Company",
+      "icon": "apartment",
+      "displayField": "company_name"
+    },
+    "audit_logs": {
+      "label": "Audit log",
+      "singular": "Audit entry",
+      "icon": "fact_check",
+      "displayField": "action_code",
+      "listColumns": [
+        "action_code",
+        "entity_type",
+        "entity_ref",
+        "actor_ref",
+        "createdAt"
+      ]
+    }
+  }
+}
