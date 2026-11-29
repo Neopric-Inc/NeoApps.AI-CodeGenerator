@@ -24,7 +24,7 @@ Work in the app's planning folder `workspace/<App>/` (git-ignored): `requirement
    - **never** reuse a built-in table name: `roles`, `users`, `entities`, `permissionmatrix`, `messagequeue`,
      `s3bucket`, `s3bucket_folders`, `dnd_ui_versions`, `project_dnd_ui_versions`, `workflow`, `workflows`,
      `workflows_projects`, `workflow_builds`, `workflow_runs`, `workflow_deployments`, `workflow_triggers`,
-     `workflow_trigger_conditions`, `ai_files`, `ai_chunks`, `ai_conversations`, `ai_messages`, `ai_runs`, `versioninfo`, `user_tenants`, `login_attempts`, `user_security`, `number_sequences`, `background_jobs`, `background_job_events`, `job_schedules`, `user_notifications`, `user_notification_settings`, `share_links`, `member_invites`, `user_emails`, `login_codes`, `user_preferences` (use e.g. `members`, `automation_runs`)
+     `workflow_trigger_conditions`, `ai_files`, `ai_chunks`, `ai_conversations`, `ai_messages`, `ai_runs`, `versioninfo`, `user_tenants`, `login_attempts`, `user_security`, `number_sequences`, `background_jobs`, `background_job_events`, `job_schedules`, `user_notifications`, `user_notification_settings`, `message_log`, `message_optouts`, `message_inbound`, `share_links`, `member_invites`, `user_emails`, `login_codes`, `user_preferences` (use e.g. `members`, `automation_runs`)
    - plain `CREATE TABLE` / `INSERT` only: no `CREATE DATABASE`, `USE`, `DELIMITER`, procedures
    Save it as `workspace/<App>/schema.sql` (copy it to `samples/` if it should be committed).
    **Existing database** (MySQL, PostgreSQL, SQL Server, SQLite): don't write the schema by hand. Have the user
@@ -81,6 +81,13 @@ Work in the app's planning folder `workspace/<App>/` (git-ignored): `requirement
    (`startJob`, `useJobFeed`, `<JobFeed/>`, `<JobFiles/>`). Jobs attach evidence with `ctx.AttachFile` (shown inline).
    NuGet packages and Playwright browsers: `custom-api/packages.json` (`{"packages": {...}, "browsers": ["chromium"]}`);
    browser example `samples/custom-api-browser/` (restrict hosts with `Browser:AllowedHosts`).
+   **Customer messages** (email, SMS, WhatsApp to people who aren't members: confirmations, reminders, overdue notices):
+   add `messaging` to ui.config.json (contacts table with email/phone and consent columns, message rules on a status
+   change or a `jobs.schedules` entry with `"message"`; see the guide and `docs/MESSAGING.md`). Starts in test mode
+   (`"live": false`, copies to `testTo`). Keys are secret settings, never in files or chat: `SMTP_PASSWORD`,
+   `TWILIO_ACCOUNT_SID`/`TWILIO_AUTH_TOKEN`, `WHATSAPP_TOKEN`/`WHATSAPP_APP_SECRET`/`WHATSAPP_VERIFY_TOKEN` (cloud:
+   `https://cloud.neoapps.ai/apps/<slug>/secrets`). WhatsApp and marketing need opt-in; STOP and unsubscribe are automatic.
+   Admin > Messages shows status, webhooks, a test send and the log.
    **Languages:** for apps used in more than one language, add `i18n` to ui.config.json (`default`, `languages`,
    `translations` of the app's own words keyed by the English text shown; see the guide). Built-in screens are already
    translated into 42 languages (right-to-left included), each user picks theirs (saved per user), and browser page

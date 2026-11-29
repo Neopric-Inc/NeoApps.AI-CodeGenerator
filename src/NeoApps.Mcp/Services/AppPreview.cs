@@ -25,7 +25,7 @@ public static class AppPreview
         "roles", "users", "entities", "permissionmatrix", "messagequeue", "s3bucket", "s3bucket_folders", "dnd_ui_versions",
         "project_dnd_ui_versions", "workflow", "workflows", "workflows_projects", "workflow_builds", "workflow_runs",
         "workflow_deployments", "workflow_triggers", "workflow_trigger_conditions",
-        "ai_files", "ai_chunks", "ai_conversations", "ai_messages", "ai_runs", "versioninfo", "user_tenants", "login_attempts", "user_security", "number_sequences", "background_jobs", "background_job_events", "job_schedules", "user_notifications", "user_notification_settings", "share_links", "member_invites", "user_emails", "login_codes", "user_preferences",
+        "ai_files", "ai_chunks", "ai_conversations", "ai_messages", "ai_runs", "versioninfo", "user_tenants", "login_attempts", "user_security", "number_sequences", "background_jobs", "background_job_events", "job_schedules", "user_notifications", "user_notification_settings", "message_log", "message_optouts", "message_inbound", "share_links", "member_invites", "user_emails", "login_codes", "user_preferences",
     };
     // Column names become C# property names in the generated API, unescaped.
     internal static readonly HashSet<string> CSharpWords = new(StringComparer.Ordinal)
@@ -219,7 +219,7 @@ public static class AppPreview
     {
         "appName", "tagline", "theme", "menu", "hiddenPages", "actorProfile", "budgets", "allowedReferences", "scopePicker", "dashboard", "roles", "sharing", "tables", "ai", "jobs", "live", "i18n",
         "publicApi", "tenancy", "rowScopes", "hiddenFields", "editableFields", "readFilters", "menuByRole", "openByRole", "lifecycles",
-        "notifications", "validations", "numbering", "immutable", "audit", "outbox", "limits", "$schema",
+        "notifications", "messaging", "validations", "numbering", "immutable", "audit", "outbox", "limits", "$schema",
     };
 
     /// <summary>
@@ -599,8 +599,14 @@ public static class AppPreview
                     if (parts.Length != 2) w.Add($"{where}.{k}: use a date (2026-12-07) or table.column (programs.start_date).");
                     else if (Table($"{where}.{k}", parts[0])) Col($"{where}.{k}", parts[0], parts[1]);
                 }
-            var actions = new[] { sc["workflow"], sc["job"], sc["remind"] }.Count(x => x != null);
-            if (actions != 1) w.Add($"{where}: needs exactly one of \"workflow\" (an AI workflow), \"job\" (a custom job kind) or \"remind\".");
+            var actions = new[] { sc["workflow"], sc["job"], sc["remind"], sc["message"] }.Count(x => x != null);
+            if (actions != 1) w.Add($"{where}: needs exactly one of \"workflow\" (an AI workflow), \"job\" (a custom job kind), \"remind\" or \"message\".");
+            if (Str(sc["message"]) is { } msgId)
+            {
+                var rule = (ui["messaging"]?["messages"] as JsonArray ?? []).OfType<JsonObject>().FirstOrDefault(x => Str(x["id"]) == msgId);
+                if (rule == null) w.Add($"{where}: no message '{msgId}' in messaging.messages.");
+                else if (Str(rule["table"]) is { } mt && sc["forEach"] is JsonObject fe) SchedWhere($"{where}.forEach.where", mt, fe["where"]);
+            }
             void SchedWhere(string at2, string? table, JsonNode? wh)
             {
                 foreach (var (c, _) in wh as JsonObject ?? []) Col(at2, table!, c);
@@ -643,6 +649,57 @@ public static class AppPreview
                 else if (x is JsonObject xo) { Col($"{where}.notify", table, Str(xo["column"])); Table($"{where}.notify.table", Str(xo["table"])); }
             }
             foreach (var ch in Strs(n["channels"])) if (ch is not ("inApp" or "email")) w.Add($"{where}: unknown channel '{ch}' (inApp, email).");
+        }
+        if (ui["messaging"] is JsonObject msg)
+        {
+            var contactTables = new HashSet<string>();
+            var consentCols = new Dictionary<string, HashSet<string>>();
+            foreach (var ct in Objs(msg["contacts"]))
+            {
+                if (!Table("messaging.contacts", Str(ct["table"]))) continue;
+                var t = Str(ct["table"])!; contactTables.Add(t);
+                foreach (var k in new[] { "email", "phone", "name" }) Col($"messaging.contacts.{t}.{k}", t, Str(ct[k]));
+                if (Str(ct["email"]) == null && Str(ct["phone"]) == null) w.Add($"messaging.contacts.{t}: set \"email\" and/or \"phone\" (the columns holding the address).");
+                consentCols[t] = new();
+                foreach (var (ch, col) in ct["consent"] as JsonObject ?? []) { Col($"messaging.contacts.{t}.consent.{ch}", t, Str(col)); consentCols[t].Add(ch); }
+            }
+            if (contactTables.Count == 0) w.Add("messaging: add \"contacts\": [{\"table\", \"email\", \"phone\"}] (the table holding your customers' addresses).");
+            var ids = new HashSet<string>();
+            var usedChannels = new HashSet<string>();
+            foreach (var m in Objs(msg["messages"]))
+            {
+                var id = Str(m["id"]) ?? "?";
+                var where = $"messaging.messages.{id}";
+                if (!ids.Add(id)) w.Add($"{where}: duplicate id.");
+                if (!Table(where, Str(m["table"]))) continue;
+                var t = Str(m["table"])!;
+                var to = Str(m["to"]) ?? "self";
+                string? contact = null;
+                if (to == "self") { if (contactTables.Contains(t)) contact = t; else w.Add($"{where}: \"to\": \"self\" needs {t} in messaging.contacts, or set \"to\" to a column pointing at a contacts table."); }
+                else
+                {
+                    Col($"{where}.to", t, to);
+                    var fk = tables.FirstOrDefault(x => x.Name == t)?.ForeignKeys.FirstOrDefault(f => f.Column == to);
+                    if (fk != null && !contactTables.Contains(fk.RefTable)) w.Add($"{where}: {to} points at {fk.RefTable}, which isn't in messaging.contacts.");
+                    contact = fk?.RefTable;
+                }
+                if (m["when"] is JsonObject wn) { Col($"{where}.when.column", t, Str(wn["column"])); Col($"{where}.when.changed", t, Str(wn["changed"])); }
+                var chs = Strs(m["channels"]).ToList(); if (chs.Count == 0) chs.Add("email");
+                foreach (var ch in chs)
+                {
+                    usedChannels.Add(ch);
+                    if (ch is not ("email" or "sms" or "whatsapp")) { w.Add($"{where}: unknown channel '{ch}' (email, sms, whatsapp)."); continue; }
+                    if ((ch == "whatsapp" || Str(m["kind"]) == "marketing") && contact != null && !(consentCols.GetValueOrDefault(contact)?.Contains(ch) ?? false))
+                        w.Add($"{where}: {(ch == "whatsapp" ? "WhatsApp" : "marketing " + ch)} only goes to people who opted in: add a consent column for {ch} to messaging.contacts.{contact}.consent.");
+                }
+                if (chs.Contains("email") && Str(m["subject"]) == null) w.Add($"{where}: email needs a \"subject\".");
+                if (chs.Any(c => c is "email" or "sms") && Str(m["body"]) == null) w.Add($"{where}: needs a \"body\".");
+                if (chs.Contains("whatsapp") && m["whatsapp"]?["template"] == null) w.Add($"{where}: WhatsApp needs \"whatsapp\": {{\"template\": ...}} (an approved template; free text only works within 24 hours of the customer's last message).");
+                if (Str(m["kind"]) is { } kind && kind is not ("transactional" or "marketing")) w.Add($"{where}: kind is \"transactional\" (default) or \"marketing\".");
+            }
+            if (usedChannels.Contains("email") && Str(msg["email"]?["from"]) == null) w.Add("messaging.email: set \"from\" and \"smtpHost\" (and \"smtpUser\"; the password goes in the secret setting SMTP_PASSWORD).");
+            if (usedChannels.Contains("sms") && Str(msg["sms"]?["from"]) == null) w.Add("messaging.sms: set \"from\" (your Twilio number or Messaging Service SID).");
+            if (usedChannels.Contains("whatsapp") && msg["whatsapp"] == null) w.Add("messaging.whatsapp: set {\"provider\": \"twilio\", \"from\"} or {\"provider\": \"meta\", \"phoneNumberId\"}.");
         }
         foreach (var lim in Objs(ui["limits"]))
         {
@@ -733,9 +790,32 @@ public static class AppPreview
         {
             var what = Str(sc["workflow"]) is { } wf ? $"runs the AI workflow '{wf}' for each {Singular(Label(ui, Str(sc["forEach"]?["table"]) ?? "")).ToLowerInvariant()} (waits for approval)"
                 : sc["remind"] is JsonObject rm ? $"reminds {Label(ui, Str(rm["table"]) ?? "")}" + (rm["unless"] is JsonObject un ? $" without a {Singular(Label(ui, Str(un["table"]) ?? "")).ToLowerInvariant()} that day" : "")
+                : Str(sc["message"]) is { } msgId ? $"sends the customer message '{msgId}' for each matching record (once a day at most)"
                 : $"runs the job '{Str(sc["job"])}'";
             var every = Str(sc["every"]) ?? "?";
             data.Add($"Every {every}{(Str(sc["at"]) is { } at ? " at " + at : "")}{(sc["weekdays"]?.GetValueKind() == System.Text.Json.JsonValueKind.True ? " on weekdays" : "")}: {what}.");
+        }
+        if (ui["messaging"] is JsonObject mg)
+        {
+            var lines = new List<string>();
+            foreach (var m in Objs(mg["messages"]))
+            {
+                var wn = m["when"] as JsonObject;
+                var when = wn?["to"] != null ? $"moves to {string.Join(" / ", Set(wn["to"]))}" : Str(wn?["changed"]) is { } chg ? $"{chg} changes" : Str(wn?["on"]) == "schedule" ? "is picked by a schedule" : "is created";
+                var chs = string.Join(" + ", (m["channels"] as JsonArray ?? new JsonArray("email")).Select(x => Str(x) switch { "sms" => "SMS", "whatsapp" => "WhatsApp", var o => o }));
+                lines.Add($"{Label(ui, Str(m["table"]) ?? "")}: {chs} to the customer when it {when}{(Str(m["kind"]) == "marketing" ? " (marketing: opted-in people only)" : "")}.");
+            }
+            var secrets = new List<string>();
+            var used = Objs(mg["messages"]).SelectMany(m => (m["channels"] as JsonArray ?? new JsonArray("email")).Select(x => Str(x))).ToHashSet();
+            if (used.Contains("email") && mg["email"]?["smtpUser"] != null) secrets.Add("SMTP_PASSWORD");
+            if (used.Contains("sms") || (used.Contains("whatsapp") && (Str(mg["whatsapp"]?["provider"]) ?? "twilio") == "twilio")) secrets.AddRange(["TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN"]);
+            if (used.Contains("whatsapp") && Str(mg["whatsapp"]?["provider"]) == "meta") secrets.AddRange(["WHATSAPP_TOKEN", "WHATSAPP_APP_SECRET", "WHATSAPP_VERIFY_TOKEN"]);
+            lines.Add(mg["live"]?.GetValueKind() == System.Text.Json.JsonValueKind.True
+                ? $"Live: real customers get messages (up to {mg["dailyLimit"]?.ToString() ?? "300"} a day)."
+                : "Test mode: messages go only to messaging.testTo until \"live\": true.");
+            if (secrets.Count > 0) lines.Add("Secret settings to add on NeoApps (never in chat): " + string.Join(", ", secrets.Distinct()) + ".");
+            lines.Add("Opt-outs (STOP replies, unsubscribe links) are honoured automatically; every message is logged under Admin > Messages.");
+            cards.Add(("Customer messages", lines));
         }
         if (data.Count > 0) cards.Add(("Data checks", data));
         return cards;
