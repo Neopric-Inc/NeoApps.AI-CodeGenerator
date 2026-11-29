@@ -156,7 +156,7 @@ export const Customize: React.FC = () => {
           </Box>
           <Table size="small">
             <TableHead>
-              <TableRow sx={{ "& th": { bgcolor: "grey.50", fontWeight: 600 } }}>
+              <TableRow sx={{ "& th": { bgcolor: "action.hover", fontWeight: 600 } }}>
                 <TableCell>{t("Table or page")}</TableCell><TableCell>{t("Menu group")}</TableCell><TableCell>{t("Order")}</TableCell><TableCell>{t("Show in menu")}</TableCell>
               </TableRow>
             </TableHead>

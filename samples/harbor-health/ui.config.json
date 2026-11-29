@@ -1,0 +1,291 @@
+{
+  "appName": "Harbor Health",
+  "theme": {
+    "primary": "#0e7490",
+    "secondary": "#f59e0b"
+  },
+  "menu": [
+    {
+      "group": "Patients & care",
+      "items": [
+        "patients",
+        "appointments",
+        "visits",
+        "prescriptions",
+        "lab_results"
+      ]
+    },
+    {
+      "group": "Clinic operations",
+      "items": [
+        "clinics",
+        "rooms",
+        "staff",
+        "shifts"
+      ]
+    },
+    {
+      "group": "Billing & insurance",
+      "items": [
+        "invoices",
+        "payments",
+        "insurance_claims"
+      ]
+    },
+    {
+      "group": "Inventory",
+      "items": [
+        "supplies",
+        "purchase_orders"
+      ]
+    },
+    {
+      "group": "Quality & safety",
+      "items": [
+        "incidents"
+      ]
+    }
+  ],
+  "roles": {
+    "Front Desk": {
+      "patients": "cru",
+      "appointments": "cru",
+      "clinics": "r",
+      "rooms": "r",
+      "staff": "r",
+      "invoices": "r"
+    },
+    "Clinician": {
+      "patients": "r",
+      "appointments": "ru",
+      "visits": "cru",
+      "prescriptions": "cru",
+      "lab_results": "cru",
+      "clinics": "r",
+      "staff": "r",
+      "rooms": "r"
+    }
+  },
+  "jobs": {
+    "menu": true
+  },
+  "tables": {
+    "patients": {
+      "label": "Patients",
+      "icon": "person",
+      "displayField": "full_name"
+    },
+    "appointments": {
+      "label": "Appointments",
+      "icon": "event",
+      "displayField": "reason",
+      "fields": {
+        "appointment_status": {
+          "widget": "select",
+          "options": [
+            "Booked",
+            "Checked in",
+            "Completed",
+            "No-show"
+          ],
+          "colors": {
+            "Booked": "info",
+            "Checked in": "warning",
+            "Completed": "success",
+            "No-show": "error"
+          }
+        }
+      }
+    },
+    "visits": {
+      "label": "Visit notes",
+      "icon": "description",
+      "displayField": "diagnosis"
+    },
+    "prescriptions": {
+      "label": "Prescriptions",
+      "icon": "receipt_long",
+      "displayField": "medication"
+    },
+    "lab_results": {
+      "label": "Lab results and diagnostic reports",
+      "icon": "science",
+      "displayField": "test_name"
+    },
+    "clinics": {
+      "label": "Clinics",
+      "icon": "business",
+      "displayField": "clinic_name"
+    },
+    "rooms": {
+      "label": "Rooms",
+      "icon": "inventory_2",
+      "displayField": "room_name"
+    },
+    "staff": {
+      "label": "Staff directory",
+      "icon": "people",
+      "displayField": "full_name"
+    },
+    "shifts": {
+      "label": "Shifts",
+      "icon": "event",
+      "displayField": "shift_date"
+    },
+    "invoices": {
+      "label": "Invoices",
+      "icon": "receipt_long",
+      "displayField": "invoice_id"
+    },
+    "payments": {
+      "label": "Payments",
+      "icon": "account_balance_wallet",
+      "displayField": "paid_on"
+    },
+    "insurance_claims": {
+      "label": "Insurance claims and pre-authorizations",
+      "icon": "assignment",
+      "displayField": "insurer"
+    },
+    "supplies": {
+      "label": "Medical supplies",
+      "icon": "inventory_2",
+      "displayField": "supply_name"
+    },
+    "purchase_orders": {
+      "label": "Purchase orders",
+      "icon": "receipt_long",
+      "displayField": "po_status"
+    },
+    "incidents": {
+      "label": "Incident reports",
+      "icon": "assignment",
+      "displayField": "summary"
+    }
+  },
+  "dashboard": {
+    "cards": [
+      {
+        "table": "appointments",
+        "label": "Booked appointments",
+        "where": {
+          "appointment_status": "Booked"
+        }
+      },
+      {
+        "table": "invoices",
+        "label": "Overdue invoices",
+        "where": {
+          "invoice_status": "Overdue"
+        }
+      },
+      {
+        "table": "lab_results",
+        "label": "Flagged lab results",
+        "where": {
+          "flag": "High"
+        }
+      },
+      {
+        "table": "incidents",
+        "label": "Open incidents"
+      }
+    ]
+  },
+  "i18n": {
+    "default": "en",
+    "languages": [
+      "en",
+      "fr",
+      "ar"
+    ],
+    "translations": {
+      "fr": {
+        "Harbor Health": "Harbor Santé",
+        "Patients & care": "Patients et soins",
+        "Clinic operations": "Opérations des cliniques",
+        "Billing & insurance": "Facturation et assurance",
+        "Inventory": "Inventaire",
+        "Quality & safety": "Qualité et sécurité",
+        "Today": "Aujourd'hui"
+      },
+      "ar": {
+        "Harbor Health": "هاربر هيلث",
+        "Patients & care": "المرضى والرعاية",
+        "Clinic operations": "عمليات العيادات",
+        "Billing & insurance": "الفواتير والتأمين",
+        "Inventory": "المخزون",
+        "Quality & safety": "الجودة والسلامة",
+        "Today": "اليوم",
+        "Patients": "المرضى",
+        "Appointments": "المواعيد"
+      }
+    }
+  },
+  "layout": {
+    "header": {
+      "search": true
+    },
+    "announcement": {
+      "text": "New: online booking for patients at /book",
+      "link": "/book",
+      "tone": "success",
+      "dismissible": true
+    },
+    "footer": {
+      "columns": [
+        {
+          "title": "Clinics",
+          "links": [
+            {
+              "label": "Downtown",
+              "href": "/r/clinics"
+            }
+          ]
+        },
+        {
+          "title": "Support",
+          "links": [
+            {
+              "label": "Help centre",
+              "href": "https://example.com"
+            }
+          ]
+        }
+      ],
+      "social": [
+        {
+          "label": "linkedin",
+          "href": "https://linkedin.com"
+        },
+        {
+          "label": "instagram",
+          "href": "https://instagram.com"
+        }
+      ],
+      "text": "© 2026 Harbor Health"
+    },
+    "mobile": {
+      "nav": "bottom"
+    },
+    "public": {
+      "links": [
+        {
+          "label": "Book a visit",
+          "href": "/book"
+        },
+        {
+          "label": "Clinics",
+          "href": "/book#clinics"
+        }
+      ],
+      "cta": {
+        "label": "Staff sign in",
+        "href": "/login"
+      }
+    },
+    "brand": {
+      "tagline": "Care network"
+    }
+  }
+}

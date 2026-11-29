@@ -170,6 +170,7 @@ public static class AppPreview
         }
         if (ui == null) return w;
         CheckShape(ui, w);
+        CheckLayout(ui, names, w);
         foreach (var (role, tablesNode) in ui["editableFields"] as JsonObject ?? [])
             foreach (var (table, cols) in tablesNode as JsonObject ?? [])
             {
@@ -219,7 +220,7 @@ public static class AppPreview
     {
         "appName", "tagline", "theme", "menu", "hiddenPages", "actorProfile", "budgets", "allowedReferences", "scopePicker", "dashboard", "roles", "sharing", "tables", "ai", "jobs", "live", "i18n",
         "publicApi", "tenancy", "rowScopes", "hiddenFields", "editableFields", "readFilters", "menuByRole", "openByRole", "lifecycles",
-        "notifications", "messaging", "validations", "numbering", "immutable", "audit", "outbox", "limits", "$schema",
+        "notifications", "messaging", "layout", "validations", "numbering", "immutable", "audit", "outbox", "limits", "$schema",
     };
 
     /// <summary>
@@ -249,6 +250,119 @@ public static class AppPreview
             else if (!c.Pk && !types.ContainsKey(c.Name) && (b == "BIGINT" || c.Type.Contains("UNSIGNED")) && (t.ForeignKeys.Any(f => f.Column == c.Name) || Regex.IsMatch(c.Name, "(_id|Id)$"))) w.Add($"{t.Name}.{c.Name}: use INT (signed) instead of {Show(c.Type)}; references must match the INT primary keys.");
             if (!types.ContainsKey(c.Name) && Regex.IsMatch(c.Name, "[A-Z]")) w.Add($"{t.Name}.{c.Name}: use lowercase snake_case column names (e.g. {Regex.Replace(c.Name, "(?<=[a-z0-9])([A-Z])", "_$1").ToLowerInvariant()}).");
         }
+    }
+
+    /// <summary>
+    /// ui.config "layout": the frame of the app (menu position, header, footer, brand, style, mobile, public pages).
+    /// Unknown values would silently fall back to the defaults, so they are reported with the allowed ones.
+    /// </summary>
+    private static void CheckLayout(JsonObject ui, ICollection<string> tables, List<string> w)
+    {
+        if (ui["layout"] is not { } node) return;
+        if (node is not JsonObject l) { w.Add("layout: must be an object like {\"nav\": \"top\", \"header\": {\"style\": \"dark\"}}."); return; }
+        static string? Str(JsonNode? n) => n is JsonValue v && v.TryGetValue<string>(out var s) ? s : null;
+        static double? Num(JsonNode? n) => n is JsonValue v && v.TryGetValue<double>(out var d) ? d : null;
+        var known = new Dictionary<string, string[]>
+        {
+            [""] = ["nav", "megaMenu", "brand", "header", "sidebar", "announcement", "footer", "content", "style", "mobile", "public"],
+            ["brand"] = ["logo", "logoDark", "tagline", "hideName"],
+            ["header"] = ["style", "sticky", "search", "height", "actions"],
+            ["sidebar"] = ["style", "width", "collapsible"],
+            ["announcement"] = ["text", "link", "tone", "dismissible"],
+            ["footer"] = ["text", "links", "columns", "social"],
+            ["content"] = ["width", "breadcrumbs"],
+            ["style"] = ["mode", "font", "headingFont", "radius", "density", "background"],
+            ["mobile"] = ["nav", "tabs"],
+            ["public"] = ["links", "cta", "footer"],
+        };
+        foreach (var (section, keys) in known)
+        {
+            var obj = section == "" ? l : l[section] as JsonObject;
+            if (section != "" && l[section] is { } x && x is not JsonObject) { w.Add($"layout.{section}: must be an object."); continue; }
+            foreach (var (k, _) in obj ?? []) if (!keys.Contains(k)) w.Add($"layout{(section == "" ? "" : "." + section)}: unknown setting '{k}' (known: {string.Join(", ", keys)}).");
+        }
+        void OneOf(string path, JsonNode? n, params string[] allowed)
+        {
+            if (n == null) return;
+            var v = Str(n);
+            if (v == null || !allowed.Contains(v)) w.Add($"layout.{path}: '{n.ToJsonString().Trim('"')}' is not one of {string.Join(", ", allowed)}.");
+        }
+        void Range(string path, JsonNode? n, double min, double max)
+        {
+            if (n == null) return;
+            if (Num(n) is not { } d || d < min || d > max) w.Add($"layout.{path}: use a number from {min} to {max}.");
+        }
+        bool PageOk(string href)
+        {
+            if (Regex.IsMatch(href, "^(https?:|mailto:|tel:|#)")) return true;
+            if (!href.StartsWith('/')) return false;
+            var m = Regex.Match(href, "^/r/([a-z0-9_]+)");
+            return !m.Success || tables.Contains(m.Groups[1].Value);
+        }
+        void Link(string path, JsonNode? n, bool needLabel = true)
+        {
+            if (n is not JsonObject o) { w.Add($"layout.{path}: must be {{\"label\": \"...\", \"href\": \"/r/<table> or https://...\"}}."); return; }
+            var href = Str(o["href"]);
+            if (needLabel && string.IsNullOrWhiteSpace(Str(o["label"]))) w.Add($"layout.{path}: needs a \"label\".");
+            if (href == null) w.Add($"layout.{path}: needs an \"href\".");
+            else if (!PageOk(href)) w.Add($"layout.{path}: '{href}' is not a page (use /, /r/<table>, a custom route, https://, mailto: or tel:).");
+        }
+        void Links(string path, JsonNode? n, bool needLabel = true)
+        {
+            if (n == null) return;
+            if (n is not JsonArray a) { w.Add($"layout.{path}: must be a list of links."); return; }
+            for (var i = 0; i < a.Count; i++) Link($"{path}[{i}]", a[i], needLabel);
+        }
+        OneOf("nav", l["nav"], "sidebar", "top", "top+sidebar", "rail");
+        OneOf("header.style", l["header"]?["style"], "light", "dark", "primary", "gradient", "glass");
+        Range("header.height", l["header"]?["height"], 48, 96);
+        Links("header.actions", l["header"]?["actions"]);
+        OneOf("sidebar.style", l["sidebar"]?["style"], "light", "dark", "primary");
+        Range("sidebar.width", l["sidebar"]?["width"], 200, 360);
+        if (l["announcement"] is JsonObject an)
+        {
+            if (string.IsNullOrWhiteSpace(Str(an["text"]))) w.Add("layout.announcement: needs \"text\".");
+            else if (Str(an["text"])!.Length > 140) w.Add("layout.announcement.text: keep it under 140 characters (it wraps to several lines on phones).");
+            if (an["link"] is JsonValue lv && Str(lv) is { } h) { if (!PageOk(h)) w.Add($"layout.announcement.link: '{h}' is not a page."); }
+            else if (an["link"] != null) Link("announcement.link", an["link"], needLabel: false);
+            OneOf("announcement.tone", an["tone"], "info", "warning", "success", "brand");
+        }
+        if (l["footer"] is JsonObject f)
+        {
+            Links("footer.links", f["links"]);
+            var cols = f["columns"] as JsonArray ?? [];
+            if (cols.Count > 5) w.Add("layout.footer.columns: use at most 5 columns.");
+            for (var i = 0; i < cols.Count; i++)
+            {
+                if (string.IsNullOrWhiteSpace(Str(cols[i]?["title"]))) w.Add($"layout.footer.columns[{i}]: needs a \"title\".");
+                Links($"footer.columns[{i}].links", cols[i]?["links"]);
+            }
+            Links("footer.social", f["social"]);
+        }
+        OneOf("content.width", l["content"]?["width"], "full", "wide", "boxed");
+        if (l["style"] is JsonObject st)
+        {
+            OneOf("style.mode", st["mode"], "light", "dark");
+            OneOf("style.density", st["density"], "comfortable", "compact");
+            Range("style.radius", st["radius"], 0, 24);
+            foreach (var k in new[] { "font", "headingFont" })
+                if (Str(st[k]) is { } font && !Regex.IsMatch(font, "^[A-Za-z0-9 ]{2,40}$")) w.Add($"layout.style.{k}: '{font}' is not a font name (use system, serif, rounded, mono or a Google Fonts family such as Manrope).");
+            if (Str(st["background"]) is { } bg && !Regex.IsMatch(bg, "^(#[0-9a-fA-F]{3,8}|(linear|radial)-gradient\\(.+\\)|rgba?\\(.+\\))$")) w.Add($"layout.style.background: '{bg}' is not a colour or gradient.");
+        }
+        if (l["mobile"] is JsonObject mo)
+        {
+            OneOf("mobile.nav", mo["nav"], "drawer", "bottom");
+            var tabs = mo["tabs"] as JsonArray ?? [];
+            if (tabs.Count > 4) w.Add("layout.mobile.tabs: a phone fits 4 tabs plus More; list at most 4.");
+            foreach (var t in tabs) if (Str(t) is { } p && !PageOk(p)) w.Add($"layout.mobile.tabs: '{p}' is not a page (use \"/\", \"/r/<table>\" or a custom route).");
+        }
+        if (l["public"] is JsonObject pu)
+        {
+            Links("public.links", pu["links"]);
+            if (pu["cta"] != null) Link("public.cta", pu["cta"]);
+        }
+        foreach (var k in new[] { "logo", "logoDark" })
+            if (Str(l["brand"]?[k]) is { } logo && !Regex.IsMatch(logo, "^(https://|/)")) w.Add($"layout.brand.{k}: use an https:// address or a path under public/ (e.g. /logo.svg).");
     }
 
     /// <summary>Top-level ui.config keys that the app doesn't know, and keys with the wrong shape, would be ignored silently.</summary>

@@ -319,6 +319,40 @@ internal static class UiConfigTools
               NeoApps (SMTP_PASSWORD; TWILIO_ACCOUNT_SID + TWILIO_AUTH_TOKEN; WHATSAPP_TOKEN + WHATSAPP_APP_SECRET + WHATSAPP_VERIFY_TOKEN
               for Meta). Admin > Messages shows status, what is missing, a test send, every message and the replies; webhooks
               to give Twilio/Meta are listed there. Customer emails use the app's own sender (no NeoApps relay).
+          "layout": { ... }  The frame of the app: where the menu sits, header, footer, brand, fonts, phone menu, public pages.
+              Default (no layout) = left sidebar. Use it when the user wants their own look ("menu across the top", "like our
+              website", "dark sidebar", "a footer with links"). Every value is optional:
+                "nav": "sidebar" | "top" | "top+sidebar" | "rail",   // top = menu bar (groups become dropdowns, extra items go
+                                                     // under More); top+sidebar = groups as tabs, their pages in a sidebar; rail = icons only
+                "megaMenu": true,                    // top: one "All pages" panel with every group in columns
+                "brand": { "logo": "/logo.svg", "logoDark": "/logo-white.svg", "tagline": "Care network", "hideName": false },
+                "header": { "style": "light|dark|primary|gradient|glass", "sticky": true, "search": true, "height": 64,
+                            "actions": [ { "label": "Help", "href": "https://...", "icon": "help" } ] },
+                "sidebar": { "style": "light|dark|primary", "width": 260, "collapsible": true },
+                "announcement": { "text": "Flu clinics open Saturday", "link": { "label": "Book", "href": "/r/appointments" },
+                                  "tone": "info|warning|success|brand", "dismissible": true },
+                "footer": { "text": "© 2026 Acme", "links": [ {label, href} ], "columns": [ { "title": "Help", "links": [...] } ],
+                            "social": [ { "label": "linkedin", "href": "https://..." } ] },  // x, linkedin, facebook, instagram, youtube, github, mail
+                "content": { "width": "full|wide|boxed", "breadcrumbs": true },
+                "style": { "mode": "light|dark", "font": "Manrope", "headingFont": "Fraunces", "radius": 12,
+                           "density": "comfortable|compact", "background": "#eef3f6" },   // fonts: system, serif, rounded, mono or any Google Fonts family
+                "mobile": { "nav": "drawer|bottom", "tabs": ["/", "/r/patients", "/r/appointments"] },  // bottom = up to 4 tabs + More
+                "public": { "links": [ {label, href} ], "cta": { "label": "Sign in", "href": "/login" }, "footer": true }
+              Links ("href"): "/", "/r/<table>", a custom route, https://, mailto: or tel:. Header and sidebar text colours are
+              picked for contrast automatically; theme.primary is the brand colour.
+              A design the presets can't make (copying the user's website, a hero strip, a three-column body): write
+              custom/index.tsx extensions.layout = a component that receives LayoutProps:
+                { nav (sections of {to, icon, label, active}, already filtered by the person's permissions), content (the page:
+                  render it once, inside an element with data-neoapps="content"), appName, config (= layout), me, mobile, rtl,
+                  parts: { Brand, HeaderActions, AccountMenu, Search, Footer, Announcement, SideNav, MobileNav } }
+              Always place parts.HeaderActions (or AccountMenu) so people can sign out, switch language and see notifications,
+              and parts.MobileNav when props.mobile. Use parts instead of re-building them; style with MUI sx; no fixed widths
+              wider than a phone. extensions.footer replaces only the footer. Visitor pages in publicRoutes wrap themselves
+              in <PublicLayout> from "../neoapps/layout" (website-style header from layout.public). Example:
+              samples/harbor-health/custom/HarborLayout.tsx. After building, run ./neoapps layout-check <App> [--rtl]
+              [--public /page]: it opens the app at desktop, tablet and phone sizes, reports missing account menu, unreachable
+              menu, sideways scrolling, unreadable text and small tap targets, and saves screenshots: look at them, fix, repeat.
+              In the browser, add ?layoutCheck=1 to any address for the same report on the page; ?lang=ar opens it right-to-left.
           "validations": { "customer_invoices": {
               "contact_email": { "format": "email" }, "website": { "format": "url" }, "phone": { "format": "phone" },
               "invoice_number": { "pattern": "^INV-[0-9]{4,}$", "message": "Use INV- followed by digits" },

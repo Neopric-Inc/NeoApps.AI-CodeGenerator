@@ -1,5 +1,6 @@
 import React from "react";
 import { Me } from "./types";
+import type { LayoutProps } from "./layout/types";
 
 /** Hooks for app-specific screens (see src/custom/index.tsx). */
 export interface Extensions {
@@ -14,6 +15,14 @@ export interface Extensions {
   nav?: { to: string; icon: string; label: string; visible?: (me: Me) => boolean }[];
   /** Rendered above the dashboard cards. */
   dashboardTop?: React.ComponentType;
+  /**
+   * The whole frame around signed-in pages, replacing the ui.config "layout" preset. It receives the menu (already
+   * filtered to what the person may open), the page content and the built-in parts (Brand, HeaderActions, Search,
+   * SideNav, MobileNav, Footer...). Keep props.content and parts.HeaderActions (or AccountMenu) on screen.
+   */
+  layout?: React.ComponentType<LayoutProps>;
+  /** Replaces only the footer (inside any preset or custom layout). */
+  footer?: React.ComponentType;
   /** Extra buttons in a record page header. */
   recordActions?: React.ComponentType<{ table: string; record: Record<string, any>; onChanged: () => void }>;
 }

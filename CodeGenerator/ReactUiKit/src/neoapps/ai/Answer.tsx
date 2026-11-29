@@ -17,7 +17,7 @@ function inline(text: string, cite: (id: string, key: string) => React.ReactNode
     if (m.index > last) out.push(text.slice(last, m.index));
     const t = m[0];
     if (t.startsWith("**")) out.push(<b key={k++}>{t.slice(2, -2)}</b>);
-    else if (t.startsWith("`")) out.push(<Box key={k++} component="code" sx={{ bgcolor: "grey.100", px: 0.5, borderRadius: 0.5, fontSize: "0.9em" }}>{t.slice(1, -1)}</Box>);
+    else if (t.startsWith("`")) out.push(<Box key={k++} component="code" sx={{ bgcolor: "action.selected", px: 0.5, borderRadius: 0.5, fontSize: "0.9em" }}>{t.slice(1, -1)}</Box>);
     else (t.match(/S\d+/g) || []).forEach((id) => out.push(cite(id, `c${k++}`)));
     last = m.index + t.length;
   }
@@ -44,7 +44,7 @@ const CitationChip: React.FC<{ c?: Citation; id: string }> = ({ c, id }) => {
               {table.singular}: <Link component={RouterLink} to={`/r/${c.table}/${c.record_id}`}>{c.record_label}</Link>
             </Typography>
           )}
-          <Typography variant="body2" sx={{ mt: 1, whiteSpace: "pre-wrap", maxHeight: 220, overflow: "auto", bgcolor: "grey.50", p: 1, borderRadius: 1, fontSize: 13 }}>
+          <Typography variant="body2" sx={{ mt: 1, whiteSpace: "pre-wrap", maxHeight: 220, overflow: "auto", bgcolor: "action.hover", p: 1, borderRadius: 1, fontSize: 13 }}>
             {c.excerpt}
           </Typography>
           <Button size="small" startIcon={<DescriptionOutlined />} sx={{ mt: 1 }} onClick={() => openFile(c.file_id, c.file_name).catch(() => undefined)}>

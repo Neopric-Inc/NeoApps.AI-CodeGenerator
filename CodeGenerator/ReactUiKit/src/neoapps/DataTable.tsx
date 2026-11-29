@@ -71,7 +71,7 @@ export const DataTable: React.FC<Props> = ({
         <TableHead>
           <TableRow>
             {columns.map((c) => (
-              <TableCell key={c} sx={{ fontWeight: 600, color: "text.secondary", fontSize: 12, textTransform: "uppercase", letterSpacing: 0.4, bgcolor: "grey.50" }}>
+              <TableCell key={c} sx={{ fontWeight: 600, color: "text.secondary", fontSize: 12, textTransform: "uppercase", letterSpacing: 0.4, bgcolor: "action.hover" }}>
                 {onSort ? (
                   <TableSortLabel active={sort?.column === c} direction={sort?.column === c && sort.dir === "ASC" ? "asc" : "desc"} onClick={() => onSort(c)}>
                     {table.fields[c]?.label || c}
@@ -79,7 +79,7 @@ export const DataTable: React.FC<Props> = ({
                 ) : table.fields[c]?.label || c}
               </TableCell>
             ))}
-            {(onEdit || onDelete) && <TableCell sx={{ bgcolor: "grey.50", width: 96 }} />}
+            {(onEdit || onDelete) && <TableCell sx={{ bgcolor: "action.hover", width: 96 }} />}
           </TableRow>
         </TableHead>
         <TableBody>

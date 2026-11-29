@@ -10,7 +10,7 @@ namespace NeoApps.Mcp;
 /// </summary>
 public static class Cli
 {
-    private static readonly string[] Commands = ["new", "import-db", "evolve", "migrate", "preview", "frontend", "ui", "deploy", "status", "test", "logs", "stop", "list", "doctor", "guidelines", "ui-guide", "infra", "cloud", "pack", "help", "--help", "-h"];
+    private static readonly string[] Commands = ["new", "import-db", "evolve", "migrate", "preview", "frontend", "ui", "deploy", "status", "test", "layout-check", "logs", "stop", "list", "doctor", "guidelines", "ui-guide", "infra", "cloud", "pack", "help", "--help", "-h"];
     private static readonly JsonSerializerOptions Pretty = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     public static bool IsCommand(string arg) => Commands.Contains(arg, StringComparer.OrdinalIgnoreCase);
@@ -97,6 +97,19 @@ public static class Cli
                     var psi = new System.Diagnostics.ProcessStartInfo("python3") { WorkingDirectory = root };
                     psi.ArgumentList.Add(Path.Combine(root, "scripts", "guard-tests.py"));
                     psi.ArgumentList.Add(Name());
+                    using var p = System.Diagnostics.Process.Start(psi)!;
+                    await p.WaitForExitAsync(ct);
+                    return p.ExitCode;
+                }
+                case "layout-check":
+                {
+                    // the app's frame at desktop/tablet/phone (in-app check + screenshots): scripts/layout-check.py
+                    var root = AppContext.BaseDirectory;
+                    while (root != null && !File.Exists(Path.Combine(root, "scripts", "layout-check.py"))) root = Path.GetDirectoryName(root);
+                    root ??= Directory.GetCurrentDirectory();
+                    var psi = new System.Diagnostics.ProcessStartInfo("python3") { WorkingDirectory = root };
+                    psi.ArgumentList.Add(Path.Combine(root, "scripts", "layout-check.py"));
+                    foreach (var a in args.Skip(1)) psi.ArgumentList.Add(a);
                     using var p = System.Diagnostics.Process.Start(psi)!;
                     await p.WaitForExitAsync(ct);
                     return p.ExitCode;
@@ -249,6 +262,9 @@ public static class Cli
           cloud env unset <App> KEY ...         remove them; the app restarts, values are never shown back
           cloud reset-admin <App>               new admin password for the live cloud app (shown once, saved in project.json)
           pack <App> [--region us|ca] [--out file.tar.gz]   write the cloud bundle to a file (no local secrets)
+          layout-check <App> [--url U] [--pages /,/r/t] [--public /book] [--rtl]
+                                                check the app's frame (menu, header, footer, custom layout) at desktop,
+                                                tablet and phone sizes; screenshots in workspace/<App>/layout-check/
           test <App>                            run the data-rule tests (tenant isolation, append-only data, lifecycles) against the running API
           status <App> | logs <App> [--service api|web] [--tail N] | stop <App>
           list                                  apps created so far

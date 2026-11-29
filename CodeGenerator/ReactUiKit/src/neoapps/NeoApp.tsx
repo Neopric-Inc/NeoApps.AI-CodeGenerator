@@ -5,7 +5,7 @@ import { prefixer } from "stylis";
 import rtlPlugin from "stylis-plugin-rtl";
 import { BrowserRouter, matchPath, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { Alert, Box, CircularProgress, CssBaseline } from "@mui/material";
-import { createTheme, ThemeProvider } from "@mui/material/styles";
+import { createTheme, ThemeProvider, getContrastRatio, lighten } from "@mui/material/styles";
 import { AppProvider, useApp } from "./AppContext";
 import { Customize } from "./admin/Customize";
 import { Messages } from "./admin/Messages";
@@ -49,30 +49,83 @@ const caches = {
   rtl: createCache({ key: "muirtl", prepend: true, stylisPlugins: [prefixer, rtlPlugin] }),
 };
 
+const FONT_STACKS: Record<string, string> = {
+  system: 'system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", Helvetica, Arial, sans-serif',
+  serif: '"Source Serif 4", Georgia, "Times New Roman", serif',
+  rounded: '"Nunito", "Segoe UI", Roboto, sans-serif',
+  mono: '"JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace',
+};
+const GOOGLE_FOR: Record<string, string> = { serif: "Source Serif 4", rounded: "Nunito", mono: "JetBrains Mono" };
+/** A font named in ui.config layout.style: a stack for the keywords, else a Google Fonts family (loaded once). */
+function fontStack(name?: string): string {
+  const fallback = '"Segoe UI", "Noto Sans", Roboto, Helvetica, Arial, sans-serif';
+  if (!name || name === "Inter") { loadFont("Inter"); return `"Inter", ${fallback}`; }
+  if (FONT_STACKS[name]) { if (GOOGLE_FOR[name]) loadFont(GOOGLE_FOR[name]); return FONT_STACKS[name]; }
+  if (!/^[A-Za-z0-9 ]{2,40}$/.test(name)) return `"Inter", ${fallback}`;
+  loadFont(name);
+  return `"${name}", ${fallback}`;
+}
+function loadFont(family: string) {
+  if (typeof document === "undefined" || document.querySelector(`link[data-font="${family}"]`)) return;
+  const l = document.createElement("link");
+  l.rel = "stylesheet"; l.dataset.font = family;
+  l.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(family).replace(/%20/g, "+")}:wght@400;500;600;700;800&display=swap`;
+  document.head.appendChild(l);
+}
+
+/** In dark mode a dark brand colour is lightened until links and buttons in it stay readable on the dark page. */
+function readableOn(color: string, dark: boolean): string {
+  if (!dark) return color;
+  try { let c = color; for (let i = 0; i < 6 && getContrastRatio(c, "#111827") < 4.5; i++) c = lighten(color, 0.15 * (i + 1)); return c; } catch { return color; }
+}
+
 const Themed: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
   const { config } = useApp();
   const { rtl, language } = useT();
-  const theme = useMemo(() => createTheme({
-    direction: rtl ? "rtl" : "ltr",
-    palette: {
-      primary: { main: config.theme?.primary || "#3b5bdb" },
-      secondary: { main: config.theme?.secondary || "#0ca678" },
-      background: { default: "#f8f9fb" },
-    },
-    shape: { borderRadius: 8 },
-    typography: { fontFamily: '"Inter", "Segoe UI", "Noto Sans", Roboto, Helvetica, Arial, sans-serif', button: { textTransform: "none", fontWeight: 600 } },
-    components: {
-      MuiButton: { defaultProps: { disableElevation: true } },
-      // texts inside MUI components, in the user's language
-      MuiTablePagination: { defaultProps: {
-        labelRowsPerPage: t("Rows per page:"),
-        labelDisplayedRows: ({ from, to, count }: any) => count !== -1 ? t("{from}–{to} of {count}", { from, to, count }) : t("{from}–{to} of more than {to}", { from, to }),
-        getItemAriaLabel: (type: string) => (type === "next" ? t("Go to next page") : type === "previous" ? t("Go to previous page") : type === "first" ? t("Go to first page") : t("Go to last page")),
-      } },
-      MuiAutocomplete: { defaultProps: { noOptionsText: t("No options"), clearText: t("Clear"), openText: t("Open"), closeText: t("Close"), loadingText: t("Loading…") } },
-    },
+  const style = ((config as any).layout?.style || {}) as { mode?: string; font?: string; headingFont?: string; radius?: number; density?: string; background?: string };
+  const styleKey = JSON.stringify(style);
+  const theme = useMemo(() => {
+    const dark = style.mode === "dark";
+    const compact = style.density === "compact";
+    const body = fontStack(style.font);
+    const heading = style.headingFont ? fontStack(style.headingFont) : body;
+    const radius = Math.max(0, Math.min(24, style.radius ?? 8));
+    const base = createTheme({
+      direction: rtl ? "rtl" : "ltr",
+      palette: {
+        mode: dark ? "dark" : "light", contrastThreshold: 4.5,
+        primary: { main: readableOn(config.theme?.primary || (dark ? "#7c9cff" : "#3b5bdb"), dark) },
+        secondary: { main: config.theme?.secondary || "#0ca678" },
+        background: dark ? { default: "#0b1220", paper: "#111827" } : { default: "#f8f9fb", paper: "#ffffff" },
+      },
+      shape: { borderRadius: radius },
+      spacing: compact ? 6 : 8,
+      typography: {
+        fontFamily: body, fontSize: compact ? 13 : 14,
+        h1: { fontFamily: heading }, h2: { fontFamily: heading }, h3: { fontFamily: heading }, h4: { fontFamily: heading, fontWeight: 700 }, h5: { fontFamily: heading, fontWeight: 700 }, h6: { fontFamily: heading },
+        button: { textTransform: "none", fontWeight: 600 },
+      },
+    });
+    return createTheme(base, {
+      components: {
+        MuiButton: { defaultProps: { disableElevation: true, ...(compact ? { size: "small" } : {}) } },
+        ...(compact ? { MuiTextField: { defaultProps: { size: "small" } }, MuiTable: { defaultProps: { size: "small" } }, MuiIconButton: { defaultProps: { size: "small" } } } : {}),
+        MuiCssBaseline: { styleOverrides: { ":root": {
+          "--neo-primary": base.palette.primary.main, "--neo-primary-dark": base.palette.primary.dark, "--neo-primary-contrast": base.palette.primary.contrastText,
+          "--neo-secondary": base.palette.secondary.main, "--neo-paper": base.palette.background.paper,
+          "--neo-page-bg": style.background || base.palette.background.default, "--neo-heading-font": heading,
+        } } },
+        // texts inside MUI components, in the user's language
+        MuiTablePagination: { defaultProps: {
+          labelRowsPerPage: t("Rows per page:"),
+          labelDisplayedRows: ({ from, to, count }: any) => count !== -1 ? t("{from}–{to} of {count}", { from, to, count }) : t("{from}–{to} of more than {to}", { from, to }),
+          getItemAriaLabel: (type: string) => (type === "next" ? t("Go to next page") : type === "previous" ? t("Go to previous page") : type === "first" ? t("Go to first page") : t("Go to last page")),
+        } },
+        MuiAutocomplete: { defaultProps: { noOptionsText: t("No options"), clearText: t("Clear"), openText: t("Open"), closeText: t("Close"), loadingText: t("Loading…") } },
+      },
+    });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [config.theme?.primary, config.theme?.secondary, rtl, language]);
+  }, [config.theme?.primary, config.theme?.secondary, rtl, language, styleKey]);
   return <CacheProvider value={rtl ? caches.rtl : caches.ltr}><ThemeProvider theme={theme}><CssBaseline />{children}</ThemeProvider></CacheProvider>;
 };
 
@@ -89,8 +142,10 @@ const Language: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
   const synced = useRef<number | null>(null);
   useEffect(() => {
     setAppI18n(i18n);
+    // ?lang=ar opens the app in that language for this visit only (layout checks, shared links)
+    const forced = matchLanguage(new URLSearchParams(window.location.search).get("lang"));
     const mine = matchLanguage(me?.language);
-    setLanguage(mine || initialLanguage(), !!mine).finally(() => setReady(true));
+    setLanguage(forced || mine || initialLanguage(), !forced && !!mine).finally(() => setReady(true));
     // a choice made before signing in (on the sign-in page) becomes the user's saved language
     if (me && !me.language && savedLanguage() && synced.current !== me.user_id) {
       synced.current = me.user_id;
