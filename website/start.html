@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c0e">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <meta name="description" content="Build your first business app in about 3 minutes: add NeoApps to Claude, sign in, and ask for an app.">
+  <title>Start · NeoApps.AI</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <style>
+    .dropdown { position: relative; }
+    .dropdown > button { background: none; border: 0; font: inherit; color: inherit; cursor: pointer; padding: 6px 0; }
+    .dropdown-menu { display: none; position: absolute; top: 100%; left: -14px; min-width: 260px; padding: 8px;
+      background: #121317; border: 1px solid #2a2d33; border-radius: 12px; box-shadow: 0 24px 60px rgba(0,0,0,.5); z-index: 40; }
+    .dropdown:hover .dropdown-menu, .dropdown:focus-within .dropdown-menu { display: block; }
+    .dropdown-menu a { display: block; padding: 8px 12px; border-radius: 8px; color: var(--soft); }
+    .dropdown-menu .menu-group { display: block; padding: 10px 12px 4px; color: var(--faint); font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+    .dropdown-menu .menu-sep { display: block; height: 1px; margin: 6px 8px; background: #2a2d33; }
+    .dropdown-menu a:hover { background: #1a1c21; color: var(--ink); }
+    .nav-links a[aria-current="page"], .dropdown > button[aria-current="page"] { color: var(--ink); }
+    .faq details { border-bottom: 1px solid var(--line); padding: 18px 0; }
+    .faq summary { cursor: pointer; font-weight: 500; font-size: 1.04rem; }
+    .faq p { color: var(--muted); margin: 10px 0 0; }
+    .video-frame video { width: 100%; height: 100%; display: block; object-fit: cover; background: #000; }
+    .video-copy ul { color: var(--muted); margin: 12px 0 16px; padding-left: 18px; }
+    .video-copy li { margin-bottom: 6px; }
+    .hero .trust { justify-content: center; margin-top: 32px; }
+    .hero h1, .hero .lede { text-wrap: balance; }
+    .bridge { margin: -8px 0 28px; color: var(--soft); font-size: 1.02rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav wrap" aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="NeoApps.AI home"><span class="brand-mark">N</span>NeoApps.AI</a>
+      <div class="nav-links"><a href="index.html">Home</a><div class="dropdown"><button type="button" onclick="location.href='use-cases.html'">Use cases ▾</button><div class="dropdown-menu"><span class="menu-group">Client and regulated portals</span><a href="use-cases.html#professional">Accounting and professional services</a><a href="use-cases.html#legal">Legal</a><a href="use-cases.html#healthcare">Healthcare and research</a><a href="use-cases.html#insurance">Insurance</a><span class="menu-group">Field and physical operations</span><a href="use-cases.html#field">Field operations and compliance</a><a href="use-cases.html#manufacturing">Manufacturing and quality</a><a href="use-cases.html#property">Property and real estate</a><span class="menu-group">Data and live operations</span><a href="use-cases.html#live">Live boards, maps and 3D floor plans</a><a href="use-cases.html#education">Education</a><a href="use-cases.html#public">Nonprofit and government</a><span class="menu-sep"></span><a href="recipes.html">All recipes</a></div></div><a href="recipes.html">Recipes</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><div class="dropdown"><button type="button" onclick="location.href='developers.html'">Developers ▾</button><div class="dropdown-menu"><a href="developers.html#open-source">Open source</a><a href="developers.html#local">Run it locally</a><a href="developers.html#rules">Data rules</a><a href="developers.html#extend">Extend it</a><a href="security.html">Security</a><a href="https://github.com/Neopric-Inc/NeoApps.AI-CodeGenerator">GitHub ↗</a></div></div><a class="button small" href="https://cloud.neoapps.ai/signup">Start free</a></div>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <div class="mobile-nav-links"><a href="index.html">Home</a><a href="use-cases.html">Use cases</a><a href="recipes.html">Recipes</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="developers.html">Developers</a><a href="security.html">Security</a><a href="get-started.html">Setup guide</a><a href="https://cloud.neoapps.ai/signup">Start free</a></div>
+      </details>
+    </nav>
+  </header>
+  <main id="top">
+    <section class="section" id="start">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="kicker">Start here</div>
+          <h1>Your first app in about 3 minutes</h1>
+          <p>Use Claude: it works on every plan, including free. Watch once, then follow the three steps.</p>
+        </div>
+        <div class="yt"><button type="button" class="yt-play" data-yt="F5h9kZ1KLU8" aria-label="Play video: Connect Claude to NeoApps Cloud and build your first app"><img src="https://i.ytimg.com/vi/F5h9kZ1KLU8/hqdefault.jpg" alt="" loading="lazy" width="480" height="360" onerror="this.remove()"><span class="yt-icon" aria-hidden="true"></span><span class="yt-title">Connect Claude to NeoApps Cloud and build your first app</span></button><a class="yt-link" href="https://www.youtube.com/watch?v=F5h9kZ1KLU8">Watch on YouTube</a></div>
+        <ol class="start-steps">
+          <li><strong>Add NeoApps to Claude.</strong> In claude.ai or the Claude app: Settings → Connectors → Add custom connector. Name it NeoApps and paste <span class="copy-inline"><code class="copy-text">https://cloud.neoapps.ai/mcp</code><button class="copy-button" type="button" aria-label="Copy https://cloud.neoapps.ai/mcp">Copy</button><span class="copy-status sr-only" aria-live="polite"></span></span></li>
+          <li><strong>Sign in.</strong> Click Connect and create your free NeoApps account (or sign in).</li>
+          <li><strong>Ask for an app.</strong> In a new chat, turn NeoApps on from the + menu and paste this:</li>
+        </ol>
+        <div style="max-width:860px"><div class="prompt-box"><pre class="copy-text">Use the NeoApps connector. I want to build a client portal where clients upload documents and see their own records. Staff review submissions, record approval decisions and notify the client when the status changes. Ask me about users, data, approvals and permissions, then show me the preview and wait for my review. After I approve, publish it, check it&#x27;s live and give me the link. Never ask me for passwords, card numbers or API keys in this chat.</pre><div class="copy-row"><span class="copy-status" aria-live="polite"></span><button class="button secondary small copy-button" type="button">Copy prompt</button></div></div></div>
+        <p class="fine" style="margin-top:18px">Using ChatGPT (Plus or Pro), Gemini or Codex instead? <a class="text-link" href="get-started.html#chatgpt">ChatGPT</a> · <a class="text-link" href="get-started.html#gemini">Gemini</a> · <a class="text-link" href="get-started.html#codex">Codex</a> · <a class="text-link" href="recipes.html">More app ideas</a></p>
+      </div>
+    </section>
+
+  </main>
+  <footer>
+    <div class="wrap footer-row">
+      <a class="brand" href="index.html"><span class="brand-mark">N</span>NeoApps.AI</a>
+      <span>Custom software, built by your AI, owned by you.</span>
+      <div class="footer-links"><a href="get-started.html">Assistant setup guide</a><a href="recipes.html">Recipes</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="developers.html">Developers</a><a href="security.html">Security</a><a href="llms.txt">For agents</a><a href="https://github.com/Neopric-Inc/NeoApps.AI-CodeGenerator">GitHub</a><a href="mailto:info@neopric.com">Contact</a></div>
+    </div>
+  </footer>
+  <script src="assets/site.js"></script>
+</body>
+</html>

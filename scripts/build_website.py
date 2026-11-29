@@ -364,7 +364,7 @@ home = """    <section class="hero">
           <a class="button" href="https://cloud.neoapps.ai/signup">Start free</a>
           <a class="button secondary" href="#industries">See example apps</a>
         </div>
-        <p class="fine">Free for up to 2 apps. No card needed.</p>
+        <p class="fine">Free for up to 2 apps. No card needed. Works in Claude (free plan included), ChatGPT Plus and Pro, Codex and Gemini.</p>
         <ul class="trust" aria-label="What IT teams get">
           <li>Open-source runtime</li><li>Run it in your own cloud</li><li>Access by role and by record</li><li>Audit history, refused attempts included</li><li>Uses the AI plan you already have</li>
         </ul>
@@ -394,7 +394,7 @@ home = """    <section class="hero">
           <h2>From your first idea to a working app</h2>
         </div>
         <div class="walk">
-          <article class="walk-step"><div class="step-num">01</div><h3>Describe your workflow</h3><p>Tell your assistant what people need to do and what information the app should keep.</p></article>
+          <article class="walk-step"><div class="step-num">01</div><h3>Connect and describe your workflow</h3><p>Add NeoApps to your assistant once, then tell it what people need to do and what the app should keep. <a class="text-link" href="get-started.html#claude">Watch the 3-minute setup →</a></p></article>
           <article class="walk-step"><div class="step-num">02</div><h3>Review the plan before anything runs</h3><p>Every screen, role, field and approval rule is listed in a plan you can read and change. The AI writes the plan, not the security code, and nothing is built until you approve it.</p><div class="shot"><img src="assets/img/req-plan.webp" width="1390" height="380" loading="lazy" alt="Sample app plan with roles and workflow steps"></div></article>
           <article class="walk-step"><div class="step-num">03</div><h3>Publish after approval</h3><p>Ask your assistant to publish the approved plan to NeoApps Cloud. Open the app link when it’s ready. You can also run the app yourself.</p><div class="shot"><img src="assets/img/req-approve.webp" width="1600" height="1000" loading="lazy" alt="Generated app showing the approval workflow"></div></article>
           <article class="walk-step"><div class="step-num">04</div><h3>Improve the app with your team</h3><p>Use the app with your team. Review its activity and ask your assistant to plan changes as your workflow evolves.</p><div class="shot"><img src="assets/img/req-history.webp" width="1600" height="1000" loading="lazy" alt="Approval history in the generated app"></div></article>
@@ -594,29 +594,47 @@ def copy_inline(text):
             f'<button class="copy-button" type="button" aria-label="Copy {text}">Copy</button><span class="copy-status sr-only" aria-live="polite"></span></span>')
 
 
+VIDEOS = {"claude": ("F5h9kZ1KLU8", "Connect Claude to NeoApps Cloud and build your first app"),
+          "chatgpt": ("n6QYHnLPEos", "Connect ChatGPT to NeoApps Cloud and build your first app"),
+          "gemini": ("E3Nut2jCOcM", "Connect Gemini to NeoApps Cloud and build your first app")}
+
+
+def yt(key, short=False):
+    vid, title = VIDEOS[key]
+    return (f'<div class="yt{" yt-short" if short else ""}"><button type="button" class="yt-play" data-yt="{vid}" aria-label="Play video: {escape(title)}">'
+            f'<img src="https://i.ytimg.com/vi/{vid}/hqdefault.jpg" alt="" loading="lazy" width="480" height="360" onerror="this.remove()"><span class="yt-icon" aria-hidden="true"></span>'
+            f'<span class="yt-title">{escape(title)}</span></button>'
+            f'<a class="yt-link" href="https://www.youtube.com/watch?v={vid}">Watch on YouTube</a></div>')
+
+
+ADMIN_MESSAGE = ("Hi, could you allow the NeoApps connector for our workspace? It's a remote MCP connector at https://cloud.neoapps.ai/mcp. "
+                 "In Claude Team or Enterprise: Organization settings → Connectors → Add → Custom → Web. In ChatGPT Business or Enterprise: "
+                 "Workspace settings → Apps → turn on developer mode for me, or create the app and publish it to the workspace. Setup guide: https://neoapps.ai/get-started.html")
+
 PORTAL_PROMPT = CLOUD_PROMPT.replace("[describe your business app]", "a client portal where clients upload documents and see their own records. Staff review submissions, record approval decisions and notify the client when the status changes")
 
 gs = section("connect", "", "Plan your first app with NeoApps", "Connect the assistant you already use, check the app plan, and decide when to publish.",
-    f"""        <p class="needs"><strong>You'll need a NeoApps account.</strong> Connecting opens NeoApps Cloud so you can sign up or sign in. See <a class="text-link" href="pricing.html#faq">free plan and plan details</a>.</p>
-        <div class="connect-visual"><div class="connect-copy"><h2>Choose your assistant</h2><p>Add NeoApps from the assistant’s settings. If you use a work account, you may need an administrator to enable connectors or custom apps.</p></div>""" + MOCK_CONNECT + f"""</div>
+    f"""        <div class="which">
+          <h2>Which assistant can I use?</h2>
+          <ul class="which-list">
+            <li><strong>Claude</strong> on any plan, including free (one custom connector on the free plan). <span class="pill">Easiest</span></li>
+            <li><strong>ChatGPT</strong> Plus or Pro, on the web. On the free plan the setting isn't there. On Business or Enterprise, an admin turns it on.</li>
+            <li><strong>Codex</strong>: one command in your terminal.</li>
+            <li><strong>Gemini</strong> at gemini.google.com.</li>
+          </ul>
+          <p class="fine">On a work account? Claude Team or Enterprise and ChatGPT Business need an admin to allow custom connectors first.</p>
+          <details class="admin-msg"><summary>Copy a message for your admin</summary>{prompt_box(escape(ADMIN_MESSAGE), "Copy message")}</details>
+          <p class="fine">You'll also need a free NeoApps account. Connecting opens NeoApps Cloud so you can sign up or sign in. <a class="text-link" href="pricing.html#faq">Plan details</a>.</p>
+        </div>
+        <div class="connect-visual"><div class="connect-copy"><h2>Connect your assistant</h2><p>Pick yours. Each one has a short video showing the whole setup and a first app.</p></div>""" + MOCK_CONNECT + f"""</div>
         <div class="connect">
-          <details name="assistant-setup"><summary>Claude</summary><ol><li>Open the Claude desktop app: Settings → Connectors → Add custom connector.</li><li>Paste {copy_inline(CLOUD_URL)}</li><li>Click Connect and sign in to NeoApps. It also works in the Claude mobile app.</li></ol></details>
-          <details name="assistant-setup"><summary>ChatGPT</summary><ol><li>Settings → Apps &amp; Connectors → Advanced settings: turn on Developer mode.</li><li>Choose Create and paste {copy_inline(CLOUD_URL)}</li><li>Sign in to NeoApps when asked.</li></ol></details>
-          <details name="assistant-setup"><summary>Codex</summary><ol><li>Run {copy_inline("codex mcp add neoapps --url " + CLOUD_URL)}</li><li>Sign in to NeoApps when asked.</li></ol></details>
-          <details name="assistant-setup"><summary>Gemini</summary><ol><li>Open gemini.google.com: Connectors → + Custom. Paste {copy_inline(CLOUD_URL)} and leave Client ID empty.</li><li>Agree, then sign in to NeoApps and click Allow.</li><li>In a chat, type <code>@NeoApps Cloud</code> and describe your app.</li></ol></details>
+          <details id="claude" name="assistant-setup" open><summary>Claude <span class="pill">Any plan</span></summary><ol><li>In Claude (claude.ai, the desktop app or mobile): Settings → Connectors → Add custom connector.</li><li>Name it NeoApps and paste {copy_inline(CLOUD_URL)}</li><li>Click Connect and sign in to NeoApps.</li><li>In a new chat, turn NeoApps on from the + menu, then describe your app.</li></ol>""" + yt("claude") + f"""</details>
+          <details id="chatgpt" name="assistant-setup"><summary>ChatGPT <span class="pill">Plus, Pro, Business</span></summary><ol><li>On chatgpt.com (web): Settings → Apps &amp; Connectors → Advanced settings, and turn on Developer mode. No switch? Your plan or workspace doesn't allow it yet: use Claude, or ask your admin.</li><li>Choose Create, name it NeoApps and paste {copy_inline(CLOUD_URL)}</li><li>Sign in to NeoApps when asked.</li><li>In a new chat, pick Developer mode from the + menu and select NeoApps.</li></ol>""" + yt("chatgpt") + f"""</details>
+          <details id="codex" name="assistant-setup"><summary>Codex</summary><ol><li>Run {copy_inline("codex mcp add neoapps --url " + CLOUD_URL)}</li><li>Sign in to NeoApps when asked. If it doesn't open, run {copy_inline("codex mcp login neoapps")}</li></ol></details>
+          <details id="gemini" name="assistant-setup"><summary>Gemini</summary><ol><li>Open gemini.google.com: Connectors → + Custom. Paste {copy_inline(CLOUD_URL)} and leave Client ID empty.</li><li>Agree, then sign in to NeoApps and click Allow.</li><li>In a chat, type @NeoApps Cloud and describe your app.</li></ol>""" + yt("gemini") + f"""</details>
         </div>
-        <p class="fine">Can’t find the setup option? <a class="text-link" href="docs.html#troubleshooting">Check the connection and sign-in guide</a>.</p>
+        <p class="fine">Stuck? <a class="text-link" href="docs.html#troubleshooting">Connection and sign-in help</a>.</p>
         <p><a class="text-link" href="#check-connection">Already connected? Check your connection →</a></p>
-        <div class="gemini-strip">
-          <h2>A first app in Gemini</h2>
-          <p>This example shows how the QuickNotes app went from setup to a live link.</p>
-          <div class="shots-row">
-            <figure><div class="shot"><img src="assets/img/gemini-add.webp" width="448" height="380" loading="lazy" alt="Gemini's Connect to an MCP server dialog with the NeoApps link pasted in"></div><figcaption>1. Paste the NeoApps link.</figcaption></figure>
-            <figure><div class="shot"><img src="assets/img/gemini-allow.webp" width="342" height="227" loading="lazy" alt="The NeoApps page asking to allow Google to build apps"></div><figcaption>2. Sign in to NeoApps and allow.</figcaption></figure>
-            <figure><div class="shot"><img src="assets/img/gemini-chat-plan.webp" width="624" height="522" loading="lazy" alt="Gemini chat asking to let it save the QuickNotes app plan to NeoApps Cloud"></div><figcaption>3. Ask with @NeoApps Cloud.</figcaption></figure>
-            <figure><div class="shot"><img src="assets/img/quicknotes-list.webp" width="800" height="370" loading="lazy" alt="The live QuickNotes app showing a notes list"></div><figcaption>4. Your app is live.</figcaption></figure>
-          </div>
-        </div>
 """, white=True, first=True) \
 + section("check-connection", "", "Check your connection", "Open a chat with NeoApps enabled and ask your assistant to show your NeoApps apps. An empty list is expected for a new account.",
     '        <p><a class="text-link" href="docs.html#troubleshooting">Get help signing in or connecting →</a></p>') \
@@ -637,6 +655,19 @@ gs = section("connect", "", "Plan your first app with NeoApps", "Connect the ass
 + section(None, "Prefer to run it yourself?", "Free and open source.", None,
     '        <p><a class="button secondary" href="developers.html">Developer setup →</a></p>')
 page("get-started.html", "Get started · NeoApps.AI", "Connect NeoApps to Claude, ChatGPT, Codex or Gemini and build your first business app.", gs)
+
+# ---------------------------------------------------------------- Start (event / QR landing: one path, one video)
+st = section("start", "Start here", "Your first app in about 3 minutes",
+    "Use Claude: it works on every plan, including free. Watch once, then follow the three steps.",
+    "        " + yt("claude") + f"""
+        <ol class="start-steps">
+          <li><strong>Add NeoApps to Claude.</strong> In claude.ai or the Claude app: Settings → Connectors → Add custom connector. Name it NeoApps and paste {copy_inline(CLOUD_URL)}</li>
+          <li><strong>Sign in.</strong> Click Connect and create your free NeoApps account (or sign in).</li>
+          <li><strong>Ask for an app.</strong> In a new chat, turn NeoApps on from the + menu and paste this:</li>
+        </ol>
+        <div style="max-width:860px">{prompt_box(escape(PORTAL_PROMPT))}</div>
+        <p class="fine" style="margin-top:18px">Using ChatGPT (Plus or Pro), Gemini or Codex instead? <a class="text-link" href="get-started.html#chatgpt">ChatGPT</a> · <a class="text-link" href="get-started.html#gemini">Gemini</a> · <a class="text-link" href="get-started.html#codex">Codex</a> · <a class="text-link" href="recipes.html">More app ideas</a></p>""", first=True)
+page("start.html", "Start · NeoApps.AI", "Build your first business app in about 3 minutes: add NeoApps to Claude, sign in, and ask for an app.", st)
 
 # ---------------------------------------------------------------- Pricing
 pr = section("plans", "Pricing", "Choose where your app runs.", "Use NeoApps Cloud for managed hosting, run the open-source generator yourself, or have NeoApps set it up in your own cloud.",
@@ -862,7 +893,8 @@ first_app_guide = """
     ]), white=True) \
 + section("troubleshooting", "Troubleshooting", "What to do when you get stuck", None,
     """        <div class="faq">
-          <details><summary>I can’t find the connector settings</summary><p>Check the steps for your assistant. A workspace administrator may need to enable connectors or give you permission to add one. If you’re working in a local coding environment, see <a class="text-link" href="developers.html#local">the local quickstart</a>.</p></details>
+          <details><summary>I can’t find the connector settings</summary><p>Watch the video for your assistant: <a class="text-link" href="get-started.html#claude">Claude</a>, <a class="text-link" href="get-started.html#chatgpt">ChatGPT</a> or <a class="text-link" href="get-started.html#gemini">Gemini</a>. In ChatGPT the setting only exists on Plus, Pro, Business and Enterprise, on the web; on the free plan, use Claude instead. On a work account, an administrator may need to allow custom connectors first (the setup guide has a message you can send them). If you’re working in a local coding environment, see <a class="text-link" href="developers.html#local">the local quickstart</a>.</p></details>
+          <details><summary>My assistant shows the wrong NeoApps account or no apps</summary><p>The connector stays linked to the NeoApps account that signed in first. Remove NeoApps from your assistant's connector settings, add it again, and sign in with the account that owns your apps. Then ask: “Which apps are in my NeoApps account?”</p></details>
           <details><summary>NeoApps asks me to sign in again</summary><p>Reconnect NeoApps through your assistant’s settings and use the account that owns your app. Then reopen the conversation and ask the assistant to check for the existing app or plan.</p></details>
           <details><summary>The preview needs changes</summary><p>Tell the assistant which screen, field, or access rule should change. Ask it to show the revised plan before you approve publishing.</p></details>
           <details><summary>Publishing failed or I don’t have a link yet</summary><p>Ask your assistant to check the status of the same publish attempt. If it failed, ask what needs to change. After you address the reported issue, ask the assistant to retry the existing app.</p></details>
