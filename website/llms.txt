@@ -11,6 +11,8 @@ Start with the goal, the people who use the app, and what they need to do. Show 
 - [First app guide](https://neoapps.ai/docs.html): Walk through an example and recover from common setup and publishing issues.
 - [Connect your assistant](https://neoapps.ai/get-started.html): Choose an assistant and copy a starter prompt.
 - [App examples](https://neoapps.ai/use-cases.html#featured): Explore business workflows the generator can support.
+- [Recipes](https://neoapps.ai/recipes.html): 216 ready-made app recipes in 12 collections. Each has a prompt to copy into a connected assistant; 119 include an acceptance test.
+- [All recipes as plain text](https://neoapps.ai/recipes.txt): Every recipe, prompt and acceptance test in one file.
 
 ## Agent and developer references
 
