@@ -1,0 +1,329 @@
+{
+  "appName": "GearDesk",
+  "tagline": "Borrow team equipment, and know where everything is",
+  "theme": {
+    "primary": "#4f46e5"
+  },
+  "menu": [
+    {
+      "group": "Equipment",
+      "items": [
+        "loans",
+        "equipment"
+      ]
+    },
+    {
+      "group": "People",
+      "items": [
+        "staff",
+        "teams",
+        "audit_logs"
+      ]
+    }
+  ],
+  "roles": {
+    "Employee": {
+      "loans": "cr",
+      "equipment": "r",
+      "staff": "r",
+      "teams": "r"
+    },
+    "IT": {
+      "loans": "cru",
+      "equipment": "cru",
+      "staff": "r",
+      "teams": "r"
+    },
+    "IT Lead": {
+      "loans": "cru",
+      "equipment": "cru",
+      "staff": "cru",
+      "teams": "cru",
+      "audit_logs": "r"
+    }
+  },
+  "rowScopes": [
+    {
+      "name": "own",
+      "roles": [
+        "Employee"
+      ],
+      "tables": [
+        "loans",
+        "staff"
+      ],
+      "column": "staff_id",
+      "userValue": {
+        "table": "staff",
+        "match": "login_username",
+        "column": "staff_id"
+      }
+    }
+  ],
+  "lifecycles": {
+    "loans": {
+      "column": "loan_status",
+      "initial": [
+        "Requested"
+      ],
+      "frozen": [
+        "Returned",
+        "Declined"
+      ],
+      "transitions": [
+        {
+          "from": "Requested",
+          "to": "Checked out",
+          "roles": [
+            "IT",
+            "IT Lead"
+          ]
+        },
+        {
+          "from": "Requested",
+          "to": "Declined",
+          "roles": [
+            "IT",
+            "IT Lead"
+          ]
+        },
+        {
+          "from": "Checked out",
+          "to": "Returned",
+          "roles": [
+            "IT",
+            "IT Lead"
+          ]
+        }
+      ]
+    },
+    "equipment": {
+      "column": "equipment_status",
+      "initial": [
+        "Available"
+      ],
+      "frozen": [
+        "Retired"
+      ],
+      "transitions": [
+        {
+          "from": "Available",
+          "to": "Checked out",
+          "roles": [
+            "IT",
+            "IT Lead"
+          ]
+        },
+        {
+          "from": "Checked out",
+          "to": "Available",
+          "roles": [
+            "IT",
+            "IT Lead"
+          ]
+        },
+        {
+          "from": "Available",
+          "to": "In repair",
+          "roles": [
+            "IT",
+            "IT Lead"
+          ]
+        },
+        {
+          "from": "In repair",
+          "to": "Available",
+          "roles": [
+            "IT",
+            "IT Lead"
+          ]
+        },
+        {
+          "from": "In repair",
+          "to": "Retired",
+          "roles": [
+            "IT Lead"
+          ],
+          "adminBypass": false
+        },
+        {
+          "from": "Available",
+          "to": "Retired",
+          "roles": [
+            "IT Lead"
+          ],
+          "adminBypass": false
+        }
+      ]
+    }
+  },
+  "validations": {
+    "loans": {
+      "due_back": {
+        "gte": "needed_from",
+        "message": "Due back must be on or after the date you need it."
+      }
+    }
+  },
+  "numbering": {
+    "loans": {
+      "column": "loan_number",
+      "pattern": "LOAN-{seq:5}"
+    }
+  },
+  "immutable": {
+    "equipment": [
+      "asset_tag"
+    ],
+    "audit_logs": "*"
+  },
+  "audit": {
+    "table": "audit_logs"
+  },
+  "dashboard": {
+    "cards": [
+      {
+        "table": "loans",
+        "label": "Requests to fulfil",
+        "where": {
+          "loan_status": "Requested"
+        }
+      },
+      {
+        "table": "loans",
+        "label": "Checked out",
+        "where": {
+          "loan_status": "Checked out"
+        }
+      },
+      {
+        "table": "equipment",
+        "label": "Available now",
+        "where": {
+          "equipment_status": "Available"
+        }
+      },
+      {
+        "table": "equipment",
+        "label": "In repair",
+        "where": {
+          "equipment_status": "In repair"
+        }
+      }
+    ]
+  },
+  "tables": {
+    "loans": {
+      "label": "Loans",
+      "singular": "Loan",
+      "icon": "swap_horiz",
+      "displayField": "loan_number",
+      "fields": {
+        "loan_status": {
+          "widget": "select",
+          "options": [
+            "Requested",
+            "Checked out",
+            "Returned",
+            "Declined"
+          ],
+          "colors": {
+            "Requested": "info",
+            "Checked out": "warning",
+            "Returned": "success",
+            "Declined": "default"
+          }
+        }
+      },
+      "listColumns": [
+        "loan_number",
+        "equipment_id",
+        "staff_id",
+        "needed_from",
+        "due_back",
+        "loan_status"
+      ],
+      "formOrder": [
+        "equipment_id",
+        "staff_id",
+        "needed_from",
+        "due_back",
+        "purpose",
+        "loan_status"
+      ]
+    },
+    "equipment": {
+      "label": "Equipment",
+      "singular": "Equipment item",
+      "icon": "devices",
+      "displayField": "equipment_name",
+      "fields": {
+        "category": {
+          "widget": "select",
+          "options": [
+            "Laptop",
+            "Monitor",
+            "Camera",
+            "Projector",
+            "VR headset",
+            "Other"
+          ]
+        },
+        "equipment_status": {
+          "widget": "select",
+          "options": [
+            "Available",
+            "Checked out",
+            "In repair",
+            "Retired"
+          ],
+          "colors": {
+            "Available": "success",
+            "Checked out": "warning",
+            "In repair": "error",
+            "Retired": "default"
+          }
+        },
+        "notes": {
+          "widget": "textarea"
+        }
+      },
+      "listColumns": [
+        "asset_tag",
+        "equipment_name",
+        "category",
+        "equipment_status"
+      ]
+    },
+    "staff": {
+      "label": "Staff",
+      "singular": "Staff member",
+      "icon": "badge",
+      "displayField": "full_name",
+      "listColumns": [
+        "full_name",
+        "team_id",
+        "login_username"
+      ]
+    },
+    "teams": {
+      "label": "Teams",
+      "singular": "Team",
+      "icon": "groups",
+      "displayField": "team_name"
+    },
+    "audit_logs": {
+      "label": "Audit log",
+      "singular": "Audit entry",
+      "icon": "fact_check",
+      "displayField": "action_code",
+      "listColumns": [
+        "action_code",
+        "entity_type",
+        "entity_ref",
+        "actor_ref",
+        "createdAt"
+      ]
+    }
+  }
+}

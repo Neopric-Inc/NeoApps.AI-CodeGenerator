@@ -1,0 +1,322 @@
+{
+  "appName": "LoanDesk",
+  "tagline": "Loan applications with approval limits and escalation",
+  "theme": {
+    "primary": "#0f766e"
+  },
+  "menu": [
+    {
+      "group": "Lending",
+      "items": [
+        "loan_applications",
+        "applicants",
+        "application_status_history"
+      ]
+    },
+    {
+      "group": "Setup",
+      "items": [
+        "underwriters",
+        "branches",
+        "audit_logs"
+      ]
+    }
+  ],
+  "roles": {
+    "Loan Officer": {
+      "applicants": "cru",
+      "loan_applications": "cru",
+      "branches": "r",
+      "application_status_history": "r"
+    },
+    "Underwriter": {
+      "applicants": "r",
+      "loan_applications": "ru",
+      "branches": "r",
+      "underwriters": "r",
+      "application_status_history": "r"
+    },
+    "Credit Committee": {
+      "applicants": "r",
+      "loan_applications": "ru",
+      "branches": "r",
+      "underwriters": "r",
+      "application_status_history": "r",
+      "audit_logs": "r"
+    }
+  },
+  "actorProfile": {
+    "table": "underwriters",
+    "match": "login_username"
+  },
+  "editableFields": {
+    "Underwriter": {
+      "loan_applications": [
+        "application_status",
+        "decision_notes"
+      ]
+    },
+    "Credit Committee": {
+      "loan_applications": [
+        "application_status",
+        "decision_notes"
+      ]
+    }
+  },
+  "lifecycles": {
+    "loan_applications": {
+      "column": "application_status",
+      "initial": [
+        "Draft"
+      ],
+      "frozen": [
+        "Approved",
+        "Declined"
+      ],
+      "history": {
+        "table": "application_status_history",
+        "link": "loan_application_id",
+        "from": "from_status",
+        "to": "to_status",
+        "by": "changed_by"
+      },
+      "transitions": [
+        {
+          "from": "Draft",
+          "to": "Submitted",
+          "roles": [
+            "Loan Officer"
+          ]
+        },
+        {
+          "from": "Submitted",
+          "to": "Approved",
+          "roles": [
+            "Underwriter"
+          ],
+          "adminBypass": false,
+          "check": {
+            "column": "amount",
+            "lte": {
+              "me": "approval_limit"
+            },
+            "message": "above your approval limit"
+          },
+          "otherwise": "Escalated"
+        },
+        {
+          "from": "Submitted",
+          "to": "Escalated",
+          "roles": [
+            "Underwriter"
+          ]
+        },
+        {
+          "from": "Submitted",
+          "to": "Declined",
+          "roles": [
+            "Underwriter"
+          ]
+        },
+        {
+          "from": "Escalated",
+          "to": "Approved",
+          "roles": [
+            "Credit Committee"
+          ],
+          "adminBypass": false
+        },
+        {
+          "from": "Escalated",
+          "to": "Declined",
+          "roles": [
+            "Credit Committee"
+          ]
+        }
+      ]
+    }
+  },
+  "validations": {
+    "applicants": {
+      "credit_score": {
+        "min": 300,
+        "max": 900,
+        "message": "Credit score must be between 300 and 900."
+      }
+    },
+    "loan_applications": {
+      "amount": {
+        "min": 1000,
+        "message": "The minimum loan is $1,000."
+      },
+      "term_months": {
+        "min": 6,
+        "max": 360
+      }
+    }
+  },
+  "numbering": {
+    "loan_applications": {
+      "column": "application_number",
+      "pattern": "LN-{yyyy}-{seq:5}"
+    }
+  },
+  "immutable": {
+    "loan_applications": [
+      "amount",
+      "applicant_id"
+    ],
+    "application_status_history": "*",
+    "audit_logs": "*"
+  },
+  "audit": {
+    "table": "audit_logs"
+  },
+  "dashboard": {
+    "cards": [
+      {
+        "table": "loan_applications",
+        "label": "Waiting for underwriting",
+        "where": {
+          "application_status": "Submitted"
+        }
+      },
+      {
+        "table": "loan_applications",
+        "label": "Escalated to committee",
+        "where": {
+          "application_status": "Escalated"
+        }
+      },
+      {
+        "table": "loan_applications",
+        "label": "Approved amount",
+        "sum": "amount",
+        "where": {
+          "application_status": "Approved"
+        },
+        "format": "currency"
+      },
+      {
+        "table": "loan_applications",
+        "label": "Approved loans",
+        "where": {
+          "application_status": "Approved"
+        }
+      }
+    ]
+  },
+  "tables": {
+    "loan_applications": {
+      "label": "Loan applications",
+      "singular": "Loan application",
+      "icon": "request_quote",
+      "displayField": "application_number",
+      "fields": {
+        "loan_product": {
+          "widget": "select",
+          "options": [
+            "Equipment loan",
+            "Business line of credit",
+            "Commercial vehicle",
+            "Personal loan"
+          ]
+        },
+        "application_status": {
+          "widget": "select",
+          "options": [
+            "Draft",
+            "Submitted",
+            "Escalated",
+            "Approved",
+            "Declined"
+          ],
+          "colors": {
+            "Draft": "default",
+            "Submitted": "info",
+            "Escalated": "warning",
+            "Approved": "success",
+            "Declined": "error"
+          }
+        },
+        "amount": {
+          "format": "currency"
+        },
+        "decision_notes": {
+          "widget": "textarea"
+        },
+        "debt_to_income": {
+          "label": "Debt-to-income %"
+        }
+      },
+      "listColumns": [
+        "application_number",
+        "applicant_id",
+        "loan_product",
+        "amount",
+        "application_status",
+        "branch_id"
+      ]
+    },
+    "applicants": {
+      "label": "Applicants",
+      "singular": "Applicant",
+      "icon": "person",
+      "displayField": "full_name",
+      "listColumns": [
+        "full_name",
+        "business_name",
+        "credit_score",
+        "annual_income"
+      ],
+      "fields": {
+        "annual_income": {
+          "format": "currency"
+        }
+      }
+    },
+    "underwriters": {
+      "label": "Underwriters",
+      "singular": "Underwriter",
+      "icon": "verified_user",
+      "displayField": "full_name",
+      "fields": {
+        "approval_limit": {
+          "format": "currency"
+        }
+      }
+    },
+    "branches": {
+      "label": "Branches",
+      "singular": "Branch",
+      "icon": "store",
+      "displayField": "branch_name"
+    },
+    "application_status_history": {
+      "label": "Status history",
+      "singular": "Status change",
+      "icon": "history",
+      "displayField": "to_status",
+      "listColumns": [
+        "loan_application_id",
+        "from_status",
+        "to_status",
+        "changed_by",
+        "changed_at"
+      ]
+    },
+    "audit_logs": {
+      "label": "Audit log",
+      "singular": "Audit entry",
+      "icon": "fact_check",
+      "displayField": "action_code",
+      "listColumns": [
+        "action_code",
+        "entity_type",
+        "entity_ref",
+        "actor_ref",
+        "createdAt"
+      ]
+    }
+  }
+}

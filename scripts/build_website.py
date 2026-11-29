@@ -615,10 +615,39 @@ rc = section(None, "Recipes", f"{len(RECIPES)} ready-made app recipes",
     '<select id="recipe-collection" aria-label="Filter by collection"><option value="all">All collections</option>'
     + "".join(f'<option value="{c["id"]}">{escape(c["name"])}</option>' for c in RECIPE_COLLECTIONS) + '</select></div>'
     '<div class="library-meta"><span id="recipe-count" aria-live="polite">' + f'{len(RECIPES)} recipes' + '</span><span>Free to copy and adapt.</span></div>', first=True)
+# One open-source sample app per collection, with a short video (samples/<slug> in the generator repo).
+COLLECTION_SAMPLES = {
+    "industry": ("loan-desk", "LoanDesk: approval limits and escalation", ["An underwriter's approval above her limit goes to the credit committee automatically.", "The committee approves; every status change is in the history and audit log."]),
+    "team": ("gear-desk", "GearDesk: team equipment loans", ["Employees see and request only their own loans; dates are checked.", "IT checks gear out; only the IT Lead can retire equipment."]),
+    "client": ("client-pulse", "ClientPulse: client status and approvals", ["Clients see only their own projects, never your budget or internal notes.", "They approve deliverables or request changes, with feedback required."]),
+    "live": ("dispatch-board", "DispatchBoard: live dispatch", ["Assign a job and it appears on the technician's phone within a second.", "Each tap on the phone updates the office board live."]),
+    "field": ("shop-check", "ShopCheck: inspections customers approve", ["Share two fields of an inspection with the customer, no account needed.", "Their decision lands in the app, recorded as made through the share link."]),
+    "data": ("hire-pipe", "HirePipe: hiring pipeline", ["Turn a list into a public application form with résumé uploads.", "Recruiters are notified, and each application starts in the pipeline."]),
+    "nonprofit": ("volunteer-hours", "VolunteerHours: hours and approvals", ["Volunteers log only their own hours, within a weekly limit.", "Coordinators approve, and approved hours are locked."]),
+    "education": ("fair-judge", "FairJudge: science fair judging", ["Judges can score only the projects assigned to them, from 1 to 10.", "A live leaderboard on the hall screen updates the moment a score is saved."]),
+    "platform": ("tenant-crm", "TenantCRM: one CRM, many companies", ["Each company sees only its own accounts, contacts and deals.", "Plan limits apply: the free plan stops at five contacts."]),
+    "personal": ("reno-budget", "RenoBudget: renovation budget", ["A custom panel shows each room's budget and turns red when it is over.", "Each person picks their language; the whole app switches."]),
+    "developers": ("permit-track", "PermitTrack: rules through the API", ["Every table has a REST API with Swagger docs.", "The API refuses what the rules refuse, with a readable message."]),
+}
+
+
+def collection_sample(cid):
+    if cid not in COLLECTION_SAMPLES:
+        return ""
+    slug, title, points = COLLECTION_SAMPLES[cid]
+    return ('        <div class="video-grid" style="margin-bottom:28px"><div class="video-frame"><video controls muted playsinline preload="none" '
+            f'poster="assets/img/samples/{slug}.jpg" style="object-fit:contain" aria-label="{escape(title)}: sample app video">'
+            f'<source src="assets/video/samples/{slug}.mp4" type="video/mp4"><a href="assets/video/samples/{slug}.mp4">Download the video (MP4)</a></video></div>'
+            f'<div class="video-copy"><p class="label" style="margin:0 0 6px">Sample app</p><h3>{escape(title)}</h3><ul>'
+            + "".join(f"<li>{escape(x)}</li>" for x in points) + '</ul>'
+            f'<p><a class="text-link" href="{GITHUB}/tree/main/samples/{slug}">Open the sample on GitHub →</a></p></div></div>\n')
+
+
 for i, c in enumerate(RECIPE_COLLECTIONS):
     items = [r for r in RECIPES if r["collection"] == c["id"]]
     rc += (f'    <section class="section{" white" if i % 2 == 0 else ""} recipe-collection" id="{c["id"]}">\n      <div class="wrap">\n'
            f'        <div class="section-heading"><h2>{escape(c["name"])} <span class="recipe-n">{len(items)}</span></h2><p>{escape(c["description"])}</p></div>\n'
+           + collection_sample(c["id"]) +
            f'        <div class="prompt-library-grid">{"".join(recipe_card(r) for r in items)}</div>\n      </div>\n    </section>\n')
 rc += '    <p class="recipe-empty wrap" hidden>No recipe matches. Try another word, or describe your own app to your assistant.</p>\n'
 page("recipes.html", f"Recipes · {len(RECIPES)} app recipes · NeoApps.AI",

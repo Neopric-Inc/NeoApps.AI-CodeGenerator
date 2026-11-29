@@ -1,0 +1,212 @@
+{
+  "appName": "FairJudge",
+  "tagline": "Science fair judging with a live leaderboard",
+  "theme": {
+    "primary": "#0891b2"
+  },
+  "menu": [
+    {
+      "group": "Fair",
+      "items": [
+        "scores",
+        "projects",
+        "judge_assignments",
+        "judges",
+        "audit_logs"
+      ]
+    }
+  ],
+  "roles": {
+    "Judge": {
+      "scores": "cru",
+      "projects": "r",
+      "judges": "r",
+      "judge_assignments": "r"
+    },
+    "Organizer": {
+      "*": "crud",
+      "audit_logs": "r"
+    }
+  },
+  "actorProfile": {
+    "table": "judges",
+    "match": "login_username"
+  },
+  "rowScopes": [
+    {
+      "name": "judge",
+      "roles": [
+        "Judge"
+      ],
+      "column": "judge_id",
+      "tables": [
+        "scores",
+        "judge_assignments",
+        "judges"
+      ],
+      "userValue": {
+        "table": "judges",
+        "match": "login_username",
+        "column": "judge_id"
+      }
+    }
+  ],
+  "allowedReferences": [
+    {
+      "table": "scores",
+      "column": "project_id",
+      "roles": [
+        "Judge"
+      ],
+      "through": {
+        "table": "judge_assignments",
+        "column": "project_id",
+        "me": "judge_id"
+      },
+      "message": "You can only score the projects assigned to you."
+    }
+  ],
+  "validations": {
+    "scores": {
+      "creativity": {
+        "min": 1,
+        "max": 10,
+        "message": "Score from 1 to 10."
+      },
+      "scientific_method": {
+        "min": 1,
+        "max": 10,
+        "message": "Score from 1 to 10."
+      },
+      "presentation": {
+        "min": 1,
+        "max": 10,
+        "message": "Score from 1 to 10."
+      }
+    }
+  },
+  "immutable": {
+    "scores": [
+      "project_id",
+      "judge_id"
+    ],
+    "audit_logs": "*"
+  },
+  "audit": {
+    "table": "audit_logs"
+  },
+  "live": {
+    "rooms": {
+      "fair": "members"
+    },
+    "tables": {
+      "scores": "fair"
+    }
+  },
+  "dashboard": {
+    "cards": [
+      {
+        "table": "scores",
+        "label": "Scores in"
+      },
+      {
+        "table": "projects",
+        "label": "Projects"
+      },
+      {
+        "table": "judges",
+        "label": "Judges"
+      }
+    ]
+  },
+  "tables": {
+    "scores": {
+      "label": "Scores",
+      "singular": "Score",
+      "icon": "grading",
+      "displayField": "project_id",
+      "fields": {
+        "project_id": {
+          "label": "Project"
+        },
+        "judge_id": {
+          "label": "Judge"
+        },
+        "scientific_method": {
+          "label": "Scientific method"
+        },
+        "comments": {
+          "widget": "textarea"
+        }
+      },
+      "listColumns": [
+        "project_id",
+        "judge_id",
+        "creativity",
+        "scientific_method",
+        "presentation",
+        "modifiedAt"
+      ],
+      "formOrder": [
+        "project_id",
+        "judge_id",
+        "creativity",
+        "scientific_method",
+        "presentation",
+        "comments"
+      ]
+    },
+    "projects": {
+      "label": "Projects",
+      "singular": "Project",
+      "icon": "science",
+      "displayField": "title",
+      "fields": {
+        "category": {
+          "widget": "select",
+          "options": [
+            "Biology",
+            "Chemistry",
+            "Physics",
+            "Engineering",
+            "Energy",
+            "Environment",
+            "Computing"
+          ]
+        }
+      },
+      "listColumns": [
+        "project_code",
+        "title",
+        "students",
+        "grade_level",
+        "category"
+      ]
+    },
+    "judges": {
+      "label": "Judges",
+      "singular": "Judge",
+      "icon": "gavel",
+      "displayField": "full_name"
+    },
+    "judge_assignments": {
+      "label": "Assignments",
+      "singular": "Assignment",
+      "icon": "assignment_ind",
+      "displayField": "project_id"
+    },
+    "audit_logs": {
+      "label": "Audit log",
+      "singular": "Audit entry",
+      "icon": "fact_check",
+      "displayField": "action_code",
+      "listColumns": [
+        "action_code",
+        "entity_type",
+        "entity_ref",
+        "actor_ref",
+        "createdAt"
+      ]
+    }
+  }
+}

@@ -1,0 +1,277 @@
+{
+  "appName": "HirePipe",
+  "tagline": "Job openings, applications and referrals in one pipeline",
+  "theme": {
+    "primary": "#7c3aed"
+  },
+  "menu": [
+    {
+      "group": "Hiring",
+      "items": [
+        "applications",
+        "job_openings",
+        "audit_logs"
+      ]
+    }
+  ],
+  "roles": {
+    "Recruiter": {
+      "*": "crud",
+      "audit_logs": "r"
+    },
+    "Hiring Manager": {
+      "job_openings": "r",
+      "applications": "ru"
+    }
+  },
+  "editableFields": {
+    "Hiring Manager": {
+      "applications": [
+        "stage",
+        "rating"
+      ]
+    }
+  },
+  "lifecycles": {
+    "applications": {
+      "column": "stage",
+      "initial": [
+        "Applied"
+      ],
+      "frozen": [
+        "Hired",
+        "Rejected"
+      ],
+      "transitions": [
+        {
+          "from": "Applied",
+          "to": "Screen",
+          "roles": [
+            "Recruiter"
+          ]
+        },
+        {
+          "from": "Screen",
+          "to": "Interview",
+          "roles": [
+            "Recruiter"
+          ]
+        },
+        {
+          "from": "Interview",
+          "to": "Offer",
+          "roles": [
+            "Hiring Manager"
+          ],
+          "adminBypass": false
+        },
+        {
+          "from": "Offer",
+          "to": "Hired",
+          "roles": [
+            "Recruiter"
+          ]
+        },
+        {
+          "from": "Applied",
+          "to": "Rejected",
+          "roles": [
+            "Recruiter",
+            "Hiring Manager"
+          ]
+        },
+        {
+          "from": "Screen",
+          "to": "Rejected",
+          "roles": [
+            "Recruiter",
+            "Hiring Manager"
+          ]
+        },
+        {
+          "from": "Interview",
+          "to": "Rejected",
+          "roles": [
+            "Recruiter",
+            "Hiring Manager"
+          ]
+        }
+      ]
+    }
+  },
+  "validations": {
+    "applications": {
+      "email": {
+        "format": "email"
+      },
+      "rating": {
+        "min": 1,
+        "max": 5
+      },
+      "linkedin_url": {
+        "format": "url"
+      }
+    }
+  },
+  "immutable": {
+    "applications": [
+      "job_opening_id",
+      "email"
+    ],
+    "audit_logs": "*"
+  },
+  "audit": {
+    "table": "audit_logs"
+  },
+  "ai": {
+    "documentTables": [
+      "applications"
+    ]
+  },
+  "notifications": [
+    {
+      "table": "applications",
+      "when": {
+        "on": "create"
+      },
+      "notify": [
+        "role:Recruiter"
+      ],
+      "title": "New application: {full_name}",
+      "channels": [
+        "inApp"
+      ]
+    }
+  ],
+  "dashboard": {
+    "cards": [
+      {
+        "table": "applications",
+        "label": "New applications",
+        "where": {
+          "stage": "Applied"
+        }
+      },
+      {
+        "table": "applications",
+        "label": "In interviews",
+        "where": {
+          "stage": "Interview"
+        }
+      },
+      {
+        "table": "applications",
+        "label": "Offers out",
+        "where": {
+          "stage": "Offer"
+        }
+      },
+      {
+        "table": "job_openings",
+        "label": "Open roles",
+        "where": {
+          "opening_status": "Open"
+        }
+      }
+    ]
+  },
+  "tables": {
+    "applications": {
+      "label": "Applications",
+      "singular": "Application",
+      "icon": "person_search",
+      "displayField": "full_name",
+      "fields": {
+        "stage": {
+          "widget": "select",
+          "options": [
+            "Applied",
+            "Screen",
+            "Interview",
+            "Offer",
+            "Hired",
+            "Rejected"
+          ],
+          "colors": {
+            "Applied": "info",
+            "Screen": "secondary",
+            "Interview": "warning",
+            "Offer": "success",
+            "Hired": "success",
+            "Rejected": "default"
+          }
+        },
+        "why_this_role": {
+          "label": "Why this role?",
+          "widget": "textarea"
+        },
+        "linkedin_url": {
+          "label": "LinkedIn"
+        },
+        "job_opening_id": {
+          "label": "Job"
+        }
+      },
+      "listColumns": [
+        "full_name",
+        "job_opening_id",
+        "referred_by",
+        "stage",
+        "rating",
+        "createdAt"
+      ]
+    },
+    "job_openings": {
+      "label": "Job openings",
+      "singular": "Job opening",
+      "icon": "work_outline",
+      "displayField": "title",
+      "fields": {
+        "description": {
+          "widget": "textarea"
+        },
+        "opening_status": {
+          "widget": "select",
+          "options": [
+            "Open",
+            "Paused",
+            "Filled"
+          ],
+          "colors": {
+            "Open": "success",
+            "Paused": "warning",
+            "Filled": "default"
+          }
+        },
+        "employment_type": {
+          "widget": "select",
+          "options": [
+            "Full-time",
+            "Part-time",
+            "Contract"
+          ]
+        }
+      },
+      "listColumns": [
+        "title",
+        "team",
+        "location",
+        "employment_type",
+        "opening_status"
+      ]
+    },
+    "audit_logs": {
+      "label": "Audit log",
+      "singular": "Audit entry",
+      "icon": "fact_check",
+      "displayField": "action_code",
+      "listColumns": [
+        "action_code",
+        "entity_type",
+        "entity_ref",
+        "actor_ref",
+        "createdAt"
+      ]
+    }
+  }
+}
