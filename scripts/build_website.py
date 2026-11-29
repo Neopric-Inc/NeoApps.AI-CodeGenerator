@@ -49,6 +49,7 @@ NAV = [
         ("#group", "Field and physical operations"),
         ("use-cases.html#field", "Field operations and compliance"),
         ("use-cases.html#manufacturing", "Manufacturing and quality"),
+        ("use-cases.html#robotics", "Robotics and automation"),
         ("use-cases.html#property", "Property and real estate"),
         ("#group", "Data and live operations"),
         ("use-cases.html#live", "Live boards, maps and 3D floor plans"),
@@ -232,6 +233,11 @@ INDUSTRIES = [
         ("Non-conformance and corrective action", "Defect, root cause, fix and verification."),
         ("Equipment maintenance", "Assets, schedules and work logs."),
         ("Supplier quality", "Audits, scores and corrective actions."),
+    ]),
+    ("robotics", "Robotics and automation", [
+        ("Model release gates", "Versions, regression results and a pass-rate gate before anything is deployed."),
+        ("Fleet and test operations", "Robots, vehicles, test runs and status on a live map."),
+        ("Incidents and safety stops", "Report, investigate and close, with sign-off by the right role."),
     ]),
 ]
 
@@ -500,8 +506,46 @@ def manufacturing_tiles():
         for t, d, q in MANUFACTURING_IDEAS) + '</div>')
 
 
+ROBO_PROMPT = ("Build a robotics fleet and model release app. Robots (AMRs, forklifts, arms) move through zones (warehouse, assembly cell, "
+    "charging bay, test track) on a live 3D map, coloured by status: running, charging, observation, fault, safety stop. Track ML model "
+    "versions with their regression pass rate, test runs, deployments of models to robots, and incidents. Rules: only the Safety Lead can "
+    "approve a release, and only when the regression pass rate is at least 95%; only approved models can be deployed; only the Safety Lead "
+    "can clear a safety stop; test runs can't be edited after they are saved; audit every change. Changes must appear for everyone within "
+    "a second. Roles: Operator, Test Engineer, ML Engineer, Safety Lead, Program Manager.")
+ROBOTICS_IDEAS = [
+    ("Experiment and model registry", "Every training run and model version with its dataset, metrics, owner and status, from draft to released.",
+     "Build an experiment and model registry: projects, datasets with version and source, training runs with their parameters and metrics, and model versions that move from Draft to Candidate to Approved to Retired. Only a reviewer can approve, and approved versions can't be edited. Dashboard of the latest metrics per model."),
+    ("Validation campaign tracker", "Test plans, scenarios and results across simulation, test track and field, with pass rates per release.",
+     "Build a validation campaign tracker: test plans per release, scenarios grouped by category, test runs in simulation, on the test track or in the field with pass or fail and notes, and a pass rate per release and category. Test runs are append-only. Engineers record results; the program manager sees a dashboard per release."),
+    ("Test vehicle and robot scheduler", "Book vehicles, robots, drivers and track time, with check-out and check-in condition notes.",
+     "Build a test fleet scheduler: test vehicles and robots, the test track and bays, and bookings with a driver or operator, date and time slot. No double bookings. Check-out and check-in with battery or fuel level, mileage and condition notes. Fleet managers approve bookings."),
+    ("Field issue and log triage", "Field reports with log files and videos attached, triaged by severity and linked to the model version running at the time.",
+     "Build a field issue tracker: each issue has the robot or vehicle, site, model version running at the time, severity, attached log files and videos, and status from New to Triaged to Fixed to Verified. Number issues automatically, keep an audit log, and show open issues per model version."),
+    ("Robot study and user trials", "Sessions, participants with consent, tasks and observations for human-robot studies.",
+     "Build a human-robot study app: studies with protocols, participants with consent status (researchers see only coded IDs), sessions with tasks, observations and ratings, and attachments. Only the study lead can unlock a participant's contact details. Export results per study."),
+    ("Build and calibration records", "Serial numbers, part lots, firmware and calibration per unit, for traceability from build to field.",
+     "Build a robot build record app: each unit with its serial number, the part lots and firmware installed, calibration results with the technician and date, and its current site. Released build records can't be edited, only revised. Search any part lot to see every unit that contains it."),
+]
+
+
+def robotics_block():
+    return ('        <div class="video-grid" style="margin:28px 0 8px"><div class="video-frame"><video controls muted playsinline preload="none" poster="assets/img/robo-ops-poster.jpg" style="object-fit:contain" aria-label="RoboOps sample: a live 3D robot fleet; an operator reports a safety stop, a release below the 95 percent pass rate is refused, a test engineer records a new result, the safety lead approves and deploys the model"><source src="assets/video/robo-ops.mp4" type="video/mp4"><a href="assets/video/robo-ops.mp4">Download the RoboOps video (MP4)</a></video></div>'
+        '<div class="video-copy"><h3>RoboOps: robot fleet and model releases</h3><ul>'
+        '<li>Robots move through warehouse, assembly, charging and test-track zones on a live 3D map.</li>'
+        '<li>An operator reports a safety stop, and it shows on the Safety Lead&rsquo;s screen within a second.</li>'
+        '<li>A model release below a 95% regression pass rate is refused, whoever tries.</li>'
+        '<li>Only approved models can be deployed, and every change and refusal is in the audit log.</li></ul>'
+        '<p class="fine">NeoApps runs the work around your robots: releases, tests, fleet status, incidents and audit. Real-time control and model training stay in your own stack.</p>'
+        '<details><summary>Starter prompt</summary>' + prompt_box(escape("Use the NeoApps connector. " + ROBO_PROMPT + " Show me the screens and access rules before building."), "Copy prompt") + '</details>'
+        f'<p><a class="text-link" href="{GITHUB}/tree/main/samples/robo-ops">See the open-source sample on GitHub →</a></p></div></div>\n'
+        '        <h3 style="margin-top:36px">Robotics and automotive apps you can build today</h3><div class="tiles">' + "".join(
+        '<article class="tile"><h3>' + escape(t) + '</h3><p>' + escape(d) + '</p><details><summary>Starter prompt</summary>'
+        + prompt_box(escape("Use the NeoApps connector. " + q + " Show me the screens and access rules before building."), "Copy prompt") + '</details></article>'
+        for t, d, q in ROBOTICS_IDEAS) + '</div>')
+
+
 for i, (anchor, name, items) in enumerate(INDUSTRIES):
-    inner = cards(items) + ("\n" + manufacturing_tiles() if anchor == "manufacturing" else "")
+    inner = cards(items) + ("\n" + manufacturing_tiles() if anchor == "manufacturing" else "\n" + robotics_block() if anchor == "robotics" else "")
     uc += section(anchor, "Industry", name, None, inner, white=bool(i % 2))
 FACILITY_PROMPT = ("Build a real-time 3D apartment building facility map. Include multiple buildings, floors, apartment units and shared "
     "zones (lobby, laundry room, boiler room) drawn on an interactive 3D floor plan. Colour each unit by its worst open issue: red for a "
