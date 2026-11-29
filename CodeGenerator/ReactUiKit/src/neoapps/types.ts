@@ -171,6 +171,8 @@ export interface Me {
   tenant_assigned?: boolean;
   tenancy?: boolean;
   tenant_table?: string | null;
+  /** the tenancy column (ui.config tenancy.column); the server fills it for tenant users */
+  tenant_column?: string | null;
   is_admin: boolean;
   permissions: Record<string, Permission>;
   /** language the user chose (saved on the server), e.g. "fr"; null = not chosen yet */
