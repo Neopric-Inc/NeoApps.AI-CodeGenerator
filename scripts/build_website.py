@@ -9,6 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent / "website"
 CLOUD_URL = "https://cloud.neoapps.ai/mcp"
 SIGNUP_URL = "https://cloud.neoapps.ai/signup"
+MARKET = "https://neopric-inc.github.io/NeoApps-Marketplace"
 GITHUB = "https://github.com/Neopric-Inc/NeoApps.AI-CodeGenerator"
 
 EXTRA_CSS = """
@@ -51,7 +52,9 @@ NAV = [
         ("use-cases.html#public", "Nonprofit and government"),
         ("#sep", ""),
         ("use-cases.html#prompt-library", "Prompt library"),
+        ("use-cases.html#marketplace", "App marketplace: 119 briefs"),
     ]),
+    ("https://neopric-inc.github.io/NeoApps-Marketplace/", "Marketplace", None),
     ("pricing.html", "Pricing", None),
     ("docs.html", "Docs", None),
     ("developers.html", "Developers", [
@@ -100,7 +103,7 @@ FOOTER = f"""  <footer>
     <div class="wrap footer-row">
       <a class="brand" href="index.html"><span class="brand-mark">N</span>NeoApps.AI</a>
       <span>Custom software, built by your AI, owned by you.</span>
-      <div class="footer-links"><a href="get-started.html">Assistant setup guide</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="developers.html">Developers</a><a href="security.html">Security</a><a href="llms.txt">For agents</a><a href="{GITHUB}">GitHub</a><a href="mailto:info@neopric.com">Contact</a></div>
+      <div class="footer-links"><a href="get-started.html">Assistant setup guide</a><a href="{MARKET}/">Marketplace</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="developers.html">Developers</a><a href="security.html">Security</a><a href="llms.txt">For agents</a><a href="{GITHUB}">GitHub</a><a href="mailto:info@neopric.com">Contact</a></div>
     </div>
   </footer>"""
 
@@ -375,7 +378,7 @@ home = """    <section class="hero">
         <div class="featured-grid">
 {home_examples}
         </div>
-        <p><a class="text-link" href="use-cases.html#prompt-library">Browse all starter prompts →</a></p>""") \
+        <p><a class="text-link" href="use-cases.html#prompt-library">Browse all starter prompts →</a> · <a class="text-link" href="{MARKET}/">Browse 119 app briefs and try sample apps in the marketplace →</a></p>""") \
 + section("showcase", "Built in ChatGPT", "A 3D apartment map, from one conversation", None,
     '        <div class="video-grid"><div class="video-frame"><video controls muted playsinline preload="none" poster="assets/img/apartment-facility-map-poster.jpg" style="object-fit:contain" aria-label="Apartment Facility Map, built in ChatGPT with NeoApps: the prompt, then each floor as a furnished 3D cutaway, an exploded view of the building, and one apartment isolated with its appliances and open tickets"><source src="assets/video/apartment-facility-map.mp4" type="video/mp4"><a href="assets/video/apartment-facility-map.mp4">Download the Apartment Facility Map video (MP4)</a></video></div>'
     '<div class="video-copy"><ul><li>Describe the app in ChatGPT with the NeoApps connector: buildings, units, tickets and who can do what.</li>'
@@ -494,8 +497,32 @@ def manufacturing_tiles():
         for t, d, q in MANUFACTURING_IDEAS) + '</div>')
 
 
+MARKET_COLLECTIONS = [
+    ("team-operations-internal-tools", "Team operations and internal tools", 20, "Standups, onboarding checklists, equipment loans, on-call rotations, OKR check-ins."),
+    ("client-services-agencies-consultants", "Client services, agencies and consultants", 20, "Quote calculators, client approval portals, timesheets and retainers, document checklists."),
+    ("data-research-ai-micro-utilities", "Data, research and AI utilities", 20, "CSV cleaning, interview tagging, survey cross-tabs, prompt libraries, release notes."),
+    ("nonprofit-operations", "Nonprofit operations", 19, "Grant reporting, volunteer hours, donor records, program intake."),
+    ("education-communities-events", "Education, communities and events", 15, "Volunteer shift sign-ups, workshops, clubs and event registrations."),
+    ("niche-small-business-field-ops", "Small business and field operations", 10, "Custom orders, bookings, job sheets and inspections."),
+    ("personal-everyday-life", "Personal and everyday life", 15, "Trip expense splitting, renovation budgets, RSVPs, habit and pantry trackers."),
+]
+MARKET_SAMPLES = [(1, "Trip Expense Splitter"), (16, "Team Lunch Orders"), (36, "Project Quote Calculator"), (37, "Brand Asset Portal"),
+    (56, "CSV Cleaner"), (57, "Interview Insight Tagger"), (79, "Volunteer Shift Sign-Up"), (92, "Custom Cake Orders"),
+    (102, "Grant Compliance & Reporting Tracker"), (110, "Volunteer Hours & Activity Log")]
+uc += section("marketplace", "Marketplace", "119 ready-made app briefs, in seven collections",
+    "Each brief has a build prompt, the roles and access rules, and an acceptance test to check the result. Ten of them can be tried right in your browser with sample data.",
+    '        <div class="includes">' + "".join(
+        f'<article class="include"><h3><a class="text-link" href="{MARKET}/catalog/#category-{slug}">{escape(name)}</a></h3><p>{n} briefs. {escape(desc)}</p></article>'
+        for slug, name, n, desc in MARKET_COLLECTIONS) + '</div>\n'
+    '        <h3 style="margin-top:32px">Try a sample app</h3><p class="fine" style="margin-top:6px">Runs in your browser with fictional records. Nothing is saved to an account.</p>'
+    '<div class="trust" style="margin-top:12px">' + "".join(f'<a class="button secondary small" href="{MARKET}/#/demo/{i}">{escape(t)}</a>' for i, t in MARKET_SAMPLES) + '</div>\n'
+    f'        <p style="margin:24px 0 0"><a class="button" href="{MARKET}/">Open the marketplace</a> <a class="text-link" href="{MARKET}/catalog/">Browse all 119 briefs →</a></p>',
+    white=True)
 for i, (anchor, name, items) in enumerate(INDUSTRIES):
     inner = cards(items) + ("\n" + manufacturing_tiles() if anchor == "manufacturing" else "")
+    if anchor == "public":
+        inner += f'\n        <p style="margin:20px 0 0"><a class="text-link" href="{MARKET}/#/nonprofits">See 19 nonprofit app briefs in the marketplace, including grant reporting and volunteer hours samples →</a></p>'
+
     uc += section(anchor, "Industry", name, None, inner, white=bool(i % 2))
 FACILITY_PROMPT = ("Build a real-time 3D apartment building facility map. Include multiple buildings, floors, apartment units and shared "
     "zones (lobby, laundry room, boiler room) drawn on an interactive 3D floor plan. Colour each unit by its worst open issue: red for a "

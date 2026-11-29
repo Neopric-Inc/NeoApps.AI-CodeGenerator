@@ -12,6 +12,13 @@ Start with the goal, the people who use the app, and what they need to do. Show 
 - [Connect your assistant](https://neoapps.ai/get-started.html): Choose an assistant and copy a starter prompt.
 - [App examples](https://neoapps.ai/use-cases.html#featured): Explore business workflows the generator can support.
 
+## Marketplace
+
+- [NeoApps marketplace](https://neopric-inc.github.io/NeoApps-Marketplace/): 119 app briefs in 7 collections, each with a build prompt, roles and access rules, and an acceptance test. 10 can be tried in the browser with fictional data.
+- [Marketplace catalog](https://neopric-inc.github.io/NeoApps-Marketplace/catalog/): All briefs as plain HTML.
+- [Marketplace full text](https://neopric-inc.github.io/NeoApps-Marketplace/llms.txt): Every brief, prompt and acceptance test in one file.
+- [Nonprofit collection](https://neopric-inc.github.io/NeoApps-Marketplace/#/nonprofits): 19 nonprofit briefs, including grant reporting and volunteer hours samples.
+
 ## Agent and developer references
 
 - [Cloud workflow](https://github.com/Neopric-Inc/NeoApps.AI-CodeGenerator/blob/main/docs/CLOUD.md): Hosted MCP tools, sign-in, and deployment.
