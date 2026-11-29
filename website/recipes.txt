@@ -1,4 +1,4 @@
-# NeoApps.AI recipes (240)
+# NeoApps.AI recipes (249)
 
 Copy a recipe into an AI assistant connected to NeoApps (https://cloud.neoapps.ai/mcp). Web page: https://neoapps.ai/recipes.html
 
@@ -346,6 +346,16 @@ Use the NeoApps connector. Build an AI governance app: AI systems with owner, ve
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
+### Construction tenders and estimates
+
+https://neoapps.ai/recipes.html#r-construction-tenders-estimates
+
+Track tenders to bid on, build estimates from line items, and turn won bids into projects.
+
+Use the NeoApps connector. Build a construction bidding app: tenders with owner, closing date and scope, a go or no-go decision, estimates with line items for labour, materials and subcontractors and a markup, submission tracking, and won bids converted into projects with a budget. An estimate is locked once submitted. Roles: estimator, project manager, owner (approves bids above $250,000). Dashboard: tenders closing this week, win rate, value submitted this quarter.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
 ## Team operations and internal tools
 
 Standups, onboarding, approvals, equipment, on-call and everyday team workflows.
@@ -627,6 +637,16 @@ https://neoapps.ai/recipes.html#r-clock-in-out
 Staff clock in and out on their phone; managers approve weekly timesheets.
 
 Use the NeoApps connector. Build a time clock app: employees clock in and out from their phone with an optional note, breaks, weekly timesheets that total hours, overtime flagged above 40 hours, and manager approval that locks the week. Employees see only their own entries. Dashboard: who is clocked in now, hours this week by team, timesheets waiting for approval.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Contractor milestones and payouts
+
+https://neoapps.ai/recipes.html#r-contractor-milestone-payouts
+
+Milestones and timesheets for contractors, approved by a manager before a payout is recorded.
+
+Use the NeoApps connector. Build a contractor payments app: contractors with rate and currency, projects with milestones and amounts, timesheets against a project, manager approval of milestones and timesheets, and payout records created automatically when something is approved. Contractors see only their own work and payouts. Approved items can't be edited. Dashboard: waiting for approval, approved but unpaid, paid this month.
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
@@ -914,6 +934,16 @@ Use the NeoApps connector. Build a social media content app: clients, channels, 
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
+### Creator campaign marketplace
+
+https://neoapps.ai/recipes.html#r-creator-campaign-marketplace
+
+Brands post content campaigns, creators apply and submit their posts, brands approve and track payouts.
+
+Use the NeoApps connector. Build a creator campaign app: brands post campaigns with a brief, budget per post and deadline; creators apply; the brand accepts creators; accepted creators submit a link to their post; the brand approves or asks for changes; approved posts create a payout record. Creators see only campaigns open to them and their own submissions. Dashboard: open campaigns, submissions to review, payouts owed.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
 ## Live boards, maps and 3D
 
 Screens that update for everyone at once: dispatch maps, floor plans, dashboards, games.
@@ -1065,6 +1095,16 @@ https://neoapps.ai/recipes.html#r-hotel-housekeeping-board
 Every room on a floor plan, coloured clean, dirty, inspecting or out of order, updated live.
 
 Use the NeoApps connector. Build a live housekeeping board: floors and rooms drawn as a 2D plan, each room coloured by status (dirty, cleaning, inspecting, clean, out of order), housekeepers who update only the rooms assigned to them from their phone, and supervisors who inspect and release rooms. Changes appear on the front desk screen within a second.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Food delivery with drivers
+
+https://neoapps.ai/recipes.html#r-food-delivery-with-drivers
+
+Restaurants receive orders, a dispatcher assigns drivers, and drivers update each delivery from their phone.
+
+Use the NeoApps connector. Build a delivery app for a group of local restaurants: restaurants with menus, customer orders from a public ordering page, a live dispatch board where orders move from new to preparing to ready, drivers assigned to ready orders, and a phone screen for drivers to mark picked up and delivered. Restaurants see only their own orders; drivers see only their own deliveries. Prices always come from the database. Dashboard: orders today, average delivery time, orders by restaurant.
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
@@ -1289,6 +1329,16 @@ https://neoapps.ai/recipes.html#r-recipe-nutrition-labels
 Ingredients with cost and nutrition per 100 g; recipes calculate cost per serving, nutrition and allergens.
 
 Use the NeoApps connector. Build a recipe app for a small food business: ingredients with cost per kg, nutrition per 100 g and allergens, recipes with ingredient quantities and servings, and a recipe page that calculates cost per serving, nutrition per serving and the list of allergens. Changing an ingredient's cost updates every recipe. Dashboard: recipes with the highest cost per serving.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Construction site diary
+
+https://neoapps.ai/recipes.html#r-construction-site-diary
+
+Daily site entries with weather, crew, work done, photos, risks and sign-off.
+
+Use the NeoApps connector. Build a site diary app: projects, daily site entries with weather, crew on site, work completed, delays and photos, a risk register per project, and site instructions that need the project manager's approval. Entries are locked after the superintendent signs them off at day end. Superintendents see only their own projects. Dashboard: entries missing today, open risks by project, delays this month.
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
@@ -2330,6 +2380,26 @@ Use the NeoApps connector. Build a local marketplace: vendors with their own pro
 
 Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
 
+### Paid membership community
+
+https://neoapps.ai/recipes.html#r-paid-membership-community
+
+Membership tiers, gated courses and posts, events and member directory, with paid plans.
+
+Use the NeoApps connector. Build a membership community app: membership tiers with a monthly price, members with their tier, courses and posts that are visible only to the tiers allowed, events with RSVPs and a capacity limit, and a member directory. Members see only content for their tier; creators publish content; admins manage tiers. Dashboard: active members by tier, new members this month, event sign-ups.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
+### Investor deal flow
+
+https://neoapps.ai/recipes.html#r-investor-deal-flow
+
+Startups apply through a form, the team scores them, and promising ones move into due diligence.
+
+Use the NeoApps connector. Build a deal flow app for an investment fund: a public application form for founders with a pitch deck upload, companies with stage, sector and ask, scoring by partners against criteria, a pipeline from new to screening to diligence to term sheet, and a diligence checklist per company with documents. Only partners can move a company to term sheet. Dashboard: new applications this week, companies in diligence, average score by sector.
+
+Ask me a few questions, then show me the screens, roles and access rules, and wait for my approval before publishing.
+
 ## Personal and everyday life
 
 Trips, budgets, households, hobbies and family logistics.
@@ -2685,5 +2755,25 @@ https://neoapps.ai/recipes.html#r-custom-api-browser-job
 Capture a Playwright run with screenshots, video and browser/network diagnostics.
 
 Build a custom browser-job example using the repository's existing Playwright patterns. Run an authorized browser flow against a local demo app, capture screenshots and video, and record console messages, failed requests, and network errors with progress updates. Restrict the job to approved URLs and test accounts; never capture real customer data or credentials. Store artifacts with the job record and show them in a reviewable job detail screen.
+
+Shared build instructions: Inspect the NeoApps repository, README, and relevant docs/ files if they are available; if only the hosted Cloud MCP is connected, inspect its available tools and Cloud guidance instead. Ask me focused discovery questions, then show a blueprint covering roles, data, screens, workflows, permissions, integrations, acceptance checks, and risks; wait for my approval before generating. Use the repository's supported stack and preserve existing data and migration safety when working locally. Enforce permissions in the backend, use synthetic demo data, and record important changes. Treat AI output as advisory, cite source documents for extracted facts, and require authorized human approval for consequential decisions or external actions. Do not invent platform features or integrations: mock unavailable connections and list them as follow-up work. Ask whether I want a local/self-hosted build or managed NeoApps Cloud. For local builds, build and show the app locally first. For managed deployment, guide me to add the connector https://cloud.neoapps.ai/mcp (Claude: Settings → Connectors → Add custom connector; Codex: codex mcp add neoapps --url https://cloud.neoapps.ai/mcp; ChatGPT: Settings → Apps & Connectors → Create, with Developer mode on; Gemini: Connectors → + Custom, then type @NeoApps Cloud in a chat) and create my account there, explain the US$49/month one-app and US$149/month three-app plans (hosting and database included), and wait for my approval and an active plan before publishing. Use the region the service offers (US today), verify the returned status, and share the actual app URL. Never ask me for passwords, card numbers or API keys in this chat; AI keys are added on the NeoApps AI settings page. Keep source and application definitions in my Git repository where the selected flow supports it; explain runtime model/API charges separately.
+
+### Review gate for AI agent actions
+
+https://neoapps.ai/recipes.html#r-agent-action-review-gate
+
+Your AI agents send proposed actions through the API; rules allow, hold for review or block them.
+
+Build an approval gate for AI agents: agents with an owner and a risk tier, and proposed actions sent through the API with the action type, target and amount. Rules decide on arrival: low-risk actions are allowed, actions above an amount limit go to Review, and blocked action types are refused. Reviewers approve or reject held actions with a reason, and every decision is kept in an append-only log. Dashboard: actions waiting for review, blocked today, approvals by reviewer.
+
+Shared build instructions: Inspect the NeoApps repository, README, and relevant docs/ files if they are available; if only the hosted Cloud MCP is connected, inspect its available tools and Cloud guidance instead. Ask me focused discovery questions, then show a blueprint covering roles, data, screens, workflows, permissions, integrations, acceptance checks, and risks; wait for my approval before generating. Use the repository's supported stack and preserve existing data and migration safety when working locally. Enforce permissions in the backend, use synthetic demo data, and record important changes. Treat AI output as advisory, cite source documents for extracted facts, and require authorized human approval for consequential decisions or external actions. Do not invent platform features or integrations: mock unavailable connections and list them as follow-up work. Ask whether I want a local/self-hosted build or managed NeoApps Cloud. For local builds, build and show the app locally first. For managed deployment, guide me to add the connector https://cloud.neoapps.ai/mcp (Claude: Settings → Connectors → Add custom connector; Codex: codex mcp add neoapps --url https://cloud.neoapps.ai/mcp; ChatGPT: Settings → Apps & Connectors → Create, with Developer mode on; Gemini: Connectors → + Custom, then type @NeoApps Cloud in a chat) and create my account there, explain the US$49/month one-app and US$149/month three-app plans (hosting and database included), and wait for my approval and an active plan before publishing. Use the region the service offers (US today), verify the returned status, and share the actual app URL. Never ask me for passwords, card numbers or API keys in this chat; AI keys are added on the NeoApps AI settings page. Keep source and application definitions in my Git repository where the selected flow supports it; explain runtime model/API charges separately.
+
+### Vulnerability findings tracker
+
+https://neoapps.ai/recipes.html#r-vulnerability-findings-tracker
+
+Import scanner results per client, track findings to closure, and share a report link with each client.
+
+Build a security findings app for a managed security provider: clients, assets, scan imports from CSV, findings with severity, CVE, affected asset and status (open, in progress, accepted risk, fixed), owners and due dates by severity, and accepted risk that needs a manager's approval and a reason. Each client gets a share link to their own report. Dashboard: open criticals, overdue findings, fixed this month by client.
 
 Shared build instructions: Inspect the NeoApps repository, README, and relevant docs/ files if they are available; if only the hosted Cloud MCP is connected, inspect its available tools and Cloud guidance instead. Ask me focused discovery questions, then show a blueprint covering roles, data, screens, workflows, permissions, integrations, acceptance checks, and risks; wait for my approval before generating. Use the repository's supported stack and preserve existing data and migration safety when working locally. Enforce permissions in the backend, use synthetic demo data, and record important changes. Treat AI output as advisory, cite source documents for extracted facts, and require authorized human approval for consequential decisions or external actions. Do not invent platform features or integrations: mock unavailable connections and list them as follow-up work. Ask whether I want a local/self-hosted build or managed NeoApps Cloud. For local builds, build and show the app locally first. For managed deployment, guide me to add the connector https://cloud.neoapps.ai/mcp (Claude: Settings → Connectors → Add custom connector; Codex: codex mcp add neoapps --url https://cloud.neoapps.ai/mcp; ChatGPT: Settings → Apps & Connectors → Create, with Developer mode on; Gemini: Connectors → + Custom, then type @NeoApps Cloud in a chat) and create my account there, explain the US$49/month one-app and US$149/month three-app plans (hosting and database included), and wait for my approval and an active plan before publishing. Use the region the service offers (US today), verify the returned status, and share the actual app URL. Never ask me for passwords, card numbers or API keys in this chat; AI keys are added on the NeoApps AI settings page. Keep source and application definitions in my Git repository where the selected flow supports it; explain runtime model/API charges separately.

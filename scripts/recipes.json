@@ -2214,6 +2214,69 @@
    "collection": "live",
    "summary": "Every room on a floor plan, coloured clean, dirty, inspecting or out of order, updated live.",
    "prompt": "Build a live housekeeping board: floors and rooms drawn as a 2D plan, each room coloured by status (dirty, cleaning, inspecting, clean, out of order), housekeepers who update only the rooms assigned to them from their phone, and supervisors who inspect and release rooms. Changes appear on the front desk screen within a second."
+  },
+  {
+   "id": "paid-membership-community",
+   "title": "Paid membership community",
+   "collection": "platform",
+   "summary": "Membership tiers, gated courses and posts, events and member directory, with paid plans.",
+   "prompt": "Build a membership community app: membership tiers with a monthly price, members with their tier, courses and posts that are visible only to the tiers allowed, events with RSVPs and a capacity limit, and a member directory. Members see only content for their tier; creators publish content; admins manage tiers. Dashboard: active members by tier, new members this month, event sign-ups."
+  },
+  {
+   "id": "construction-tenders-estimates",
+   "title": "Construction tenders and estimates",
+   "collection": "industry",
+   "summary": "Track tenders to bid on, build estimates from line items, and turn won bids into projects.",
+   "prompt": "Build a construction bidding app: tenders with owner, closing date and scope, a go or no-go decision, estimates with line items for labour, materials and subcontractors and a markup, submission tracking, and won bids converted into projects with a budget. An estimate is locked once submitted. Roles: estimator, project manager, owner (approves bids above $250,000). Dashboard: tenders closing this week, win rate, value submitted this quarter."
+  },
+  {
+   "id": "construction-site-diary",
+   "title": "Construction site diary",
+   "collection": "field",
+   "summary": "Daily site entries with weather, crew, work done, photos, risks and sign-off.",
+   "prompt": "Build a site diary app: projects, daily site entries with weather, crew on site, work completed, delays and photos, a risk register per project, and site instructions that need the project manager's approval. Entries are locked after the superintendent signs them off at day end. Superintendents see only their own projects. Dashboard: entries missing today, open risks by project, delays this month."
+  },
+  {
+   "id": "contractor-milestone-payouts",
+   "title": "Contractor milestones and payouts",
+   "collection": "team",
+   "summary": "Milestones and timesheets for contractors, approved by a manager before a payout is recorded.",
+   "prompt": "Build a contractor payments app: contractors with rate and currency, projects with milestones and amounts, timesheets against a project, manager approval of milestones and timesheets, and payout records created automatically when something is approved. Contractors see only their own work and payouts. Approved items can't be edited. Dashboard: waiting for approval, approved but unpaid, paid this month."
+  },
+  {
+   "id": "creator-campaign-marketplace",
+   "title": "Creator campaign marketplace",
+   "collection": "client",
+   "summary": "Brands post content campaigns, creators apply and submit their posts, brands approve and track payouts.",
+   "prompt": "Build a creator campaign app: brands post campaigns with a brief, budget per post and deadline; creators apply; the brand accepts creators; accepted creators submit a link to their post; the brand approves or asks for changes; approved posts create a payout record. Creators see only campaigns open to them and their own submissions. Dashboard: open campaigns, submissions to review, payouts owed."
+  },
+  {
+   "id": "agent-action-review-gate",
+   "title": "Review gate for AI agent actions",
+   "collection": "developers",
+   "summary": "Your AI agents send proposed actions through the API; rules allow, hold for review or block them.",
+   "prompt": "Build an approval gate for AI agents: agents with an owner and a risk tier, and proposed actions sent through the API with the action type, target and amount. Rules decide on arrival: low-risk actions are allowed, actions above an amount limit go to Review, and blocked action types are refused. Reviewers approve or reject held actions with a reason, and every decision is kept in an append-only log. Dashboard: actions waiting for review, blocked today, approvals by reviewer."
+  },
+  {
+   "id": "vulnerability-findings-tracker",
+   "title": "Vulnerability findings tracker",
+   "collection": "developers",
+   "summary": "Import scanner results per client, track findings to closure, and share a report link with each client.",
+   "prompt": "Build a security findings app for a managed security provider: clients, assets, scan imports from CSV, findings with severity, CVE, affected asset and status (open, in progress, accepted risk, fixed), owners and due dates by severity, and accepted risk that needs a manager's approval and a reason. Each client gets a share link to their own report. Dashboard: open criticals, overdue findings, fixed this month by client."
+  },
+  {
+   "id": "food-delivery-with-drivers",
+   "title": "Food delivery with drivers",
+   "collection": "live",
+   "summary": "Restaurants receive orders, a dispatcher assigns drivers, and drivers update each delivery from their phone.",
+   "prompt": "Build a delivery app for a group of local restaurants: restaurants with menus, customer orders from a public ordering page, a live dispatch board where orders move from new to preparing to ready, drivers assigned to ready orders, and a phone screen for drivers to mark picked up and delivered. Restaurants see only their own orders; drivers see only their own deliveries. Prices always come from the database. Dashboard: orders today, average delivery time, orders by restaurant."
+  },
+  {
+   "id": "investor-deal-flow",
+   "title": "Investor deal flow",
+   "collection": "platform",
+   "summary": "Startups apply through a form, the team scores them, and promising ones move into due diligence.",
+   "prompt": "Build a deal flow app for an investment fund: a public application form for founders with a pitch deck upload, companies with stage, sector and ask, scoring by partners against criteria, a pipeline from new to screening to diligence to term sheet, and a diligence checklist per company with documents. Only partners can move a company to term sheet. Dashboard: new applications this week, companies in diligence, average score by sector."
   }
  ]
 }
