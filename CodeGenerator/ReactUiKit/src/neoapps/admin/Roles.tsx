@@ -124,7 +124,7 @@ export const Roles: React.FC = () => {
           {!role?.is_admin && role && role.members === 0 && <Alert severity="info" sx={{ borderRadius: 0 }}>{t("No members have this role yet.")}</Alert>}
           <Table size="small">
             <TableHead>
-              <TableRow sx={{ "& th": { bgcolor: "grey.50", fontWeight: 600 } }}>
+              <TableRow sx={{ "& th": { bgcolor: "action.hover", fontWeight: 600 } }}>
                 <TableCell>{t("Table")}</TableCell>
                 {ACTIONS.map((a) => (
                   <TableCell key={a} align="center">

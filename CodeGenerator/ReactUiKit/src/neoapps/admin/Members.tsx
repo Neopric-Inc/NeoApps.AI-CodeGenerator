@@ -162,7 +162,7 @@ export const Members: React.FC = () => {
       <Paper variant="outlined" sx={{ borderRadius: 2, overflow: "hidden" }}>
         <Table>
           <TableHead>
-            <TableRow sx={{ "& th": { bgcolor: "grey.50", fontWeight: 600, fontSize: 12, textTransform: "uppercase", color: "text.secondary" } }}>
+            <TableRow sx={{ "& th": { bgcolor: "action.hover", fontWeight: 600, fontSize: 12, textTransform: "uppercase", color: "text.secondary" } }}>
               <TableCell>{head("username", t("Username"))}</TableCell><TableCell>{t("Sign-in email")}</TableCell><TableCell>{head("role", t("Role"))}</TableCell>{(pickTenant || me?.tenancy) && <TableCell>{t("Tenant")}</TableCell>}<TableCell>{t("Active")}</TableCell><TableCell>{head("createdAt", t("Added"))}</TableCell>
             </TableRow>
           </TableHead>

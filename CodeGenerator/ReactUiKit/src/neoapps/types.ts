@@ -1,3 +1,4 @@
+import type { LayoutConfig } from "./layout/types";
 // Shapes of the two runtime files the generator writes into public/:
 //   schema.json     - tables, columns and relations read from the database (do not edit by hand)
 //   ui.config.json  - optional overrides for labels, menus, list columns, widgets... (edit freely)
@@ -85,6 +86,8 @@ export interface UiConfig {
   appName?: string;
   tagline?: string;
   theme?: { primary?: string; secondary?: string };
+  /** Frame of the signed-in app (menu position, header, footer, brand, style, mobile) and of public pages. See docs/LAYOUT.md. */
+  layout?: LayoutConfig;
   /** Groups of the sidebar. Items are table names or page paths ("/progress", "/assistant", "/jobs"); pages not in a group show at the top. */
   menu?: MenuGroup[];
   /** Page paths left out of the sidebar ("/jobs"); the pages still open by link. */

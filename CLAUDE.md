@@ -88,6 +88,13 @@ Work in the app's planning folder `workspace/<App>/` (git-ignored): `requirement
    `TWILIO_ACCOUNT_SID`/`TWILIO_AUTH_TOKEN`, `WHATSAPP_TOKEN`/`WHATSAPP_APP_SECRET`/`WHATSAPP_VERIFY_TOKEN` (cloud:
    `https://cloud.neoapps.ai/apps/<slug>/secrets`). WhatsApp and marketing need opt-in; STOP and unsubscribe are automatic.
    Admin > Messages shows status, webhooks, a test send and the log.
+   **Layout and design:** the menu is a left sidebar by default. For a menu across the top, a dark sidebar, icons only,
+   a footer, an announcement bar, fonts, phone bottom tabs or the user's own website look, add `layout` to ui.config.json
+   (`nav`: sidebar | top | top+sidebar | rail; header, sidebar, brand, footer, style, mobile, public; see the guide). For a
+   design the settings can't make, write `extensions.layout` in `custom/index.tsx` (receives `LayoutProps`: nav already
+   filtered by permissions, the page, and built-in parts; always place `parts.HeaderActions` and, on phones,
+   `parts.MobileNav`); example `samples/harbor-health`. Then run `./neoapps layout-check <App> [--rtl] [--public /page]`,
+   look at the screenshots in `workspace/<App>/layout-check/` and fix what it reports. See `docs/LAYOUT.md`.
    **Languages:** for apps used in more than one language, add `i18n` to ui.config.json (`default`, `languages`,
    `translations` of the app's own words keyed by the English text shown; see the guide). Built-in screens are already
    translated into 42 languages (right-to-left included), each user picks theirs (saved per user), and browser page
@@ -173,6 +180,7 @@ added to every app table automatically and stamped by DataGuard on every write, 
 - `./neoapps new` exits 0 and `backendWarnings` / `frontendWarnings` are empty.
 - The generated solution builds: `dotnet build <App>.sln`. The UI builds: `npm run build`.
 - `/health` returns ok, login returns a token, and one create + list call succeeds.
+- When the app has a `layout` or a custom layout: `./neoapps layout-check <App>` reports no errors.
 - When ui.config.json has data rules: `./neoapps test <App>` passes (writes workspace/<App>/guard-test-report.json).
 - `GET /v1/api/Access/me` returns the admin's permissions. Log into the UI and open a list page and a form.
 - When the app has AI workflows or custom jobs: start one (`POST /v1/api/Jobs`), follow `GET /Jobs/{id}/events` until
