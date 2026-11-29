@@ -21,3 +21,23 @@
 if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   document.querySelectorAll('video[autoplay]').forEach(v => { v.removeAttribute('autoplay'); v.pause(); v.controls = true; });
 }
+
+// Videos load only when played (no YouTube requests until then)
+document.addEventListener('click', (event) => {
+  const play = event.target.closest('.yt-play');
+  if (!play) return;
+  const f = document.createElement('iframe');
+  f.src = `https://www.youtube-nocookie.com/embed/${play.dataset.yt}?autoplay=1&rel=0`;
+  f.title = play.getAttribute('aria-label') || 'Video';
+  f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+  f.allowFullscreen = true;
+  play.replaceWith(f);
+});
+
+// get-started.html#claude (or #chatgpt, #codex, #gemini) opens that assistant's steps
+const openFromHash = () => {
+  const d = location.hash && document.getElementById(location.hash.slice(1));
+  if (d && d.tagName === 'DETAILS') { d.open = true; d.scrollIntoView({ block: 'start' }); }
+};
+window.addEventListener('hashchange', openFromHash);
+openFromHash();
