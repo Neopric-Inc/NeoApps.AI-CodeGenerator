@@ -1062,7 +1062,7 @@ priv = section(None, "Privacy", "Privacy policy", f"Last updated {UPDATED}. This
 + section("share", "", "Who we share it with", None,
     """        <ul class="plain-list">
           <li><strong>Microsoft Azure:</strong> hosting, databases, storage and email delivery, in the region you choose.</li>
-          <li><strong>Stripe:</strong> payments.</li>
+          <li><strong>Stripe:</strong> payments. For apps that take card payments, the app owner's business, ID and bank details are entered in Stripe's own form and go to Stripe, not to us; we keep only their Stripe account id and whether it can take payments, and we keep 1% of each card payment.</li>
           <li><strong>AI providers you choose:</strong> only when you turn on AI in an app with your own key; the app sends the data its AI features need to that provider.</li>
           <li>When the law requires it.</li>
         </ul>
