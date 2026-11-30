@@ -82,6 +82,26 @@ export interface DashboardCard {
   currencyCode?: string;
 }
 
+export interface PaymentsConfig {
+  table: string;
+  /** Column with the order total (in the currency's main unit, e.g. 12.50). */
+  amount: string;
+  /** Status column, and its values after payment / a full refund. */
+  status: string;
+  paid?: string;
+  refunded?: string;
+  /** Statuses an order can be paid in (default: any but paid / refunded). */
+  payable?: string[];
+  /** 3-letter currency code, e.g. "usd" or "cad". */
+  currency?: string;
+  /** Column shown on the payment page ("Order {label}") and the customer's email column (prefilled). */
+  label?: string;
+  email?: string;
+  /** Card payment online (needs the owner's bank account connected), and/or pay at pickup. */
+  online?: boolean;
+  pickup?: boolean;
+}
+
 export interface UiConfig {
   appName?: string;
   tagline?: string;
@@ -93,6 +113,8 @@ export interface UiConfig {
   /** Page paths left out of the sidebar ("/jobs"); the pages still open by link. */
   hiddenPages?: string[];
   dashboard?: { cards?: DashboardCard[]; recentTable?: string };
+  /** Card payments through NeoApps (docs/PAYMENTS.md): the orders table, its total and status columns, and what customers may do. */
+  payments?: PaymentsConfig;
   tables?: Record<string, TableConfig>;
   /** Lists of tables that reference this table get a picker that limits them to one of its records (kept in ?scope=ID). */
   scopePicker?: { table: string };

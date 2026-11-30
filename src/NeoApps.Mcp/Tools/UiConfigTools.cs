@@ -319,6 +319,18 @@ internal static class UiConfigTools
               NeoApps (SMTP_PASSWORD; TWILIO_ACCOUNT_SID + TWILIO_AUTH_TOKEN; WHATSAPP_TOKEN + WHATSAPP_APP_SECRET + WHATSAPP_VERIFY_TOKEN
               for Meta). Admin > Messages shows status, what is missing, a test send, every message and the replies; webhooks
               to give Twilio/Meta are listed there. Customer emails use the app's own sender (no NeoApps relay).
+          "payments": { ... }  Customers pay for orders by card (a store, bookings, invoices) and/or at pickup. No keys, no code:
+              on NeoApps Cloud the owner clicks "Set up payments" on the dashboard and enters their business and bank details in
+              Stripe's form (about 5 minutes); money goes to their bank account. NeoApps keeps 1% of card payments (not pickup).
+                "payments": { "table": "orders", "amount": "total", "status": "order_status", "paid": "Paid",
+                              "refunded": "Refunded", "payable": ["Placed"], "currency": "usd",
+                              "label": "order_number", "email": "customer_email", "online": true, "pickup": true }
+              amount = the order's total column (DECIMAL, e.g. 12.50); the server always charges what is in the database.
+              Include the paid/refunded values in the status column's options. The order page gets a "Pay by card" button;
+              storefronts (custom publicRoutes) create the order with publicApi("POST", "orders", ...) and then call
+              startCheckout(id) from "../neoapps/payments" (usePayments() says whether card and/or pickup are on). Customers
+              land on /pay/done afterwards. Paid and refunded orders are set by NeoApps (lifecycles allow it), with history.
+              Keep the orders table out of publicApi "r" (customers shouldn't list other orders); "c" is fine.
           "layout": { ... }  The frame of the app: where the menu sits, header, footer, brand, fonts, phone menu, public pages.
               Default (no layout) = left sidebar. Use it when the user wants their own look ("menu across the top", "like our
               website", "dark sidebar", "a footer with links"). Every value is optional:

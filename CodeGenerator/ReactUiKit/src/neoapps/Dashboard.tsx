@@ -9,6 +9,7 @@ import { DataTable } from "./DataTable";
 import { Icon } from "./icons";
 import { useReferences } from "./useReferences";
 import { extensions } from "./customExtensions";
+import { PaymentsCard } from "./payments";
 
 import { t, language, lower, tx } from "./i18n";
 async function loadCard(card: DashboardCard): Promise<number> {
@@ -110,6 +111,7 @@ export const Dashboard: React.FC = () => {
           mb: 3
         }}>{tx(config.tagline) || t("Here's what's happening in {app}.", { app: tx(config.appName) || schema.app })}</Typography>
       {extensions.dashboardTop && React.createElement(extensions.dashboardTop)}
+      <PaymentsCard />
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr 1fr", md: "repeat(4, 1fr)" }, gap: 2, mb: 3 }}>
         {cards.map((card, index) => (
           <Card key={index} variant="outlined" sx={{ borderRadius: 2 }}>
