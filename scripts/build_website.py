@@ -108,7 +108,7 @@ FOOTER = f"""  <footer>
     <div class="wrap footer-row">
       <a class="brand" href="index.html"><span class="brand-mark">N</span>NeoApps.AI</a>
       <span>Custom software, built by your AI, owned by you.</span>
-      <div class="footer-links"><a href="get-started.html">Assistant setup guide</a><a href="recipes.html">Recipes</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="developers.html">Developers</a><a href="security.html">Security</a><a href="llms.txt">For agents</a><a href="{GITHUB}">GitHub</a><a href="mailto:info@neopric.com">Contact</a></div>
+      <div class="footer-links"><a href="get-started.html">Assistant setup guide</a><a href="recipes.html">Recipes</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="developers.html">Developers</a><a href="security.html">Security</a><a href="connector.html">Connector</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="llms.txt">For agents</a><a href="{GITHUB}">GitHub</a><a href="mailto:info@neopric.com">Contact</a></div>
     </div>
   </footer>"""
 
@@ -985,5 +985,122 @@ first_app_guide = """
     ))
 page("docs.html", "First app guide · NeoApps.AI",
      "Choose an example, connect an assistant, review your plan, and publish your first NeoApps application.", first_app_guide)
+
+# ---------------------------------------------------------------- Connector, privacy, terms (directory listings link here)
+UPDATED = "30 November 2026"
+CONNECTOR_TOOLS = [
+    ("List my apps", "my_apps", "Reads", "Your apps: name, status, web address, region, storage used; your plan."),
+    ("Get app link", "open_app", "Reads", "The link to one app and how to sign in."),
+    ("Get app design rules", "start_here", "Reads", "The rules your assistant follows to design an app. No account data."),
+    ("Save app plan", "save_app_plan", "Writes", "Saves the plan your assistant wrote (requirements, tables, screens, roles) and returns a preview. Nothing goes live."),
+    ("Get app plan", "get_app_plan", "Reads", "Your saved plan, to make changes."),
+    ("List plan versions", "plan_history", "Reads", "Earlier versions of a plan."),
+    ("Restore plan version", "restore_plan", "Writes", "Makes an earlier version current again. Nothing goes live."),
+    ("Publish app", "publish_app", "Writes, can delete", "Builds the plan and puts it live, or updates the live app keeping its data. Only deletes data if you agreed to the listed loss."),
+    ("Check publish progress", "publish_status", "Reads", "Progress of a publish or a data copy."),
+    ("Connect existing database", "connect_database", "Reads", "Whether a database is connected, and the NeoApps page where you connect it. You type the password there, never in the chat."),
+    ("Find database tables", "find_tables", "Reads", "Table and column names and sizes of your connected database."),
+    ("Import database into plan", "import_database", "Writes", "Turns your connected database's tables into an app plan."),
+    ("Copy data into app", "copy_data", "Writes", "Copies rows from your connected database into the live app (adds and updates; never deletes)."),
+    ("Delete app", "delete_app", "Deletes", "Deletes an app and its data after you type its name to confirm. A final backup is kept 30 days."),
+    ("Open billing page", "billing", "Reads", "A link to your billing page."),
+    ("Check app secret settings", "secret_settings", "Reads", "Names of your app's secret settings and where to set them. Never the values."),
+    ("Check app AI settings", "ai_settings", "Reads", "Whether an app's AI is on, and the page where you add your own key."),
+]
+con_rows = "".join(f'<tr><th scope="row">{t}<br><code>{n}</code></th><td>{k}</td><td>{d}</td></tr>' for t, n, k, d in CONNECTOR_TOOLS)
+con = section(None, "Connector", "The NeoApps Cloud connector",
+    "Use NeoApps from Claude or ChatGPT: describe an app, review the plan, publish it and change it later, all in the conversation.",
+    """        <div class="hero-actions"><a class="button" href="get-started.html#connect">Connect it</a><a class="button secondary" href="#tools">What it can do</a></div>
+""", first=True) \
++ section("setup", "Set up", "Add it to your assistant", None,
+    cards([
+        ("Server address", "<code>https://cloud.neoapps.ai/mcp</code>. Sign-in is OAuth: your assistant opens the NeoApps sign-in page and never sees your password."),
+        ("Who it's for", "Anyone with a NeoApps Cloud account. The free plan needs no card."),
+        ("Try it", "Ask: “Use NeoApps to build a client portal where clients send requests and staff review them.” Then: “Publish it.”"),
+    ]), white=True) \
++ section("tools", "Tools", "What the connector can do", "Each tool is marked in your assistant as reading, writing or deleting. Your assistant asks before deleting.",
+    '        <div class="compare-wrap"><table class="compare"><thead><tr><th scope="col">Tool</th><th scope="col">Effect</th><th scope="col">What it does</th></tr></thead><tbody>' + con_rows + "</tbody></table></div>\n") \
++ section("data", "Your data", "What the connector sends to your assistant", None,
+    """        <ul class="plain-list">
+          <li>Your app names, status, web addresses, region, storage used, and your plan.</li>
+          <li>App plans you or your assistant wrote: requirements, table and field names, screens, roles.</li>
+          <li>Table and column names and sizes of a database you connected, and counts of copied rows.</li>
+          <li>Never: passwords, card numbers, API keys, secret values, or the records inside your apps.</li>
+        </ul>
+        <p>Details: <a class="text-link" href="privacy.html">Privacy policy</a>.</p>
+""", white=True) \
++ section("support", "Support", "Get help", None,
+    """        <p>Email <a class="text-link" href="mailto:info@neopric.com?subject=Connector">info@neopric.com</a>. Troubleshooting: <a class="text-link" href="docs.html#troubleshooting">First app guide</a>.</p>
+""")
+page("connector.html", "Connector · NeoApps.AI", "Use NeoApps Cloud from Claude or ChatGPT: what the connector does, what data it shares, and how to get help.", con)
+
+priv = section(None, "Privacy", "Privacy policy", f"Last updated {UPDATED}. This policy covers NeoApps Cloud (cloud.neoapps.ai), the NeoApps connector for AI assistants, and this website. NeoApps is run by Neopric Inc. (“we”).",
+    "", first=True) \
++ section("collect", "", "What we collect", None,
+    """        <ul class="plain-list">
+          <li><strong>Account:</strong> company name, email, username, a password hash (never the password), plan and billing status.</li>
+          <li><strong>Payments:</strong> handled by Stripe. We keep the Stripe customer and subscription ids, not card numbers.</li>
+          <li><strong>App plans:</strong> requirements, table and field names, screens and roles you or your assistant save.</li>
+          <li><strong>App data:</strong> the records, files and secret settings in apps you publish. You control this data; we host it for you.</li>
+          <li><strong>Connected databases:</strong> the connection you enter on our page (stored encrypted) and the rows you choose to copy.</li>
+          <li><strong>Usage and logs:</strong> sign-ins, publishes, errors, IP addresses, and storage used, to run, secure and bill the service.</li>
+        </ul>
+""", white=True) \
++ section("connector", "", "The connector and your assistant", None,
+    """        <p>When you connect NeoApps to an AI assistant (such as Claude or ChatGPT), the connector returns to the assistant: app names, status, web addresses, region and storage used; your plan; app plans (requirements, table and field names, screens, roles); and table and column names, sizes and copy counts of a database you connected. It never returns passwords, card numbers, API keys, secret values or the records in your apps. What the assistant does with that information is covered by its provider's privacy policy.</p>
+""") \
++ section("use", "", "How we use it", None,
+    """        <ul class="plain-list">
+          <li>To build, host, back up and bill your apps, and to keep the service secure.</li>
+          <li>To email you about your account (sign-in help, billing, service changes).</li>
+          <li>We don't sell personal data and don't use your app data to train AI models.</li>
+        </ul>
+""", white=True) \
++ section("access", "", "Who can access app data", None,
+    """        <p>Each serverless app reads its own database, files and secrets with its own identity. Our control plane can create, update and delete apps but has no right to read their databases, files or secrets, and every database sign-in is logged. See <a class="text-link" href="security.html">Security</a>.</p>
+""") \
++ section("share", "", "Who we share it with", None,
+    """        <ul class="plain-list">
+          <li><strong>Microsoft Azure:</strong> hosting, databases, storage and email delivery, in the region you choose.</li>
+          <li><strong>Stripe:</strong> payments.</li>
+          <li><strong>AI providers you choose:</strong> only when you turn on AI in an app with your own key; the app sends the data its AI features need to that provider.</li>
+          <li>When the law requires it.</li>
+        </ul>
+""", white=True) \
++ section("keep", "", "How long we keep it", None,
+    """        <p>Account and app data are kept while your account is open. When you delete an app, a final backup is kept 30 days, then deleted. When you close your account, your apps are paused and closed after 30 days. Billing records are kept as tax law requires.</p>
+""") \
++ section("rights", "", "Your choices", None,
+    """        <p>You can view, export and delete your apps and their data, and ask us to access, correct or delete your account data, by emailing <a class="text-link" href="mailto:info@neopric.com?subject=Privacy">info@neopric.com</a>. We answer within 30 days.</p>
+        <p>We'll post changes here and email account owners about important ones.</p>
+""", white=True)
+page("privacy.html", "Privacy · NeoApps.AI", "How NeoApps Cloud and the NeoApps connector handle your data.", priv)
+
+terms = section(None, "Terms", "Terms of service", f"Last updated {UPDATED}. These terms cover NeoApps Cloud (cloud.neoapps.ai) and the NeoApps connector, run by Neopric Inc. The open-source generator is covered by its own license on GitHub.",
+    "", first=True) \
++ section("account", "", "Your account", None,
+    """        <ul class="plain-list">
+          <li>Keep your sign-in safe. You're responsible for what happens in your account and in the apps you publish.</li>
+          <li>Paid plans renew until cancelled. You can cancel any time from the billing page; the plan runs to the end of the period you paid for.</li>
+        </ul>
+""", white=True) \
++ section("content", "", "Your apps and data", None,
+    """        <ul class="plain-list">
+          <li>You own your plans, apps and data. You give us the rights needed to host, build and back them up for you.</li>
+          <li>Only copy data into NeoApps that you're allowed to use.</li>
+          <li>Don't use NeoApps for anything illegal, to harm others, to send spam, or to attack other systems.</li>
+          <li>AI assistants and AI features can make mistakes. Review plans and results before you rely on them.</li>
+        </ul>
+""") \
++ section("service", "", "The service", None,
+    """        <ul class="plain-list">
+          <li>We work to keep NeoApps available and your data backed up, but the service is provided “as is”, without warranties to the extent the law allows.</li>
+          <li>To the extent the law allows, our liability is limited to the amount you paid us in the 12 months before the claim.</li>
+          <li>We may suspend accounts that break these terms or don't pay, after notice where we can give it.</li>
+          <li>We may change these terms; we'll post the new version here and email account owners about important changes.</li>
+        </ul>
+        <p>Questions: <a class="text-link" href="mailto:info@neopric.com?subject=Terms">info@neopric.com</a>.</p>
+""", white=True)
+page("terms.html", "Terms · NeoApps.AI", "The terms for using NeoApps Cloud and the NeoApps connector.", terms)
 
 print("built", [p.name for p in ROOT.glob("*.html")])

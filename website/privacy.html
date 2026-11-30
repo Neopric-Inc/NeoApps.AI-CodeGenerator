@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c0e">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <meta name="description" content="How NeoApps Cloud and the NeoApps connector handle your data.">
+  <title>Privacy · NeoApps.AI</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <style>
+    .dropdown { position: relative; }
+    .dropdown > button { background: none; border: 0; font: inherit; color: inherit; cursor: pointer; padding: 6px 0; }
+    .dropdown-menu { display: none; position: absolute; top: 100%; left: -14px; min-width: 260px; padding: 8px;
+      background: #121317; border: 1px solid #2a2d33; border-radius: 12px; box-shadow: 0 24px 60px rgba(0,0,0,.5); z-index: 40; }
+    .dropdown:hover .dropdown-menu, .dropdown:focus-within .dropdown-menu { display: block; }
+    .dropdown-menu a { display: block; padding: 8px 12px; border-radius: 8px; color: var(--soft); }
+    .dropdown-menu .menu-group { display: block; padding: 10px 12px 4px; color: var(--faint); font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+    .dropdown-menu .menu-sep { display: block; height: 1px; margin: 6px 8px; background: #2a2d33; }
+    .dropdown-menu a:hover { background: #1a1c21; color: var(--ink); }
+    .nav-links a[aria-current="page"], .dropdown > button[aria-current="page"] { color: var(--ink); }
+    .faq details { border-bottom: 1px solid var(--line); padding: 18px 0; }
+    .faq summary { cursor: pointer; font-weight: 500; font-size: 1.04rem; }
+    .faq p { color: var(--muted); margin: 10px 0 0; }
+    .video-frame video { width: 100%; height: 100%; display: block; object-fit: cover; background: #000; }
+    .video-copy ul { color: var(--muted); margin: 12px 0 16px; padding-left: 18px; }
+    .video-copy li { margin-bottom: 6px; }
+    .hero .trust { justify-content: center; margin-top: 32px; }
+    .hero-video { max-width: 960px; margin: 32px auto 0; border-radius: 14px; overflow: hidden; box-shadow: 0 18px 50px rgba(15, 23, 42, .18); }
+    .hero h1, .hero .lede { text-wrap: balance; }
+    .bridge { margin: -8px 0 28px; color: var(--soft); font-size: 1.02rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav wrap" aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="NeoApps.AI home"><span class="brand-mark">N</span>NeoApps.AI</a>
+      <div class="nav-links"><a href="index.html">Home</a><div class="dropdown"><button type="button" onclick="location.href='use-cases.html'">Use cases ▾</button><div class="dropdown-menu"><span class="menu-group">Client and regulated portals</span><a href="use-cases.html#professional">Accounting and professional services</a><a href="use-cases.html#legal">Legal</a><a href="use-cases.html#healthcare">Healthcare and research</a><a href="use-cases.html#insurance">Insurance</a><span class="menu-group">Field and physical operations</span><a href="use-cases.html#field">Field operations and compliance</a><a href="use-cases.html#manufacturing">Manufacturing and quality</a><a href="use-cases.html#robotics">Robotics and automation</a><a href="use-cases.html#property">Property and real estate</a><span class="menu-group">Data and live operations</span><a href="use-cases.html#live">Live boards, maps and 3D floor plans</a><a href="use-cases.html#education">Education</a><a href="use-cases.html#public">Nonprofit and government</a><span class="menu-sep"></span><a href="recipes.html">All recipes</a></div></div><a href="recipes.html">Recipes</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><div class="dropdown"><button type="button" onclick="location.href='developers.html'">Developers ▾</button><div class="dropdown-menu"><a href="developers.html#open-source">Open source</a><a href="developers.html#local">Run it locally</a><a href="developers.html#rules">Data rules</a><a href="developers.html#extend">Extend it</a><a href="security.html">Security</a><a href="https://github.com/Neopric-Inc/NeoApps.AI-CodeGenerator">GitHub ↗</a></div></div><a class="button small" href="https://cloud.neoapps.ai/signup">Start free</a></div>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <div class="mobile-nav-links"><a href="index.html">Home</a><a href="use-cases.html">Use cases</a><a href="recipes.html">Recipes</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="developers.html">Developers</a><a href="security.html">Security</a><a href="get-started.html">Setup guide</a><a href="https://cloud.neoapps.ai/signup">Start free</a></div>
+      </details>
+    </nav>
+  </header>
+  <main id="top">
+    <section class="section">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="kicker">Privacy</div>
+          <h1>Privacy policy</h1>
+          <p>Last updated 30 November 2026. This policy covers NeoApps Cloud (cloud.neoapps.ai), the NeoApps connector for AI assistants, and this website. NeoApps is run by Neopric Inc. (“we”).</p>
+        </div>
+
+      </div>
+    </section>
+    <section class="section white" id="collect">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2>What we collect</h2>
+        </div>
+        <ul class="plain-list">
+          <li><strong>Account:</strong> company name, email, username, a password hash (never the password), plan and billing status.</li>
+          <li><strong>Payments:</strong> handled by Stripe. We keep the Stripe customer and subscription ids, not card numbers.</li>
+          <li><strong>App plans:</strong> requirements, table and field names, screens and roles you or your assistant save.</li>
+          <li><strong>App data:</strong> the records, files and secret settings in apps you publish. You control this data; we host it for you.</li>
+          <li><strong>Connected databases:</strong> the connection you enter on our page (stored encrypted) and the rows you choose to copy.</li>
+          <li><strong>Usage and logs:</strong> sign-ins, publishes, errors, IP addresses, and storage used, to run, secure and bill the service.</li>
+        </ul>
+
+      </div>
+    </section>
+    <section class="section" id="connector">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2>The connector and your assistant</h2>
+        </div>
+        <p>When you connect NeoApps to an AI assistant (such as Claude or ChatGPT), the connector returns to the assistant: app names, status, web addresses, region and storage used; your plan; app plans (requirements, table and field names, screens, roles); and table and column names, sizes and copy counts of a database you connected. It never returns passwords, card numbers, API keys, secret values or the records in your apps. What the assistant does with that information is covered by its provider's privacy policy.</p>
+
+      </div>
+    </section>
+    <section class="section white" id="use">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2>How we use it</h2>
+        </div>
+        <ul class="plain-list">
+          <li>To build, host, back up and bill your apps, and to keep the service secure.</li>
+          <li>To email you about your account (sign-in help, billing, service changes).</li>
+          <li>We don't sell personal data and don't use your app data to train AI models.</li>
+        </ul>
+
+      </div>
+    </section>
+    <section class="section" id="access">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2>Who can access app data</h2>
+        </div>
+        <p>Each serverless app reads its own database, files and secrets with its own identity. Our control plane can create, update and delete apps but has no right to read their databases, files or secrets, and every database sign-in is logged. See <a class="text-link" href="security.html">Security</a>.</p>
+
+      </div>
+    </section>
+    <section class="section white" id="share">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2>Who we share it with</h2>
+        </div>
+        <ul class="plain-list">
+          <li><strong>Microsoft Azure:</strong> hosting, databases, storage and email delivery, in the region you choose.</li>
+          <li><strong>Stripe:</strong> payments.</li>
+          <li><strong>AI providers you choose:</strong> only when you turn on AI in an app with your own key; the app sends the data its AI features need to that provider.</li>
+          <li>When the law requires it.</li>
+        </ul>
+
+      </div>
+    </section>
+    <section class="section" id="keep">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2>How long we keep it</h2>
+        </div>
+        <p>Account and app data are kept while your account is open. When you delete an app, a final backup is kept 30 days, then deleted. When you close your account, your apps are paused and closed after 30 days. Billing records are kept as tax law requires.</p>
+
+      </div>
+    </section>
+    <section class="section white" id="rights">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2>Your choices</h2>
+        </div>
+        <p>You can view, export and delete your apps and their data, and ask us to access, correct or delete your account data, by emailing <a class="text-link" href="mailto:info@neopric.com?subject=Privacy">info@neopric.com</a>. We answer within 30 days.</p>
+        <p>We'll post changes here and email account owners about important ones.</p>
+
+      </div>
+    </section>
+
+  </main>
+  <footer>
+    <div class="wrap footer-row">
+      <a class="brand" href="index.html"><span class="brand-mark">N</span>NeoApps.AI</a>
+      <span>Custom software, built by your AI, owned by you.</span>
+      <div class="footer-links"><a href="get-started.html">Assistant setup guide</a><a href="recipes.html">Recipes</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="developers.html">Developers</a><a href="security.html">Security</a><a href="connector.html">Connector</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="llms.txt">For agents</a><a href="https://github.com/Neopric-Inc/NeoApps.AI-CodeGenerator">GitHub</a><a href="mailto:info@neopric.com">Contact</a></div>
+    </div>
+  </footer>
+  <script src="assets/site.js"></script>
+</body>
+</html>
