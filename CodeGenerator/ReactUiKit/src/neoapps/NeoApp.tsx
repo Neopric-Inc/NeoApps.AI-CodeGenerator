@@ -22,6 +22,7 @@ import { ResourcePage } from "./ResourcePage";
 import { Shell } from "./Shell";
 import { SharedLinkPage } from "./SharedLinkPage";
 import { JoinPage } from "./JoinPage";
+import { PayDonePage } from "./payments";
 import { extensions } from "./customExtensions";
 import { api } from "./api";
 import { t, initialLanguage, matchLanguage, savedLanguage, setAppI18n, setLanguage, useT } from "./i18n";
@@ -175,6 +176,9 @@ const Routed: React.FC = () => {
   const publicRoutes = extensions.publicRoutes || [];
   if (publicRoutes.some((r) => matchPath({ path: r.path, end: true }, location.pathname)))
     return <Routes>{publicRoutes.map((r) => <Route key={r.path} path={r.path} element={r.element} />)}</Routes>;
+  // back from the card payment page (ui.config "payments"); custom publicRoutes may replace it
+  if (matchPath({ path: "/pay/done", end: true }, location.pathname))
+    return <Routes><Route path="/pay/done" element={<PayDonePage />} /></Routes>;
   if (loading) return <Box sx={{ minHeight: "100vh", display: "grid", placeItems: "center" }}><CircularProgress /></Box>;
   if (!me) return <Login />;
   return (

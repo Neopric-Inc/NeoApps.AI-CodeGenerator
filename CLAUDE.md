@@ -88,6 +88,10 @@ Work in the app's planning folder `workspace/<App>/` (git-ignored): `requirement
    `TWILIO_ACCOUNT_SID`/`TWILIO_AUTH_TOKEN`, `WHATSAPP_TOKEN`/`WHATSAPP_APP_SECRET`/`WHATSAPP_VERIFY_TOKEN` (cloud:
    `https://cloud.neoapps.ai/apps/<slug>/secrets`). WhatsApp and marketing need opt-in; STOP and unsubscribe are automatic.
    Admin > Messages shows status, webhooks, a test send and the log.
+   **Payments** (a shop, bookings, invoices paid by card and/or at pickup): add `payments` to ui.config.json (orders table,
+   total and status columns, `online`/`pickup`; see the guide and `docs/PAYMENTS.md`). No Stripe keys and no code: on
+   NeoApps Cloud the owner clicks **Set up payments** on the dashboard and fills in Stripe's form; storefronts call
+   `startCheckout(id)` from `src/neoapps/payments`. The amount always comes from the database. NeoApps keeps 1% of card payments.
    **Layout and design:** the menu is a left sidebar by default. For a menu across the top, a dark sidebar, icons only,
    a footer, an announcement bar, fonts, phone bottom tabs or the user's own website look, add `layout` to ui.config.json
    (`nav`: sidebar | top | top+sidebar | rail; header, sidebar, brand, footer, style, mobile, public; see the guide). For a

@@ -16,6 +16,7 @@ import { ResolvedTable } from "./types";
 import { useReferences } from "./useReferences";
 import AutoAwesome from "@mui/icons-material/AutoAwesome";
 import { FilesPanel } from "./ai/FilesPanel";
+import { PayButton } from "./payments";
 import { WorkflowButtons } from "./ai/Workflows";
 import { extensions } from "./customExtensions";
 import { ShareDialog } from "./ShareDialog";
@@ -117,6 +118,7 @@ export const RecordPage: React.FC = () => {
           }}>{String(record[table.displayField] ?? `${table.singular} #${id}`)}</Typography>
         {ai?.enabled && <WorkflowButtons workflows={ai.workflows.filter((w) => w.table === name)} recordId={id} record={record} onApplied={() => setBump((b) => b + 1)} />}
         {ai?.enabled && <Button variant="outlined" startIcon={<AutoAwesome />} onClick={() => navigate(`/assistant?table=${name}&id=${encodeURIComponent(id)}`)}>{t("Ask AI")}</Button>}
+        {record && <PayButton table={name} record={record} />}
         {extensions.recordActions && record && React.createElement(extensions.recordActions, { table: name, record, onChanged: () => setBump((b) => b + 1) })}
         {canChangeRecord(name, record, "update") && (config as any).sharing !== false && <Button variant="outlined" startIcon={<ShareOutlined />} onClick={() => setSharing(true)}>{t("Share")}</Button>}
         {canChangeRecord(name, record, "update") && <Button variant="outlined" startIcon={<EditOutlined />} onClick={() => setEditing(true)}>{t("Edit")}</Button>}

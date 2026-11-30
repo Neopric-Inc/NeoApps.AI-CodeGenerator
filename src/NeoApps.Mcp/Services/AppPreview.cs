@@ -220,7 +220,7 @@ public static class AppPreview
     {
         "appName", "tagline", "theme", "menu", "hiddenPages", "actorProfile", "budgets", "allowedReferences", "scopePicker", "dashboard", "roles", "sharing", "tables", "ai", "jobs", "live", "i18n",
         "publicApi", "tenancy", "rowScopes", "hiddenFields", "editableFields", "readFilters", "menuByRole", "openByRole", "lifecycles",
-        "notifications", "messaging", "layout", "validations", "numbering", "immutable", "audit", "outbox", "limits", "$schema",
+        "notifications", "messaging", "payments", "layout", "validations", "numbering", "immutable", "audit", "outbox", "limits", "$schema",
     };
 
     /// <summary>
@@ -618,6 +618,12 @@ public static class AppPreview
                     else Col($"{step} distinctFrom", table, Str(d));
                 reachable.UnionWith(to);
             }
+            // payments (docs/PAYMENTS.md): NeoApps sets the paid / refunded states when a card payment completes or is refunded
+            if (ui["payments"] is JsonObject pz && Str(pz["table"]) == table && Str(pz["status"]) == Str(lc["column"]))
+            {
+                reachable.Add(Str(pz["paid"]) ?? "Paid");
+                if (Str(pz["refunded"]) is { } rf) reachable.Add(rf);
+            }
             if (options != null)
                 foreach (var orphan in options.Where(o => !reachable.Contains(o)))
                     w.Add($"{where}: state '{orphan}' can't be reached (not initial and no transition leads to it).");
@@ -763,6 +769,21 @@ public static class AppPreview
                 else if (x is JsonObject xo) { Col($"{where}.notify", table, Str(xo["column"])); Table($"{where}.notify.table", Str(xo["table"])); }
             }
             foreach (var ch in Strs(n["channels"])) if (ch is not ("inApp" or "email")) w.Add($"{where}: unknown channel '{ch}' (inApp, email).");
+        }
+        if (ui["payments"] is JsonObject pay)
+        {
+            if (Table("payments", Str(pay["table"])))
+            {
+                var t = Str(pay["table"])!;
+                foreach (var k in new[] { "amount", "status" })
+                    if (Str(pay[k]) == null) w.Add($"payments: \"{k}\" is required (the {(k == "amount" ? "order total" : "status")} column of {t}).");
+                foreach (var k in new[] { "amount", "status", "label", "email" }) Col($"payments.{k}", t, Str(pay[k]));
+                var opts = (ui["tables"]?[t]?["fields"]?[Str(pay["status"]) ?? ""]?["options"] as JsonArray)?.Select(x => x?.ToString()).ToList();
+                foreach (var k in new[] { "paid", "refunded" })
+                    if ((Str(pay[k]) ?? (k == "paid" ? "Paid" : null)) is { } v && opts != null && !opts.Contains(v)) w.Add($"payments.{k}: \"{v}\" isn't one of the {Str(pay["status"])} options.");
+                if (Str(pay["currency"]) is { } cur && !System.Text.RegularExpressions.Regex.IsMatch(cur, "^[A-Za-z]{3}$")) w.Add("payments.currency: use a 3-letter code such as usd or cad.");
+                if (pay["online"]?.GetValue<bool>() == false && pay["pickup"]?.GetValue<bool>() != true) w.Add("payments: turn on \"online\" and/or \"pickup\".");
+            }
         }
         if (ui["messaging"] is JsonObject msg)
         {

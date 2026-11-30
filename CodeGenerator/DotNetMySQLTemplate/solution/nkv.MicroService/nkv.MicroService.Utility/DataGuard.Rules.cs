@@ -357,7 +357,15 @@ namespace nkv.MicroService.Utility
             foreach (var (k, v) in values) if (!(v is string ps && ps.StartsWith("@"))) proposed[k] = v;
             string fromState = null, toState = null, routed = null;
             Transition signed = null, matched = null;
-            if (_lifecycles.TryGetValue(table, out var lc))
+            // a payment notice from NeoApps (docs/PAYMENTS.md) sets the paid / refunded state from any state
+            var payNotice = !isSoftDelete && _lifecycles.TryGetValue(table, out var plc) && values.TryGetValue(plc.Column, out var pv) && PaymentsMayMove(caller, table, Str(pv));
+            if (_lifecycles.TryGetValue(table, out var lc) && payNotice)
+            {
+                fromState = Str(current.GetValueOrDefault(lc.Column));
+                toState = Str(values[lc.Column]);
+                if (string.Equals(fromState, toState, StringComparison.OrdinalIgnoreCase)) toState = null;
+            }
+            else if (lc != null)
             {
                 fromState = Str(current.GetValueOrDefault(lc.Column));
                 if (lc.Frozen.Contains(fromState ?? "") && !isSoftDelete)
