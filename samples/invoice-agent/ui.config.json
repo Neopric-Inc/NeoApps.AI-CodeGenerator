@@ -1,0 +1,53 @@
+{
+  "appName": "Invoice Agent",
+  "tagline": "Drop in an invoice. The agent fills it in. You approve.",
+  "theme": {"primary": "#4338ca", "secondary": "#0ea5e9"},
+  "menu": [
+    {"group": "Inbox", "items": ["inbox_documents"]},
+    {"group": "Payables", "items": ["invoices", "invoice_lines", "vendors"]}
+  ],
+  "roles": {
+    "AP Clerk": {"inbox_documents": "cru", "invoices": "cru", "invoice_lines": "crud", "vendors": "cru"},
+    "Approver": {"inbox_documents": "r", "invoices": "ru", "invoice_lines": "r", "vendors": "r"}
+  },
+  "tables": {
+    "inbox_documents": {"label": "Invoice inbox", "icon": "description", "displayField": "title",
+      "listColumns": ["title", "received_on", "document_status"],
+      "fields": {"document_status": {"widget": "select", "options": ["New", "Processed", "Not an invoice"], "colors": {"New": "info", "Processed": "success", "Not an invoice": "default"}}}},
+    "invoices": {"label": "Invoices", "icon": "receipt_long", "displayField": "invoice_number",
+      "listColumns": ["invoice_number", "vendor_id", "invoice_date", "due_date", "total", "invoice_status"],
+      "fields": {"invoice_status": {"widget": "select", "options": ["To review", "Approved", "Rejected", "Paid"], "colors": {"To review": "warning", "Approved": "success", "Rejected": "error", "Paid": "default"}},
+                 "currency": {"widget": "select", "options": ["USD", "CAD", "EUR", "GBP"]}}},
+    "invoice_lines": {"label": "Invoice lines", "icon": "list", "displayField": "description"},
+    "vendors": {"label": "Vendors", "icon": "business", "displayField": "vendor_name"}
+  },
+  "lifecycles": {"invoices": {"column": "invoice_status", "initial": ["To review"], "frozen": ["Paid"],
+    "transitions": [
+      {"from": ["To review"], "to": "Approved", "roles": ["Approver"]},
+      {"from": ["To review"], "to": "Rejected", "roles": ["Approver"]},
+      {"from": ["Approved"], "to": "Paid", "roles": ["AP Clerk"]}]}},
+  "dashboard": {"cards": [
+    {"table": "inbox_documents", "label": "New in the inbox", "where": {"document_status": "New"}},
+    {"table": "invoices", "label": "Waiting for approval", "where": {"invoice_status": "To review"}},
+    {"table": "invoices", "label": "Approved", "where": {"invoice_status": "Approved"}},
+    {"table": "vendors", "label": "Vendors"}
+  ]},
+  "notifications": [{"table": "invoices", "when": {"on": "create"}, "notify": ["role:Approver"], "title": "Invoice {invoice_number} needs approval"}],
+  "ai": {
+    "enabled": true,
+    "assistantName": "AP Agent",
+    "instructions": "You help an accounts-payable team. Invoices arrive as PDFs or photos in the Invoice inbox. Be exact with amounts and dates; never guess a number you cannot read; say so in extraction_notes.",
+    "documentTables": ["inbox_documents"],
+    "tools": ["documents", "records"],
+    "roles": ["AP Clerk"],
+    "suggestions": ["Which invoices are due in the next 14 days?", "How much did we spend with each vendor this month?"],
+    "workflows": [
+      {"id": "extract_invoice", "label": "Extract invoice", "table": "inbox_documents",
+       "targets": ["vendors", "invoices", "invoice_lines"],
+       "inherit": {"inbox_document_id": "inbox_document_id"},
+       "tools": ["records"],
+       "description": "Reads the attached invoice and proposes the vendor, the invoice and its lines for you to check.",
+       "instructions": "1. Read the attached document. If it is not an invoice, create nothing and explain why. 2. Look up the vendor in vendors by name or tax number; create a vendor row only when none matches (vendor_name, tax_number, email, payment_terms). 3. Create one invoices row: vendor_id (existing id or '@' ref of the new vendor), invoice_number, invoice_date, due_date (from the document, else from payment terms), currency (ISO code), subtotal, tax, total, invoice_status 'To review'. 4. Create one invoice_lines row per line item with description, quantity, unit_price, amount, and a gl_account guess such as '6100 Office supplies', '6200 Software and hosting', '6300 Travel', '6400 Professional services'. 5. Check that the lines add up to the subtotal and subtotal + tax = total; write any mismatch or unreadable value in extraction_notes."}
+    ]
+  }
+}
