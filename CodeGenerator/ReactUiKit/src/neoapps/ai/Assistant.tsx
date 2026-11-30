@@ -13,6 +13,7 @@ import { Answer } from "./Answer";
 import { WorkflowButtons } from "./Workflows";
 
 import { t, language } from "../i18n";
+import { parseApiDate } from "../format";
 const TOOL_LABELS: Record<string, string> = {
   search_documents: "Searched documents",
   query_records: "Read records",
@@ -90,7 +91,7 @@ export const Assistant: React.FC = () => {
           {convs.map((c) => (
             <ListItemButton key={c.conversation_id} selected={c.conversation_id === current} onClick={() => open(c.conversation_id)}
               sx={{ "& .del": { visibility: "hidden" }, "&:hover .del": { visibility: "visible" } }}>
-              <ListItemText primary={c.title} secondary={new Date(c.modifiedAt).toLocaleDateString(language())}
+              <ListItemText primary={c.title} secondary={(parseApiDate(c.modifiedAt, true) || new Date()).toLocaleDateString(language())}
                 slotProps={{
                   primary: { noWrap: true, sx: { fontSize: 14 } }
                 }} />

@@ -13,6 +13,7 @@ import { useReferences } from "./useReferences";
 import { useApp } from "./AppContext";
 
 import { t, language, lower } from "./i18n";
+import { parseApiDate } from "./format";
 export interface ShareLink {
   id: number; table: string; kind: "form" | "record"; recordId?: string; fields: string[]; fixedValues?: Record<string, any>;
   access: "anyone" | "members"; title?: string; expiresAt?: string; maxResponses?: number; responses: number; isOpen: boolean;
@@ -197,7 +198,7 @@ export const ShareDialog: React.FC<{ table: ResolvedTable; recordId?: any; open:
                 {l.fields.map(label).join(", ")} · {l.kind === "form"
                   ? (l.maxResponses ? t("{count} of {max} responses", { count: l.responses, max: l.maxResponses }) : t("{count} responses", { count: l.responses }))
                   : (l.maxResponses ? t("{count} of {max} saves", { count: l.responses, max: l.maxResponses }) : t("{count} saves", { count: l.responses }))}
-                {l.expiresAt ? " · " + t("until {date}", { date: new Date(l.expiresAt).toLocaleDateString(language()) }) : ""}{" · "}{t("by {name}", { name: l.createdBy })}
+                {l.expiresAt ? " · " + t("until {date}", { date: (parseApiDate(l.expiresAt, true) || new Date()).toLocaleDateString(language()) }) : ""}{" · "}{t("by {name}", { name: l.createdBy })}
               </Typography>
             </Box>
           ))}

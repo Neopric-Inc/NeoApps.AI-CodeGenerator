@@ -5,6 +5,7 @@ import {
 } from "@mui/material";
 import AutoAwesome from "@mui/icons-material/AutoAwesome";
 import { useApp } from "../AppContext";
+import { invalidateReferences } from "../useReferences";
 import { AiWorkflow, ProposedRow, WorkflowPreview } from "./aiApi";
 import { approveJob, cancelJob, FINISHED, rejectJob, startJob, useJobFeed } from "../jobs/jobsApi";
 import { JobFeed, JobStatusChip } from "../jobs/JobFeed";
@@ -83,7 +84,9 @@ export const WorkflowDialog: React.FC<{ wf: AiWorkflow; recordId?: string; jobId
   });
   const apply = () => act(async () => {
     if (!preview || !jobId) return;
-    await approveJob(jobId, { records: preview.records.filter((r) => !skipped.has(r.ref)) });
+    const records = preview.records.filter((r) => !skipped.has(r.ref));
+    await approveJob(jobId, { records });
+    new Set(records.map((r: any) => r.table).filter(Boolean)).forEach((tb) => invalidateReferences(tb as string)); // new rows show by name in pickers and lists
   });
   const reject = () => act(async () => { if (jobId) await rejectJob(jobId); });
   const cancel = () => act(async () => { if (jobId) await cancelJob(jobId); });
