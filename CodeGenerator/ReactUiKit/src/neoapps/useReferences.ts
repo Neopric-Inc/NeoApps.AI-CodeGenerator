@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { listRecords } from "./api";
 import { useApp } from "./AppContext";
 import { ResolvedTable } from "./types";
@@ -11,6 +11,9 @@ const cache: Record<string, Promise<RefOption[]>> = {};
 export function useReferences(table?: ResolvedTable, reloadKey = 0) {
   const { tables, can } = useApp();
   const [refs, setRefs] = useState<Record<string, RefOption[]>>({});
+  // a record made elsewhere (another screen, an AI workflow, a job) isn't in the session cache yet: reload that table once
+  const [bump, setBump] = useState(0);
+  const retried = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     if (!table) return;
@@ -35,12 +38,17 @@ export function useReferences(table?: ResolvedTable, reloadKey = 0) {
     return () => {
       alive = false;
     };
-  }, [table, tables, can, reloadKey]);
+  }, [table, tables, can, reloadKey, bump]);
 
   const labelFor = (fieldName: string, id: any): string | undefined => {
     const refTable = table?.fields[fieldName]?.column.references?.table;
     if (!refTable || id === null || id === undefined) return undefined;
-    const hit = (refs[refTable] || []).find((o) => String(o.id) === String(id));
+    const list = refs[refTable];
+    const hit = (list || []).find((o) => String(o.id) === String(id));
+    if (!hit && list && !retried.current.has(refTable)) {
+      retried.current.add(refTable);
+      setTimeout(() => { invalidateReferences(refTable); setBump((b) => b + 1); }, 0);
+    }
     return hit ? hit.label : `#${id}`;
   };
 

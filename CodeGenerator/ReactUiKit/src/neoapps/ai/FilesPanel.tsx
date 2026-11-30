@@ -8,6 +8,7 @@ import { useApp } from "../AppContext";
 import { AiFile, deleteFile, downloadFile, listFiles, openFile, uploadFile } from "./aiApi";
 
 import { t, language, tx } from "../i18n";
+import { parseApiDate } from "../format";
 const size = (n: number) => (n > 1_000_000 ? `${(n / 1_000_000).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1000))} KB`);
 const STATUS: Record<string, { label: string; color: "success" | "warning" | "error" | "default" }> = {
   indexed: { label: t("Searchable"), color: "success" },
@@ -101,7 +102,7 @@ export const FilesPanel: React.FC<{ table: string; recordId: string; onChange?: 
               <ListItemIcon sx={{ minWidth: 34 }}><DescriptionOutlined fontSize="small" /></ListItemIcon>
               <ListItemText
                 primary={<Box component="span" sx={{ cursor: "pointer", color: "primary.main", "&:hover": { textDecoration: "underline" } }} title={t("Open")} onClick={() => openFile(f.file_id, f.file_name).catch((e) => setError(e.message))}>{f.file_name}</Box>}
-                secondary={`${size(f.size_bytes)}${f.pages ? " · " + t("{count} pages", { count: f.pages }) : ""} · ${f.createdBy} · ${new Date(f.createdAt).toLocaleDateString(language())}`} />
+                secondary={`${size(f.size_bytes)}${f.pages ? " · " + t("{count} pages", { count: f.pages }) : ""} · ${f.createdBy} · ${(parseApiDate(f.createdAt, true) || new Date()).toLocaleDateString(language())}`} />
               <Tooltip title={f.error || ""}><Chip size="small" label={STATUS[f.status]?.label || f.status} color={STATUS[f.status]?.color || "default"} variant="outlined" sx={{ mr: 9 }} /></Tooltip>
             </ListItem>
           ))}
