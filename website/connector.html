@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c0e">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <meta name="description" content="Use NeoApps Cloud from Claude or ChatGPT: what the connector does, what data it shares, and how to get help.">
+  <title>Connector · NeoApps.AI</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <style>
+    .dropdown { position: relative; }
+    .dropdown > button { background: none; border: 0; font: inherit; color: inherit; cursor: pointer; padding: 6px 0; }
+    .dropdown-menu { display: none; position: absolute; top: 100%; left: -14px; min-width: 260px; padding: 8px;
+      background: #121317; border: 1px solid #2a2d33; border-radius: 12px; box-shadow: 0 24px 60px rgba(0,0,0,.5); z-index: 40; }
+    .dropdown:hover .dropdown-menu, .dropdown:focus-within .dropdown-menu { display: block; }
+    .dropdown-menu a { display: block; padding: 8px 12px; border-radius: 8px; color: var(--soft); }
+    .dropdown-menu .menu-group { display: block; padding: 10px 12px 4px; color: var(--faint); font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+    .dropdown-menu .menu-sep { display: block; height: 1px; margin: 6px 8px; background: #2a2d33; }
+    .dropdown-menu a:hover { background: #1a1c21; color: var(--ink); }
+    .nav-links a[aria-current="page"], .dropdown > button[aria-current="page"] { color: var(--ink); }
+    .faq details { border-bottom: 1px solid var(--line); padding: 18px 0; }
+    .faq summary { cursor: pointer; font-weight: 500; font-size: 1.04rem; }
+    .faq p { color: var(--muted); margin: 10px 0 0; }
+    .video-frame video { width: 100%; height: 100%; display: block; object-fit: cover; background: #000; }
+    .video-copy ul { color: var(--muted); margin: 12px 0 16px; padding-left: 18px; }
+    .video-copy li { margin-bottom: 6px; }
+    .hero .trust { justify-content: center; margin-top: 32px; }
+    .hero-video { max-width: 960px; margin: 32px auto 0; border-radius: 14px; overflow: hidden; box-shadow: 0 18px 50px rgba(15, 23, 42, .18); }
+    .hero h1, .hero .lede { text-wrap: balance; }
+    .bridge { margin: -8px 0 28px; color: var(--soft); font-size: 1.02rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav wrap" aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="NeoApps.AI home"><span class="brand-mark">N</span>NeoApps.AI</a>
+      <div class="nav-links"><a href="index.html">Home</a><div class="dropdown"><button type="button" onclick="location.href='use-cases.html'">Use cases ▾</button><div class="dropdown-menu"><span class="menu-group">Client and regulated portals</span><a href="use-cases.html#professional">Accounting and professional services</a><a href="use-cases.html#legal">Legal</a><a href="use-cases.html#healthcare">Healthcare and research</a><a href="use-cases.html#insurance">Insurance</a><span class="menu-group">Field and physical operations</span><a href="use-cases.html#field">Field operations and compliance</a><a href="use-cases.html#manufacturing">Manufacturing and quality</a><a href="use-cases.html#robotics">Robotics and automation</a><a href="use-cases.html#property">Property and real estate</a><span class="menu-group">Data and live operations</span><a href="use-cases.html#live">Live boards, maps and 3D floor plans</a><a href="use-cases.html#education">Education</a><a href="use-cases.html#public">Nonprofit and government</a><span class="menu-sep"></span><a href="recipes.html">All recipes</a></div></div><a href="recipes.html">Recipes</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><div class="dropdown"><button type="button" onclick="location.href='developers.html'">Developers ▾</button><div class="dropdown-menu"><a href="developers.html#open-source">Open source</a><a href="developers.html#local">Run it locally</a><a href="developers.html#rules">Data rules</a><a href="developers.html#extend">Extend it</a><a href="security.html">Security</a><a href="https://github.com/Neopric-Inc/NeoApps.AI-CodeGenerator">GitHub ↗</a></div></div><a class="button small" href="https://cloud.neoapps.ai/signup">Start free</a></div>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <div class="mobile-nav-links"><a href="index.html">Home</a><a href="use-cases.html">Use cases</a><a href="recipes.html">Recipes</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="developers.html">Developers</a><a href="security.html">Security</a><a href="get-started.html">Setup guide</a><a href="https://cloud.neoapps.ai/signup">Start free</a></div>
+      </details>
+    </nav>
+  </header>
+  <main id="top">
+    <section class="section">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="kicker">Connector</div>
+          <h1>The NeoApps Cloud connector</h1>
+          <p>Use NeoApps from Claude or ChatGPT: describe an app, review the plan, publish it and change it later, all in the conversation.</p>
+        </div>
+        <div class="hero-actions"><a class="button" href="get-started.html#connect">Connect it</a><a class="button secondary" href="#tools">What it can do</a></div>
+
+      </div>
+    </section>
+    <section class="section white" id="setup">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="kicker">Set up</div>
+          <h2>Add it to your assistant</h2>
+        </div>
+        <div class="includes"><article class="include"><h3>Server address</h3><p><code>https://cloud.neoapps.ai/mcp</code>. Sign-in is OAuth: your assistant opens the NeoApps sign-in page and never sees your password.</p></article><article class="include"><h3>Who it's for</h3><p>Anyone with a NeoApps Cloud account. The free plan needs no card.</p></article><article class="include"><h3>Try it</h3><p>Ask: “Use NeoApps to build a client portal where clients send requests and staff review them.” Then: “Publish it.”</p></article></div>
+      </div>
+    </section>
+    <section class="section" id="tools">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="kicker">Tools</div>
+          <h2>What the connector can do</h2>
+          <p>Each tool is marked in your assistant as reading, writing or deleting. Your assistant asks before deleting.</p>
+        </div>
+        <div class="compare-wrap"><table class="compare"><thead><tr><th scope="col">Tool</th><th scope="col">Effect</th><th scope="col">What it does</th></tr></thead><tbody><tr><th scope="row">List my apps<br><code>my_apps</code></th><td>Reads</td><td>Your apps: name, status, web address, region, storage used; your plan.</td></tr><tr><th scope="row">Get app link<br><code>open_app</code></th><td>Reads</td><td>The link to one app and how to sign in.</td></tr><tr><th scope="row">Get app design rules<br><code>start_here</code></th><td>Reads</td><td>The rules your assistant follows to design an app. No account data.</td></tr><tr><th scope="row">Save app plan<br><code>save_app_plan</code></th><td>Writes</td><td>Saves the plan your assistant wrote (requirements, tables, screens, roles) and returns a preview. Nothing goes live.</td></tr><tr><th scope="row">Get app plan<br><code>get_app_plan</code></th><td>Reads</td><td>Your saved plan, to make changes.</td></tr><tr><th scope="row">List plan versions<br><code>plan_history</code></th><td>Reads</td><td>Earlier versions of a plan.</td></tr><tr><th scope="row">Restore plan version<br><code>restore_plan</code></th><td>Writes</td><td>Makes an earlier version current again. Nothing goes live.</td></tr><tr><th scope="row">Publish app<br><code>publish_app</code></th><td>Writes, can delete</td><td>Builds the plan and puts it live, or updates the live app keeping its data. Only deletes data if you agreed to the listed loss.</td></tr><tr><th scope="row">Check publish progress<br><code>publish_status</code></th><td>Reads</td><td>Progress of a publish or a data copy.</td></tr><tr><th scope="row">Connect existing database<br><code>connect_database</code></th><td>Reads</td><td>Whether a database is connected, and the NeoApps page where you connect it. You type the password there, never in the chat.</td></tr><tr><th scope="row">Find database tables<br><code>find_tables</code></th><td>Reads</td><td>Table and column names and sizes of your connected database.</td></tr><tr><th scope="row">Import database into plan<br><code>import_database</code></th><td>Writes</td><td>Turns your connected database's tables into an app plan.</td></tr><tr><th scope="row">Copy data into app<br><code>copy_data</code></th><td>Writes</td><td>Copies rows from your connected database into the live app (adds and updates; never deletes).</td></tr><tr><th scope="row">Delete app<br><code>delete_app</code></th><td>Deletes</td><td>Deletes an app and its data after you type its name to confirm. A final backup is kept 30 days.</td></tr><tr><th scope="row">Open billing page<br><code>billing</code></th><td>Reads</td><td>A link to your billing page.</td></tr><tr><th scope="row">Check app secret settings<br><code>secret_settings</code></th><td>Reads</td><td>Names of your app's secret settings and where to set them. Never the values.</td></tr><tr><th scope="row">Check app AI settings<br><code>ai_settings</code></th><td>Reads</td><td>Whether an app's AI is on, and the page where you add your own key.</td></tr></tbody></table></div>
+
+      </div>
+    </section>
+    <section class="section white" id="data">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="kicker">Your data</div>
+          <h2>What the connector sends to your assistant</h2>
+        </div>
+        <ul class="plain-list">
+          <li>Your app names, status, web addresses, region, storage used, and your plan.</li>
+          <li>App plans you or your assistant wrote: requirements, table and field names, screens, roles.</li>
+          <li>Table and column names and sizes of a database you connected, and counts of copied rows.</li>
+          <li>Never: passwords, card numbers, API keys, secret values, or the records inside your apps.</li>
+        </ul>
+        <p>Details: <a class="text-link" href="privacy.html">Privacy policy</a>.</p>
+
+      </div>
+    </section>
+    <section class="section" id="support">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="kicker">Support</div>
+          <h2>Get help</h2>
+        </div>
+        <p>Email <a class="text-link" href="mailto:info@neopric.com?subject=Connector">info@neopric.com</a>. Troubleshooting: <a class="text-link" href="docs.html#troubleshooting">First app guide</a>.</p>
+
+      </div>
+    </section>
+
+  </main>
+  <footer>
+    <div class="wrap footer-row">
+      <a class="brand" href="index.html"><span class="brand-mark">N</span>NeoApps.AI</a>
+      <span>Custom software, built by your AI, owned by you.</span>
+      <div class="footer-links"><a href="get-started.html">Assistant setup guide</a><a href="recipes.html">Recipes</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="developers.html">Developers</a><a href="security.html">Security</a><a href="connector.html">Connector</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="llms.txt">For agents</a><a href="https://github.com/Neopric-Inc/NeoApps.AI-CodeGenerator">GitHub</a><a href="mailto:info@neopric.com">Contact</a></div>
+    </div>
+  </footer>
+  <script src="assets/site.js"></script>
+</body>
+</html>
