@@ -1,0 +1,266 @@
+{
+  "appName": "TableTurn",
+  "tagline": "QR menu, table orders and a live kitchen board",
+  "theme": {
+    "primary": "#b45309",
+    "secondary": "#0f766e"
+  },
+  "menu": [
+    {
+      "group": "Service",
+      "items": [
+        "/kitchen",
+        "orders",
+        "order_items"
+      ]
+    },
+    {
+      "group": "Menu",
+      "items": [
+        "menu_items",
+        "menu_categories",
+        "dining_tables"
+      ]
+    }
+  ],
+  "roles": {
+    "Server": {
+      "orders": "cru",
+      "order_items": "crud",
+      "menu_items": "r",
+      "menu_categories": "r",
+      "dining_tables": "r"
+    },
+    "Kitchen": {
+      "orders": "ru",
+      "order_items": "r",
+      "menu_items": "ru",
+      "menu_categories": "r",
+      "dining_tables": "r"
+    },
+    "Public": {
+      "dining_tables": "r",
+      "menu_categories": "r",
+      "menu_items": "r",
+      "orders": "c",
+      "order_items": "c"
+    }
+  },
+  "publicApi": {
+    "dining_tables": "r",
+    "menu_categories": "r",
+    "menu_items": "r",
+    "orders": "c",
+    "order_items": "c"
+  },
+  "readFilters": [
+    {
+      "roles": [
+        "Public"
+      ],
+      "table": "menu_items",
+      "column": "available",
+      "in": [
+        1
+      ]
+    }
+  ],
+  "hiddenFields": {
+    "Public": {
+      "orders": [
+        "note"
+      ]
+    }
+  },
+  "validations": {
+    "order_items": {
+      "quantity": {
+        "min": 1,
+        "max": 20,
+        "message": "Order between 1 and 20 of an item."
+      }
+    }
+  },
+  "lifecycles": {
+    "orders": {
+      "column": "order_status",
+      "initial": [
+        "New"
+      ],
+      "frozen": [
+        "Served",
+        "Cancelled"
+      ],
+      "transitions": [
+        {
+          "from": "New",
+          "to": "Cooking",
+          "roles": [
+            "Kitchen"
+          ]
+        },
+        {
+          "from": "Cooking",
+          "to": "Ready",
+          "roles": [
+            "Kitchen"
+          ]
+        },
+        {
+          "from": "Ready",
+          "to": "Served",
+          "roles": [
+            "Server",
+            "Kitchen"
+          ]
+        },
+        {
+          "from": [
+            "New",
+            "Cooking"
+          ],
+          "to": "Cancelled",
+          "roles": [
+            "Server"
+          ]
+        }
+      ]
+    }
+  },
+  "live": {
+    "rooms": {
+      "kitchen": "members"
+    },
+    "tables": {
+      "orders": "kitchen",
+      "order_items": "kitchen",
+      "menu_items": "kitchen"
+    }
+  },
+  "tables": {
+    "dining_tables": {
+      "label": "Tables",
+      "icon": "home",
+      "displayField": "table_label",
+      "fields": {
+        "area": {
+          "widget": "select",
+          "options": [
+            "Window",
+            "Dining room",
+            "Patio",
+            "Bar"
+          ]
+        }
+      }
+    },
+    "menu_categories": {
+      "label": "Menu sections",
+      "icon": "folder",
+      "displayField": "category_name"
+    },
+    "menu_items": {
+      "label": "Menu items",
+      "icon": "star",
+      "displayField": "item_name",
+      "listColumns": [
+        "item_name",
+        "menu_category_id",
+        "price",
+        "available",
+        "station"
+      ],
+      "fields": {
+        "station": {
+          "widget": "select",
+          "options": [
+            "Kitchen",
+            "Bar"
+          ]
+        }
+      }
+    },
+    "orders": {
+      "label": "Orders",
+      "icon": "receipt",
+      "displayField": "order_id",
+      "listColumns": [
+        "order_id",
+        "dining_table_id",
+        "guest_name",
+        "order_status",
+        "createdAt"
+      ],
+      "fields": {
+        "order_status": {
+          "widget": "select",
+          "options": [
+            "New",
+            "Cooking",
+            "Ready",
+            "Served",
+            "Cancelled"
+          ],
+          "colors": {
+            "New": "info",
+            "Cooking": "warning",
+            "Ready": "success",
+            "Served": "default",
+            "Cancelled": "error"
+          }
+        }
+      }
+    },
+    "order_items": {
+      "label": "Order items",
+      "icon": "cart",
+      "displayField": "order_item_id"
+    }
+  },
+  "dashboard": {
+    "cards": [
+      {
+        "table": "orders",
+        "label": "New orders",
+        "where": {
+          "order_status": "New"
+        }
+      },
+      {
+        "table": "orders",
+        "label": "Cooking",
+        "where": {
+          "order_status": "Cooking"
+        }
+      },
+      {
+        "table": "orders",
+        "label": "Ready to serve",
+        "where": {
+          "order_status": "Ready"
+        }
+      },
+      {
+        "table": "menu_items",
+        "label": "Menu items"
+      }
+    ]
+  },
+  "notifications": [
+    {
+      "table": "orders",
+      "when": {
+        "to": "Ready"
+      },
+      "notify": [
+        "role:Server"
+      ],
+      "title": "Order #{order_id} is ready"
+    }
+  ],
+  "layout": {
+    "mobile": {
+      "nav": "bottom"
+    }
+  }
+}

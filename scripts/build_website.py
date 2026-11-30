@@ -34,6 +34,7 @@ EXTRA_CSS = """
     .video-copy ul { color: var(--muted); margin: 12px 0 16px; padding-left: 18px; }
     .video-copy li { margin-bottom: 6px; }
     .hero .trust { justify-content: center; margin-top: 32px; }
+    .hero-video { max-width: 960px; margin: 32px auto 0; border-radius: 14px; overflow: hidden; box-shadow: 0 18px 50px rgba(15, 23, 42, .18); }
     .hero h1, .hero .lede { text-wrap: balance; }
     .bridge { margin: -8px 0 28px; color: var(--soft); font-size: 1.02rem; }
 """
@@ -371,6 +372,8 @@ home = """    <section class="hero">
           <a class="button secondary" href="#industries">See example apps</a>
         </div>
         <p class="fine">Free for up to 2 apps. No card needed. Works in Claude (free plan included), ChatGPT Plus and Pro, Codex and Gemini.</p>
+        <div class="video-frame hero-video"><video id="hero-video" autoplay muted loop playsinline controls preload="metadata" poster="assets/img/neoapps-home-poster.jpg" style="object-fit:contain" aria-label="From prompt to web app: connect NeoApps to your assistant, describe a facilities inspection app, then use it on the web: a 3D model of the building, compliance reports and work orders"><source src="assets/video/neoapps-home-720.mp4" type="video/mp4" media="(max-width: 800px)"><source src="assets/video/neoapps-home.mp4" type="video/mp4"><a href="assets/video/neoapps-home.mp4">Download the video (MP4)</a></video></div>
+        <script>if (matchMedia("(prefers-reduced-motion: reduce)").matches) { const v = document.getElementById("hero-video"); v.removeAttribute("autoplay"); v.pause(); }</script>
         <ul class="trust" aria-label="What IT teams get">
           <li>Open-source runtime</li><li>Run it in your own cloud</li><li>Access by role and by record</li><li>Audit history, refused attempts included</li><li>Uses the AI plan you already have</li>
         </ul>
@@ -622,6 +625,8 @@ COLLECTION_SAMPLES = {
     "client": ("client-pulse", "ClientPulse: client status and approvals", ["Clients see only their own projects, never your budget or internal notes.", "They approve deliverables or request changes, with feedback required."]),
     "live": ("dispatch-board", "DispatchBoard: live dispatch", ["Assign a job and it appears on the technician's phone within a second.", "Each tap on the phone updates the office board live."]),
     "field": ("shop-check", "ShopCheck: inspections customers approve", ["Share two fields of an inspection with the customer, no account needed.", "Their decision lands in the app, recorded as made through the share link."]),
+    "hospitality": ("table-turn", "TableTurn: QR menu and live kitchen board", ["Guests scan the table's QR code and order without an account.", "The order lands on the kitchen board within a second; prices come from your menu."]),
+    "construction": ("punch-walk", "PunchWalk: punch lists on the floor plan", ["The architect drops an item on the plan; it shows on the trade's phone instantly.", "Each trade sees only its own items, marks them fixed, and the architect verifies."]),
     "data": ("hire-pipe", "HirePipe: hiring pipeline", ["Turn a list into a public application form with résumé uploads.", "Recruiters are notified, and each application starts in the pipeline."]),
     "nonprofit": ("volunteer-hours", "VolunteerHours: hours and approvals", ["Volunteers log only their own hours, within a weekly limit.", "Coordinators approve, and approved hours are locked."]),
     "education": ("fair-judge", "FairJudge: science fair judging", ["Judges can score only the projects assigned to them, from 1 to 10.", "A live leaderboard on the hall screen updates the moment a score is saved."]),
