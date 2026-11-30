@@ -1,0 +1,228 @@
+{
+  "appName": "PunchWalk",
+  "tagline": "Site punch lists on the floor plan, closed out by each trade",
+  "theme": {
+    "primary": "#1d4ed8",
+    "secondary": "#f59e0b"
+  },
+  "menu": [
+    {
+      "group": "Site",
+      "items": [
+        "/plan",
+        "punch_items",
+        "site_visits"
+      ]
+    },
+    {
+      "group": "Setup",
+      "items": [
+        "projects",
+        "trades"
+      ]
+    }
+  ],
+  "roles": {
+    "Architect": {
+      "projects": "cru",
+      "site_visits": "crud",
+      "punch_items": "crud",
+      "trades": "cru"
+    },
+    "Subcontractor": {
+      "projects": "r",
+      "site_visits": "r",
+      "punch_items": "ru",
+      "trades": "r"
+    }
+  },
+  "rowScopes": [
+    {
+      "name": "trade",
+      "roles": [
+        "Subcontractor"
+      ],
+      "column": "trade_id",
+      "tables": [
+        "punch_items"
+      ],
+      "userValue": {
+        "table": "trades",
+        "match": "login_username",
+        "column": "trade_id"
+      }
+    }
+  ],
+  "editableFields": {
+    "Subcontractor": {
+      "punch_items": [
+        "item_status",
+        "fix_note"
+      ]
+    }
+  },
+  "lifecycles": {
+    "punch_items": {
+      "column": "item_status",
+      "initial": [
+        "Open"
+      ],
+      "frozen": [
+        "Verified"
+      ],
+      "transitions": [
+        {
+          "from": "Open",
+          "to": "Fixed",
+          "roles": [
+            "Subcontractor",
+            "Architect"
+          ]
+        },
+        {
+          "from": "Fixed",
+          "to": "Verified",
+          "roles": [
+            "Architect"
+          ]
+        },
+        {
+          "from": "Fixed",
+          "to": "Open",
+          "roles": [
+            "Architect"
+          ]
+        }
+      ]
+    }
+  },
+  "live": {
+    "rooms": {
+      "site": "members"
+    },
+    "tables": {
+      "punch_items": "site"
+    }
+  },
+  "tables": {
+    "projects": {
+      "label": "Projects",
+      "icon": "business",
+      "displayField": "project_name"
+    },
+    "trades": {
+      "label": "Trades",
+      "icon": "people",
+      "displayField": "trade_name"
+    },
+    "site_visits": {
+      "label": "Site visits",
+      "icon": "event",
+      "displayField": "visit_date"
+    },
+    "punch_items": {
+      "label": "Punch list",
+      "icon": "assignment",
+      "displayField": "title",
+      "listColumns": [
+        "title",
+        "room",
+        "trade_id",
+        "priority",
+        "item_status",
+        "due_date"
+      ],
+      "formOrder": [
+        "title",
+        "room",
+        "trade_id",
+        "priority",
+        "due_date",
+        "item_status",
+        "fix_note",
+        "site_visit_id",
+        "plan_x",
+        "plan_y"
+      ],
+      "fields": {
+        "priority": {
+          "widget": "select",
+          "options": [
+            "High",
+            "Normal",
+            "Low"
+          ],
+          "colors": {
+            "High": "error",
+            "Normal": "info",
+            "Low": "default"
+          }
+        },
+        "item_status": {
+          "widget": "select",
+          "options": [
+            "Open",
+            "Fixed",
+            "Verified"
+          ],
+          "colors": {
+            "Open": "error",
+            "Fixed": "warning",
+            "Verified": "success"
+          }
+        }
+      }
+    }
+  },
+  "dashboard": {
+    "cards": [
+      {
+        "table": "punch_items",
+        "label": "Open items",
+        "where": {
+          "item_status": "Open"
+        }
+      },
+      {
+        "table": "punch_items",
+        "label": "Fixed, to verify",
+        "where": {
+          "item_status": "Fixed"
+        }
+      },
+      {
+        "table": "punch_items",
+        "label": "Verified",
+        "where": {
+          "item_status": "Verified"
+        }
+      },
+      {
+        "table": "trades",
+        "label": "Trades on site"
+      }
+    ]
+  },
+  "notifications": [
+    {
+      "table": "punch_items",
+      "when": {
+        "to": "Fixed"
+      },
+      "notify": [
+        "role:Architect"
+      ],
+      "title": "Fixed: {title} ({room})"
+    }
+  ],
+  "layout": {
+    "mobile": {
+      "nav": "bottom",
+      "tabs": [
+        "/",
+        "/plan",
+        "/r/punch_items"
+      ]
+    }
+  }
+}
