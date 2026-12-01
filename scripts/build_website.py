@@ -368,10 +368,11 @@ home = """    <section class="hero">
         <h1>Build, run, and share web apps as easily as a cloud&nbsp;doc.</h1>
         <p class="lede">Describe your idea to your AI assistant, launch in minutes, and sell directly from your app.</p>
         <div class="hero-actions">
-          <a class="button" href="https://cloud.neoapps.ai/signup">Start free</a>
+          <a class="button" href="https://claude.ai/directory/neoapps">Add to Claude</a>
+          <a class="button secondary" href="get-started.html#connect">Other assistants</a>
           <a class="button secondary" href="#industries">See example apps</a>
         </div>
-        <p class="fine">Free for up to 2 apps. No card needed. Works in Claude (free plan included), ChatGPT Plus and Pro, Codex and Gemini.</p>
+        <p class="fine">Free for up to 2 apps, no card. Any Claude plan; you sign up while connecting. Also works in ChatGPT Plus and Pro, Codex and Gemini.</p>
         <div class="video-frame hero-video"><video id="hero-video" autoplay muted loop playsinline controls preload="metadata" poster="assets/img/neoapps-home-poster.jpg" style="object-fit:contain" aria-label="From prompt to web app: connect NeoApps to your assistant, describe a facilities inspection app, then use it on the web: a 3D model of the building, compliance reports and work orders"><source src="assets/video/neoapps-home-720.mp4" type="video/mp4" media="(max-width: 800px)"><source src="assets/video/neoapps-home.mp4" type="video/mp4"><a href="assets/video/neoapps-home.mp4">Download the video (MP4)</a></video></div>
         <script>if (matchMedia("(prefers-reduced-motion: reduce)").matches) { const v = document.getElementById("hero-video"); v.removeAttribute("autoplay"); v.pause(); }</script>
         <ul class="trust" aria-label="What IT teams get">
@@ -452,7 +453,8 @@ home = """    <section class="hero">
         <h2>Plan your first app</h2>
         <p>Connect your assistant and describe a workflow you want to improve.</p>
         <div class="hero-actions">
-          <a class="button" href="https://cloud.neoapps.ai/signup">Start free</a>
+          <a class="button" href="https://claude.ai/directory/neoapps">Add to Claude</a>
+          <a class="button secondary" href="get-started.html#connect">Other assistants</a>
           <a class="button secondary" href="docs.html#first-app">Read the first-app guide</a>
         </div>
       </div>
