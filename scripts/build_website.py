@@ -952,6 +952,118 @@ sec = section(None, "Security", "How NeoApps protects access to your apps.",
 """)
 page("security.html", "Security · NeoApps.AI", "How NeoApps closes the holes AI-built apps usually have, and the checks we ran to prove it.", sec)
 
+# ---------------------------------------------------------------- About (team)
+TEAM_FOUNDER = ("Kaival Patel", "KP", "Founder, Neopric Inc.",
+    "Kaival, a Canadian citizen, founded Neopric and leads the technical direction of NeoApps.AI. His work also includes Clinexa for patient intake and OctopusLM for medical record review.",
+    "https://www.linkedin.com/in/kaival-p-46bb1374/")
+TEAM = [
+    ("Rajal Patel", "RP", "2021–present", "Software engineering",
+     "Rajal has been a software engineer at Neopric since 2021, working from Saint John, New Brunswick. She is also a co-founder of OctopusLM, which builds AI for independent medical examinations, personal injury, workers’ compensation and insurance. She studied at the Maharaja Sayajirao University of Baroda.",
+     "https://www.linkedin.com/in/rajal-patel-2b65ba105/"),
+    ("Nirav Jivani", "NJ", "2023–2024", "Drag-and-drop designer",
+     "Nirav helped build the designer that lets people arrange app screens visually. He also worked on the services behind the platform using RabbitMQ and Kubernetes.",
+     "https://www.linkedin.com/in/niravjivani/"),
+    ("Arshit Kakadiya", "AK", "2022–2024", "Backend generation and workflows",
+     "Arshit built a tool that generates a backend from a database schema. He connected Node-RED and RabbitMQ so actions in an app could trigger automated workflows.",
+     "https://www.linkedin.com/in/arshit-kakadiya-160632244/"),
+    ("Neer Patel", "NP", "2024–2025", "Code generator",
+     "Neer helped develop the NeoApps.AI code generator. He went on to pursue an M.Tech at IIT Madras and gained engineering experience at Atlassian and Walmart Global Tech India.",
+     "https://www.linkedin.com/in/neer-patel11/"),
+    ("Jeelesh Darji", "JD", "2022–2023", "Full-stack development",
+     "Jeelesh built reusable interface components and APIs for the low-code platform during his Neopric internship. He also automated parts of the deployment process.",
+     "https://www.linkedin.com/in/jeelesh-darji-9209341bb/"),
+    ("Anish Giri", "AG", "2023–2024", "Software engineering internship",
+     "Anish interned in software engineering at Neopric while studying computer engineering at Dharmsinh Desai University. He went on to join Mastercard as a software engineer.",
+     "https://www.linkedin.com/in/anish-giri-262a3a204/"),
+    ("Vivek Sonani", "VS", "2023", "Software development",
+     "Vivek worked on NeoApps.AI with C# and .NET Core during his Neopric internship. He later earned a master’s in applied computer science at Dalhousie University.",
+     "https://www.linkedin.com/in/vivek-sonani-75323b215/"),
+]
+ABOUT_CSS = """    <style>
+      .about-hero { display:grid; grid-template-columns: 1.1fr 1fr; gap:48px; align-items:center; padding:96px 0 64px; }
+      .about-hero h1 { font-size: clamp(2.6rem, 5vw, 4rem); line-height:1.02; letter-spacing:-0.04em; margin:0 0 20px; }
+      .about-hero h1 span { color: var(--accent); }
+      .about-hero .lede { color: var(--muted); font-size:1.1rem; max-width:34rem; margin:0 0 28px; }
+      .person { border:1px solid var(--line); border-radius: var(--radius); background: var(--raised); padding:24px; display:flex; flex-direction:column; gap:12px; }
+      .person-head { display:flex; gap:16px; align-items:center; }
+      .avatar { flex:none; width:72px; height:72px; border-radius:14px; display:grid; place-items:center; font-weight:700; letter-spacing:0.02em;
+                background: rgba(122,162,255,0.12); color: var(--accent); border:1px solid var(--line-strong); }
+      .avatar.photo { width:72px; height:72px; object-fit:cover; padding:0; }
+      .person.founder .avatar { width:112px; height:112px; font-size:1.6rem; border-radius:18px; }
+      .person h3 { margin:0; font-size:1.15rem; }
+      .person .role { color: var(--muted); font-size:0.9rem; margin:2px 0 0; }
+      .person .when { color: var(--faint); font-size:0.85rem; }
+      .person p { margin:0; color: var(--muted); }
+      .person a.li { font-size:0.9rem; margin-top:auto; }
+      .team-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:16px; }
+      .principles { display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:16px; }
+      .principles article { border:1px solid var(--line); border-radius: var(--radius); padding:24px; background: var(--raised); }
+      .principles h3 { margin:0 0 8px; font-size:1.05rem; }
+      .principles p { margin:0; color: var(--muted); }
+      @media (max-width: 860px) { .about-hero { grid-template-columns:1fr; padding:64px 0 40px; gap:32px; } }
+    </style>
+"""
+
+TEAM_PHOTOS = {"Kaival Patel": "kaival", "Rajal Patel": "rajal", "Nirav Jivani": "nirav", "Arshit Kakadiya": "arshit", "Neer Patel": "neer", "Anish Giri": "anish"}
+
+def person_card(name, initials, role, text, link, when=None, founder=False):
+    when_html = f'<div class="when">{when}</div>' if when else ""
+    photo = TEAM_PHOTOS.get(name)
+    avatar = (f'<img class="avatar photo" src="assets/img/team/{photo}.webp" alt="{name}" width="320" height="320" loading="lazy">' if photo
+              else f'<div class="avatar" aria-hidden="true">{initials}</div>')
+    return (f'<article class="person{" founder" if founder else ""}"><div class="person-head">{avatar}'
+            f'<div><h3>{name}</h3><p class="role">{role}</p>{when_html}</div></div><p>{text}</p>'
+            f'<a class="text-link li" href="{link}">LinkedIn</a></article>')
+
+PRINCIPLES = [
+    ("Your assistant plans. Our engine builds.",
+     "The AI never writes your app’s code from scratch. It writes a plan: tables, screens, roles and rules. Our open-source generator, in development since 2022, turns every plan into the same tested .NET and React code."),
+    ("Security is designed in, not prompted in",
+     "Every request passes one server-side checkpoint that enforces roles, tenants and row rules, and refused attempts are audited. We publish the test suite and its results."),
+    ("Nobody at NeoApps can read your data",
+     "Each app runs under its own identity, with its own database and secrets kept in a vault our platform can write to but not read. Every database sign-in is logged and alerts us if it isn’t the app itself."),
+    ("Privacy by default",
+     "Passwords, API keys and bank details are never typed into a chat. They go on NeoApps pages or the payment provider’s own forms. Your data stays in the region you choose, and you can export or delete it any time."),
+    ("Open and yours to keep",
+     "The runtime is open source. Run the same apps in your own cloud, keep the plan in your own repository and rebuild without us."),
+    ("Reviewed, not just launched",
+     "NeoApps is listed in Claude’s connector directory after Anthropic’s review, and we publish how it handles data, access and payments."),
+]
+
+about = f"""    <section class="section" style="padding-top:0">
+      <div class="wrap">
+{ABOUT_CSS}        <div class="about-hero">
+          <div>
+            <div class="kicker">About</div>
+            <h1>The people behind <span>NeoApps.AI</span></h1>
+            <p class="lede">An engineering team that has spent years building code generators, workflow engines and app designers, so that apps made with an AI assistant are as safe and dependable as software built by hand.</p>
+            <div class="hero-actions" style="justify-content:flex-start"><a class="button" href="#how-we-build">How we build</a><a class="button secondary" href="#contributors">Meet the contributors</a></div>
+          </div>
+          {person_card(*TEAM_FOUNDER, founder=True)}
+        </div>
+      </div>
+    </section>
+""" \
++ section("how-we-build", "How we build", "Engineering first. AI where it helps.",
+    "Assistants make it fast to describe software. We make sure what gets built is secure, private and easy to live with.",
+    '        <div class="principles">' + "".join(f"<article><h3>{h}</h3><p>{p}</p></article>" for h, p in PRINCIPLES) + "</div>\n"
+    + '        <p style="margin-top:24px"><a class="text-link" href="security.html">See the security controls and test results →</a> · <a class="text-link" href="privacy.html">Read the privacy policy →</a></p>', white=True) \
++ section("contributors", "Team", "Engineering contributors",
+    "The engineers who helped turn a code generator into a platform for building and running web apps.",
+    '        <div class="team-grid">' + "".join(person_card(n, i, r, t, l, when=w) for n, i, w, r, t, l in TEAM) + "</div>") \
++ """    <section class="cta">
+      <div class="wrap">
+        <h2>Talk to us</h2>
+        <p>Questions about security, privacy or running NeoApps in your own cloud? Email us and a person on the team will reply.</p>
+        <div class="hero-actions">
+          <a class="button" href="mailto:info@neopric.com?subject=NeoApps">Email info@neopric.com</a>
+          <a class="button secondary" href="security.html">Security</a>
+        </div>
+      </div>
+    </section>
+"""
+page("about.html", "About · NeoApps.AI", "The engineering team behind NeoApps.AI and how we build: security designed in, privacy by default, nobody at NeoApps can read your data.", about)
+
 # ---------------------------------------------------------------- Docs
 first_app_guide = """
     <section class="hero">

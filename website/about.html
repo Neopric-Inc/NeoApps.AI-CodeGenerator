@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c0e">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <meta name="description" content="The engineering team behind NeoApps.AI and how we build: security designed in, privacy by default, nobody at NeoApps can read your data.">
+  <title>About · NeoApps.AI</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <style>
+    .dropdown { position: relative; }
+    .dropdown > button { background: none; border: 0; font: inherit; color: inherit; cursor: pointer; padding: 6px 0; }
+    .dropdown-menu { display: none; position: absolute; top: 100%; left: -14px; min-width: 260px; padding: 8px;
+      background: #121317; border: 1px solid #2a2d33; border-radius: 12px; box-shadow: 0 24px 60px rgba(0,0,0,.5); z-index: 40; }
+    .dropdown:hover .dropdown-menu, .dropdown:focus-within .dropdown-menu { display: block; }
+    .dropdown-menu a { display: block; padding: 8px 12px; border-radius: 8px; color: var(--soft); }
+    .dropdown-menu .menu-group { display: block; padding: 10px 12px 4px; color: var(--faint); font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+    .dropdown-menu .menu-sep { display: block; height: 1px; margin: 6px 8px; background: #2a2d33; }
+    .dropdown-menu a:hover { background: #1a1c21; color: var(--ink); }
+    .nav-links a[aria-current="page"], .dropdown > button[aria-current="page"] { color: var(--ink); }
+    .faq details { border-bottom: 1px solid var(--line); padding: 18px 0; }
+    .faq summary { cursor: pointer; font-weight: 500; font-size: 1.04rem; }
+    .faq p { color: var(--muted); margin: 10px 0 0; }
+    .video-frame video { width: 100%; height: 100%; display: block; object-fit: cover; background: #000; }
+    .video-copy ul { color: var(--muted); margin: 12px 0 16px; padding-left: 18px; }
+    .video-copy li { margin-bottom: 6px; }
+    .hero .trust { justify-content: center; margin-top: 32px; }
+    .hero-video { max-width: 960px; margin: 32px auto 0; border-radius: 14px; overflow: hidden; box-shadow: 0 18px 50px rgba(15, 23, 42, .18); }
+    .hero h1, .hero .lede { text-wrap: balance; }
+    .bridge { margin: -8px 0 28px; color: var(--soft); font-size: 1.02rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav wrap" aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="NeoApps.AI home"><span class="brand-mark">N</span>NeoApps.AI</a>
+      <div class="nav-links"><a href="index.html">Home</a><div class="dropdown"><button type="button" onclick="location.href='use-cases.html'">Use cases ▾</button><div class="dropdown-menu"><span class="menu-group">Client and regulated portals</span><a href="use-cases.html#professional">Accounting and professional services</a><a href="use-cases.html#legal">Legal</a><a href="use-cases.html#healthcare">Healthcare and research</a><a href="use-cases.html#insurance">Insurance</a><span class="menu-group">Field and physical operations</span><a href="use-cases.html#field">Field operations and compliance</a><a href="use-cases.html#manufacturing">Manufacturing and quality</a><a href="use-cases.html#robotics">Robotics and automation</a><a href="use-cases.html#property">Property and real estate</a><span class="menu-group">Data and live operations</span><a href="use-cases.html#live">Live boards, maps and 3D floor plans</a><a href="use-cases.html#education">Education</a><a href="use-cases.html#public">Nonprofit and government</a><span class="menu-sep"></span><a href="recipes.html">All recipes</a></div></div><a href="recipes.html">Recipes</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><div class="dropdown"><button type="button" onclick="location.href='developers.html'">Developers ▾</button><div class="dropdown-menu"><a href="developers.html#open-source">Open source</a><a href="developers.html#local">Run it locally</a><a href="developers.html#rules">Data rules</a><a href="developers.html#extend">Extend it</a><a href="security.html">Security</a><a href="https://github.com/Neopric-Inc/NeoApps.AI-CodeGenerator">GitHub ↗</a></div></div><a class="button small" href="https://cloud.neoapps.ai/signup">Start free</a></div>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <div class="mobile-nav-links"><a href="index.html">Home</a><a href="use-cases.html">Use cases</a><a href="recipes.html">Recipes</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="developers.html">Developers</a><a href="security.html">Security</a><a href="get-started.html">Setup guide</a><a href="https://cloud.neoapps.ai/signup">Start free</a></div>
+      </details>
+    </nav>
+  </header>
+  <main id="top">
+    <section class="section" style="padding-top:0">
+      <div class="wrap">
+    <style>
+      .about-hero { display:grid; grid-template-columns: 1.1fr 1fr; gap:48px; align-items:center; padding:96px 0 64px; }
+      .about-hero h1 { font-size: clamp(2.6rem, 5vw, 4rem); line-height:1.02; letter-spacing:-0.04em; margin:0 0 20px; }
+      .about-hero h1 span { color: var(--accent); }
+      .about-hero .lede { color: var(--muted); font-size:1.1rem; max-width:34rem; margin:0 0 28px; }
+      .person { border:1px solid var(--line); border-radius: var(--radius); background: var(--raised); padding:24px; display:flex; flex-direction:column; gap:12px; }
+      .person-head { display:flex; gap:16px; align-items:center; }
+      .avatar { flex:none; width:72px; height:72px; border-radius:14px; display:grid; place-items:center; font-weight:700; letter-spacing:0.02em;
+                background: rgba(122,162,255,0.12); color: var(--accent); border:1px solid var(--line-strong); }
+      .avatar.photo { width:72px; height:72px; object-fit:cover; padding:0; }
+      .person.founder .avatar { width:112px; height:112px; font-size:1.6rem; border-radius:18px; }
+      .person h3 { margin:0; font-size:1.15rem; }
+      .person .role { color: var(--muted); font-size:0.9rem; margin:2px 0 0; }
+      .person .when { color: var(--faint); font-size:0.85rem; }
+      .person p { margin:0; color: var(--muted); }
+      .person a.li { font-size:0.9rem; margin-top:auto; }
+      .team-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:16px; }
+      .principles { display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:16px; }
+      .principles article { border:1px solid var(--line); border-radius: var(--radius); padding:24px; background: var(--raised); }
+      .principles h3 { margin:0 0 8px; font-size:1.05rem; }
+      .principles p { margin:0; color: var(--muted); }
+      @media (max-width: 860px) { .about-hero { grid-template-columns:1fr; padding:64px 0 40px; gap:32px; } }
+    </style>
+        <div class="about-hero">
+          <div>
+            <div class="kicker">About</div>
+            <h1>The people behind <span>NeoApps.AI</span></h1>
+            <p class="lede">An engineering team that has spent years building code generators, workflow engines and app designers, so that apps made with an AI assistant are as safe and dependable as software built by hand.</p>
+            <div class="hero-actions" style="justify-content:flex-start"><a class="button" href="#how-we-build">How we build</a><a class="button secondary" href="#contributors">Meet the contributors</a></div>
+          </div>
+          <article class="person founder"><div class="person-head"><img class="avatar photo" src="assets/img/team/kaival.webp" alt="Kaival Patel" width="320" height="320" loading="lazy"><div><h3>Kaival Patel</h3><p class="role">Founder, Neopric Inc.</p></div></div><p>Kaival, a Canadian citizen, founded Neopric and leads the technical direction of NeoApps.AI. His work also includes Clinexa for patient intake and OctopusLM for medical record review.</p><a class="text-link li" href="https://www.linkedin.com/in/kaival-p-46bb1374/">LinkedIn</a></article>
+        </div>
+      </div>
+    </section>
+    <section class="section white" id="how-we-build">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="kicker">How we build</div>
+          <h2>Engineering first. AI where it helps.</h2>
+          <p>Assistants make it fast to describe software. We make sure what gets built is secure, private and easy to live with.</p>
+        </div>
+        <div class="principles"><article><h3>Your assistant plans. Our engine builds.</h3><p>The AI never writes your app’s code from scratch. It writes a plan: tables, screens, roles and rules. Our open-source generator, in development since 2022, turns every plan into the same tested .NET and React code.</p></article><article><h3>Security is designed in, not prompted in</h3><p>Every request passes one server-side checkpoint that enforces roles, tenants and row rules, and refused attempts are audited. We publish the test suite and its results.</p></article><article><h3>Nobody at NeoApps can read your data</h3><p>Each app runs under its own identity, with its own database and secrets kept in a vault our platform can write to but not read. Every database sign-in is logged and alerts us if it isn’t the app itself.</p></article><article><h3>Privacy by default</h3><p>Passwords, API keys and bank details are never typed into a chat. They go on NeoApps pages or the payment provider’s own forms. Your data stays in the region you choose, and you can export or delete it any time.</p></article><article><h3>Open and yours to keep</h3><p>The runtime is open source. Run the same apps in your own cloud, keep the plan in your own repository and rebuild without us.</p></article><article><h3>Reviewed, not just launched</h3><p>NeoApps is listed in Claude’s connector directory after Anthropic’s review, and we publish how it handles data, access and payments.</p></article></div>
+        <p style="margin-top:24px"><a class="text-link" href="security.html">See the security controls and test results →</a> · <a class="text-link" href="privacy.html">Read the privacy policy →</a></p>
+      </div>
+    </section>
+    <section class="section" id="contributors">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="kicker">Team</div>
+          <h2>Engineering contributors</h2>
+          <p>The engineers who helped turn a code generator into a platform for building and running web apps.</p>
+        </div>
+        <div class="team-grid"><article class="person"><div class="person-head"><img class="avatar photo" src="assets/img/team/rajal.webp" alt="Rajal Patel" width="320" height="320" loading="lazy"><div><h3>Rajal Patel</h3><p class="role">Software engineering</p><div class="when">2021–present</div></div></div><p>Rajal has been a software engineer at Neopric since 2021, working from Saint John, New Brunswick. She is also a co-founder of OctopusLM, which builds AI for independent medical examinations, personal injury, workers’ compensation and insurance. She studied at the Maharaja Sayajirao University of Baroda.</p><a class="text-link li" href="https://www.linkedin.com/in/rajal-patel-2b65ba105/">LinkedIn</a></article><article class="person"><div class="person-head"><img class="avatar photo" src="assets/img/team/nirav.webp" alt="Nirav Jivani" width="320" height="320" loading="lazy"><div><h3>Nirav Jivani</h3><p class="role">Drag-and-drop designer</p><div class="when">2023–2024</div></div></div><p>Nirav helped build the designer that lets people arrange app screens visually. He also worked on the services behind the platform using RabbitMQ and Kubernetes.</p><a class="text-link li" href="https://www.linkedin.com/in/niravjivani/">LinkedIn</a></article><article class="person"><div class="person-head"><img class="avatar photo" src="assets/img/team/arshit.webp" alt="Arshit Kakadiya" width="320" height="320" loading="lazy"><div><h3>Arshit Kakadiya</h3><p class="role">Backend generation and workflows</p><div class="when">2022–2024</div></div></div><p>Arshit built a tool that generates a backend from a database schema. He connected Node-RED and RabbitMQ so actions in an app could trigger automated workflows.</p><a class="text-link li" href="https://www.linkedin.com/in/arshit-kakadiya-160632244/">LinkedIn</a></article><article class="person"><div class="person-head"><img class="avatar photo" src="assets/img/team/neer.webp" alt="Neer Patel" width="320" height="320" loading="lazy"><div><h3>Neer Patel</h3><p class="role">Code generator</p><div class="when">2024–2025</div></div></div><p>Neer helped develop the NeoApps.AI code generator. He went on to pursue an M.Tech at IIT Madras and gained engineering experience at Atlassian and Walmart Global Tech India.</p><a class="text-link li" href="https://www.linkedin.com/in/neer-patel11/">LinkedIn</a></article><article class="person"><div class="person-head"><div class="avatar" aria-hidden="true">JD</div><div><h3>Jeelesh Darji</h3><p class="role">Full-stack development</p><div class="when">2022–2023</div></div></div><p>Jeelesh built reusable interface components and APIs for the low-code platform during his Neopric internship. He also automated parts of the deployment process.</p><a class="text-link li" href="https://www.linkedin.com/in/jeelesh-darji-9209341bb/">LinkedIn</a></article><article class="person"><div class="person-head"><img class="avatar photo" src="assets/img/team/anish.webp" alt="Anish Giri" width="320" height="320" loading="lazy"><div><h3>Anish Giri</h3><p class="role">Software engineering internship</p><div class="when">2023–2024</div></div></div><p>Anish interned in software engineering at Neopric while studying computer engineering at Dharmsinh Desai University. He went on to join Mastercard as a software engineer.</p><a class="text-link li" href="https://www.linkedin.com/in/anish-giri-262a3a204/">LinkedIn</a></article><article class="person"><div class="person-head"><div class="avatar" aria-hidden="true">VS</div><div><h3>Vivek Sonani</h3><p class="role">Software development</p><div class="when">2023</div></div></div><p>Vivek worked on NeoApps.AI with C# and .NET Core during his Neopric internship. He later earned a master’s in applied computer science at Dalhousie University.</p><a class="text-link li" href="https://www.linkedin.com/in/vivek-sonani-75323b215/">LinkedIn</a></article></div>
+      </div>
+    </section>
+    <section class="cta">
+      <div class="wrap">
+        <h2>Talk to us</h2>
+        <p>Questions about security, privacy or running NeoApps in your own cloud? Email us and a person on the team will reply.</p>
+        <div class="hero-actions">
+          <a class="button" href="mailto:info@neopric.com?subject=NeoApps">Email info@neopric.com</a>
+          <a class="button secondary" href="security.html">Security</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <footer>
+    <div class="wrap footer-row">
+      <a class="brand" href="index.html"><span class="brand-mark">N</span>NeoApps.AI</a>
+      <span>Custom software, built by your AI, owned by you.</span>
+      <div class="footer-links"><a href="get-started.html">Assistant setup guide</a><a href="recipes.html">Recipes</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="developers.html">Developers</a><a href="security.html">Security</a><a href="connector.html">Connector</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="llms.txt">For agents</a><a href="https://github.com/Neopric-Inc/NeoApps.AI-CodeGenerator">GitHub</a><a href="mailto:info@neopric.com">Contact</a></div>
+    </div>
+  </footer>
+  <script src="assets/site.js"></script>
+</body>
+</html>
