@@ -404,7 +404,7 @@ home = """    <section class="hero">
           <a class="button" href="https://claude.ai/directory/neoapps">Add to Claude</a>
           <a class="button secondary" href="how-it-works.html">How it works</a>
         </div>
-        <p class="fine">Free for 2 apps. No card. No coding. Also works with ChatGPT, Codex and Gemini.</p>
+        <p class="fine">Free for 2 apps. No card. No coding. Also works with ChatGPT, Gemini, Muse and Codex.</p>
         <div class="video-frame hero-video"><video id="hero-video" autoplay muted loop playsinline controls preload="metadata" poster="assets/img/neoapps-home-poster.jpg" style="object-fit:contain" aria-label="From prompt to web app: connect NeoApps to your assistant, describe a facilities inspection app, then use it on the web: a 3D model of the building, compliance reports and work orders"><source src="assets/video/neoapps-home-720.mp4" type="video/mp4" media="(max-width: 800px)"><source src="assets/video/neoapps-home.mp4" type="video/mp4"><a href="assets/video/neoapps-home.mp4">Download the video (MP4)</a></video></div>
         <script>if (matchMedia("(prefers-reduced-motion: reduce)").matches) { const v = document.getElementById("hero-video"); v.removeAttribute("autoplay"); v.pause(); }</script>
       </div>
@@ -443,7 +443,7 @@ home = """    <section class="hero">
 + section("faq", "", "Questions", None,
     """        <div class="faq">
           <details><summary>Do I need to know how to code?</summary><p>No. You talk to your assistant like you would to a person. NeoApps does the building.</p></details>
-          <details><summary>Which assistant do I need?</summary><p>Claude (any plan, one click), ChatGPT Plus or Pro, Codex or Gemini. <a class="text-link" href="how-it-works.html#connect">How to connect yours</a>.</p></details>
+          <details><summary>Which assistant do I need?</summary><p>Claude (any plan, one click), ChatGPT Plus or Pro, Gemini, Muse or Codex. <a class="text-link" href="how-it-works.html#connect">How to connect yours</a>.</p></details>
           <details><summary>Will I see the app before it goes live?</summary><p>Yes. You see the screens, fields and who can do what. Nothing goes live until you say so.</p></details>
           <details><summary>Can my app have an AI agent?</summary><p>Yes. Ask for one: it can read documents, answer questions about your data, run on a schedule and wait for a person to approve its work. It uses your own AI key.</p></details>
           <details><summary>Where does my app live?</summary><p>Online, at its own link, hosted by NeoApps. Teams can also run it in their own cloud.</p></details>
@@ -909,6 +909,7 @@ hiw = section(None, "How it works", "From an idea to a working app, in plain wor
           <article><h3>Claude</h3><p class="fine" style="margin:0">Any plan, including free. Easiest.</p><ol><li>Open NeoApps in Claude’s directory.</li><li>Click <b>Connect</b>.</li><li>Sign up or sign in to NeoApps, then click <b>Allow</b>.</li></ol><a class="button small" href="https://claude.ai/directory/neoapps">Add to Claude</a></article>
           <article><h3>ChatGPT</h3><p class="fine" style="margin:0">Plus or Pro, on chatgpt.com.</p><ol><li>Settings → Apps &amp; Connectors → Advanced, turn on <b>Developer mode</b>.</li><li>Create an app called NeoApps with this link: {copy_inline(CLOUD_URL)}</li><li>Sign in to NeoApps when asked.</li></ol><a class="button small secondary" href="get-started.html#chatgpt">Step-by-step with video</a></article>
           <article><h3>Gemini</h3><p class="fine" style="margin:0">At gemini.google.com.</p><ol><li>Connectors → <b>+ Custom</b>.</li><li>Paste {copy_inline(CLOUD_URL)}</li><li>Sign in to NeoApps and click <b>Allow</b>.</li></ol><a class="button small secondary" href="get-started.html#gemini">Step-by-step with video</a></article>
+          <article><h3>Muse</h3><p class="fine" style="margin:0">Meta’s assistant, at muse.ai.</p><ol><li>In a chat, ask Muse: <i>Add a custom connector for NeoApps at</i> {copy_inline(CLOUD_URL)}</li><li>Sign up or sign in to NeoApps, then click <b>Allow</b>.</li><li>Ask Muse to use NeoApps to build your app.</li></ol></article>
           <article><h3>Codex</h3><p class="fine" style="margin:0">One command in your terminal.</p><ol><li>Run {copy_inline("codex mcp add neoapps --url https://cloud.neoapps.ai/mcp")}</li><li>Sign in to NeoApps when asked.</li></ol><a class="button small secondary" href="get-started.html#codex">More help</a></article>
         </div>
         <p class="fine" style="margin-top:16px">No NeoApps account yet? You make one while connecting. It’s free.</p>""", white=True) \
@@ -948,7 +949,7 @@ hiw = section(None, "How it works", "From an idea to a working app, in plain wor
     </section>
 """
 page("how-it-works.html", "How it works · NeoApps.AI",
-     "How NeoApps works, in plain words: connect your AI assistant, describe your app, check the plan, publish and share. Steps for Claude, ChatGPT, Gemini and Codex.", hiw)
+     "How NeoApps works, in plain words: connect your AI assistant, describe your app, check the plan, publish and share. Steps for Claude, ChatGPT, Gemini, Muse and Codex.", hiw)
 
 # ---------------------------------------------------------------- Security
 SEC_ROWS = [
