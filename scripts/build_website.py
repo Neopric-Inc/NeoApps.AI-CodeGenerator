@@ -421,6 +421,15 @@ home = """    <section class="hero">
           <article><h3>A small shop</h3><p>A menu or product list, orders, and card payments.</p></article>
         </div>
         <p style="margin-top:20px"><a class="text-link" href="recipes.html">Browse """ + str(len(RECIPES)) + """ ready-made ideas →</a></p>""", white=True) \
++ section("agents", "", "Add AI agents to your app", "Ask for an agent the same way you ask for a screen. It works inside your app, with the same rules as everyone else.",
+    """        <div class="simple-grid">
+          <article><h3>Reads documents for you</h3><p>Drop in an invoice, a resume or a form. The agent fills in the record.</p></article>
+          <article><h3>Answers questions</h3><p>“Which invoices are overdue?” Ask in plain words, get the answer from your own data.</p></article>
+          <article><h3>Works on a schedule</h3><p>A report every Monday, a reminder every evening, a check every 14 days.</p></article>
+          <article><h3>Waits for your OK</h3><p>The agent prepares the work. A person approves it before anything changes.</p></article>
+        </div>
+        <div class="say" style="max-width:640px;margin-top:20px">“Add an agent that reads each new invoice, fills in the vendor and amount, and waits for my approval.”</div>
+        <p class="fine" style="margin-top:12px">Agents use your own AI key, added on a NeoApps settings page, never in a chat.</p>""") \
 + section("safe", "", "Safe by default", "You don’t have to set any of this up. It’s built in.",
     """        <div class="simple-grid">
           <article><h3>The right people see the right things</h3><p>Customers see only their own records. Staff see what their role allows.</p></article>
@@ -428,17 +437,18 @@ home = """    <section class="hero">
           <article><h3>No passwords in chats</h3><p>Keys and passwords go on secure NeoApps pages, never into the conversation.</p></article>
           <article><h3>Change it any time</h3><p>Ask for a new field or screen. Your data stays.</p></article>
         </div>
-        <p style="margin-top:20px"><a class="text-link" href="security.html">How we keep it safe →</a> · <a class="text-link" href="about.html">Who builds NeoApps →</a></p>""") \
+        <p style="margin-top:20px"><a class="text-link" href="security.html">How we keep it safe →</a> · <a class="text-link" href="about.html">Who builds NeoApps →</a></p>""", white=True) \
 + section("price", "", "Free to start", None,
-    """        <p style="font-size:1.1rem;max-width:640px">2 apps free, forever, no card. Need more apps? <a class="text-link" href="pricing.html">See plans</a>. Selling in your app? We keep 1% of each card payment.</p>""", white=True) \
+    """        <p style="font-size:1.1rem;max-width:640px">2 apps free, forever, no card. Need more apps? <a class="text-link" href="pricing.html">See plans</a>. Selling in your app? We keep 1% of each card payment.</p>""") \
 + section("faq", "", "Questions", None,
     """        <div class="faq">
           <details><summary>Do I need to know how to code?</summary><p>No. You talk to your assistant like you would to a person. NeoApps does the building.</p></details>
           <details><summary>Which assistant do I need?</summary><p>Claude (any plan, one click), ChatGPT Plus or Pro, Codex or Gemini. <a class="text-link" href="how-it-works.html#connect">How to connect yours</a>.</p></details>
           <details><summary>Will I see the app before it goes live?</summary><p>Yes. You see the screens, fields and who can do what. Nothing goes live until you say so.</p></details>
+          <details><summary>Can my app have an AI agent?</summary><p>Yes. Ask for one: it can read documents, answer questions about your data, run on a schedule and wait for a person to approve its work. It uses your own AI key.</p></details>
           <details><summary>Where does my app live?</summary><p>Online, at its own link, hosted by NeoApps. Teams can also run it in their own cloud.</p></details>
           <details><summary>What if I get stuck?</summary><p>See the <a class="text-link" href="docs.html#troubleshooting">help page</a>, or email <a class="text-link" href="mailto:info@neopric.com">info@neopric.com</a>.</p></details>
-        </div>""") + """
+        </div>""", white=True) + """
     <section class="cta">
       <div class="wrap">
         <h2>Try it now</h2>
@@ -919,7 +929,7 @@ hiw = section(None, "How it works", "From an idea to a working app, in plain wor
           <article><h3>Invite people</h3><p>Send invite links from the app. Each person gets the role you choose.</p></article>
         </div>""") \
 + section("change", "Step 5", "Change it any time", "Ask your assistant, the same way you started. Your data is kept.",
-    '        <div class="say" style="max-width:640px">“Add a monthly report of unpaid fees to the dashboard, then publish it.”</div>', white=True) \
+    '        <div class="say" style="max-width:640px">“Add a monthly report of unpaid fees to the dashboard, then publish it.”</div>\n        <div class="say" style="max-width:640px;margin-top:12px">“Add an AI agent that emails parents a reminder when a fee is overdue.”</div>', white=True) \
 + section("who-does-what", "", "Who does what", None,
     """        <div class="two-col">
           <article><h3>Your AI assistant</h3><ul><li>Listens and asks questions</li><li>Writes the plan for your app</li><li>Shows you the preview</li></ul></article>
