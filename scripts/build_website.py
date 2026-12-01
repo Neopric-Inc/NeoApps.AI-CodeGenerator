@@ -1007,7 +1007,7 @@ ABOUT_CSS = """    <style>
     </style>
 """
 
-TEAM_PHOTOS = {"Kaival Patel": "kaival", "Rajal Patel": "rajal", "Nirav Jivani": "nirav", "Arshit Kakadiya": "arshit", "Neer Patel": "neer", "Anish Giri": "anish"}
+TEAM_PHOTOS = {"Kaival Patel": "kaival", "Rajal Patel": "rajal", "Keval Zalavadiya": "keval", "Nirav Jivani": "nirav", "Arshit Kakadiya": "arshit", "Neer Patel": "neer", "Anish Giri": "anish"}
 
 def person_card(name, initials, role, text, link, when=None, founder=False):
     when_html = f'<div class="when">{when}</div>' if when else ""
