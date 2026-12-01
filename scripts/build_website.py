@@ -957,6 +957,9 @@ TEAM_FOUNDER = ("Kaival Patel", "KP", "Founder, Neopric Inc.",
     "Kaival, a Canadian citizen, founded Neopric and leads the technical direction of NeoApps.AI. His work also includes Clinexa for patient intake and OctopusLM for medical record review.",
     "https://www.linkedin.com/in/kaival-p-46bb1374/")
 TEAM = [
+    ("Rajal Patel", "RP", "2021–present", "Software engineering",
+     "Rajal has been a software engineer at Neopric since 2021, working from Saint John, New Brunswick. She is also a co-founder of OctopusLM, which builds AI for independent medical examinations, personal injury, workers’ compensation and insurance. She studied at the Maharaja Sayajirao University of Baroda.",
+     "https://www.linkedin.com/in/rajal-patel-2b65ba105/"),
     ("Nirav Jivani", "NJ", "2023–2024", "Drag-and-drop designer",
      "Nirav helped build the designer that lets people arrange app screens visually. He also worked on the services behind the platform using RabbitMQ and Kubernetes.",
      "https://www.linkedin.com/in/niravjivani/"),
