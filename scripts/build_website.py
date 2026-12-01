@@ -954,7 +954,7 @@ page("security.html", "Security · NeoApps.AI", "How NeoApps closes the holes AI
 
 # ---------------------------------------------------------------- About (team)
 TEAM_FOUNDER = ("Kaival Patel", "KP", "Founder, Neopric Inc.",
-    "Kaival founded Neopric and leads the technical direction of NeoApps.AI. His work also includes Clinexa for patient intake and OctopusLM for medical record review.",
+    "Kaival, a Canadian citizen, founded Neopric and leads the technical direction of NeoApps.AI. His work also includes Clinexa for patient intake and OctopusLM for medical record review.",
     "https://www.linkedin.com/in/kaival-p-46bb1374/")
 TEAM = [
     ("Nirav Jivani", "NJ", "2023–2024", "Drag-and-drop designer",
