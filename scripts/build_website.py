@@ -687,7 +687,7 @@ def yt(key, short=False):
 
 
 ADMIN_MESSAGE = ("Hi, could you allow the NeoApps connector for our workspace? It's a remote MCP connector at https://cloud.neoapps.ai/mcp. "
-                 "In Claude Team or Enterprise: Organization settings → Connectors → Add → Custom → Web. In ChatGPT Business or Enterprise: "
+                 "In Claude Team or Enterprise: Organization settings → Connectors → Browse, find NeoApps and allow it (it's in Claude's directory: https://claude.ai/directory/neoapps). In ChatGPT Business or Enterprise: "
                  "Workspace settings → Apps → turn on developer mode for me, or create the app and publish it to the workspace. Setup guide: https://neoapps.ai/get-started.html")
 
 PORTAL_PROMPT = CLOUD_PROMPT.replace("[describe your business app]", "a client portal where clients upload documents and see their own records. Staff review submissions, record approval decisions and notify the client when the status changes")
@@ -696,7 +696,7 @@ gs = section("connect", "", "Plan your first app with NeoApps", "Connect the ass
     f"""        <div class="which">
           <h2>Which assistant can I use?</h2>
           <ul class="which-list">
-            <li><strong>Claude</strong> on any plan, including free (one custom connector on the free plan). <span class="pill">Easiest</span></li>
+            <li><strong>Claude</strong> on any plan: NeoApps is in <a href="https://claude.ai/directory/neoapps">Claude's connector directory</a>, so you connect it in a click. <span class="pill">Easiest</span></li>
             <li><strong>ChatGPT</strong> Plus or Pro, on the web. On the free plan the setting isn't there. On Business or Enterprise, an admin turns it on.</li>
             <li><strong>Codex</strong>: one command in your terminal.</li>
             <li><strong>Gemini</strong> at gemini.google.com.</li>
@@ -707,7 +707,7 @@ gs = section("connect", "", "Plan your first app with NeoApps", "Connect the ass
         </div>
         <div class="connect-visual"><div class="connect-copy"><h2>Connect your assistant</h2><p>Pick yours. Each one has a short video showing the whole setup and a first app.</p></div>""" + MOCK_CONNECT + f"""</div>
         <div class="connect">
-          <details id="claude" name="assistant-setup" open><summary>Claude <span class="pill">Any plan</span></summary><ol><li>In Claude (claude.ai, the desktop app or mobile): Settings → Connectors → Add custom connector.</li><li>Name it NeoApps and paste {copy_inline(CLOUD_URL)}</li><li>Click Connect and sign in to NeoApps.</li><li>In a new chat, turn NeoApps on from the + menu, then describe your app.</li></ol>""" + yt("claude") + f"""</details>
+          <details id="claude" name="assistant-setup" open><summary>Claude <span class="pill">Any plan</span></summary><p><a class="button small" href="https://claude.ai/directory/neoapps">Find NeoApps in Claude</a></p><ol><li>Open <a href="https://claude.ai/directory/neoapps">NeoApps in Claude's directory</a> (or in Claude: Settings → Connectors → Browse, and search NeoApps).</li><li>Click Connect and sign in to NeoApps.</li><li>In a new chat, turn NeoApps on from the + menu, then describe your app.</li></ol><p class="fine">On a Claude Team or Enterprise plan, an owner may need to allow NeoApps for the organization first. You can still add it yourself as a custom connector: Settings → Connectors → Add custom connector, and paste {copy_inline(CLOUD_URL)}</p>""" + yt("claude") + f"""</details>
           <details id="chatgpt" name="assistant-setup"><summary>ChatGPT <span class="pill">Plus, Pro, Business</span></summary><ol><li>On chatgpt.com (web): Settings → Apps &amp; Connectors → Advanced settings, and turn on Developer mode. No switch? Your plan or workspace doesn't allow it yet: use Claude, or ask your admin.</li><li>Choose Create, name it NeoApps and paste {copy_inline(CLOUD_URL)}</li><li>Sign in to NeoApps when asked.</li><li>In a new chat, pick Developer mode from the + menu and select NeoApps.</li></ol>""" + yt("chatgpt") + f"""</details>
           <details id="codex" name="assistant-setup"><summary>Codex</summary><ol><li>Run {copy_inline("codex mcp add neoapps --url " + CLOUD_URL)}</li><li>Sign in to NeoApps when asked. If it doesn't open, run {copy_inline("codex mcp login neoapps")}</li></ol></details>
           <details id="gemini" name="assistant-setup"><summary>Gemini</summary><ol><li>Open gemini.google.com: Connectors → + Custom. Paste {copy_inline(CLOUD_URL)} and leave Client ID empty.</li><li>Agree, then sign in to NeoApps and click Allow.</li><li>In a chat, type @NeoApps Cloud and describe your app.</li></ol>""" + yt("gemini") + f"""</details>
@@ -1010,7 +1010,8 @@ CONNECTOR_TOOLS = [
 con_rows = "".join(f'<tr><th scope="row">{t}<br><code>{n}</code></th><td>{k}</td><td>{d}</td></tr>' for t, n, k, d in CONNECTOR_TOOLS)
 con = section(None, "Connector", "The NeoApps Cloud connector",
     "Use NeoApps from Claude or ChatGPT: describe an app, review the plan, publish it and change it later, all in the conversation.",
-    """        <div class="hero-actions"><a class="button" href="get-started.html#connect">Connect it</a><a class="button secondary" href="#tools">What it can do</a></div>
+    """        <p>In Claude, NeoApps is in the <a href="https://claude.ai/directory/neoapps">connector directory</a>. For other assistants, see <a href="get-started.html">Get started</a>.</p>
+        <div class="hero-actions"><a class="button" href="get-started.html#connect">Connect it</a><a class="button secondary" href="#tools">What it can do</a></div>
 """, first=True) \
 + section("setup", "Set up", "Add it to your assistant", None,
     cards([
@@ -1072,6 +1073,7 @@ priv = section(None, "Privacy", "Privacy policy", f"Last updated {UPDATED}. This
 """) \
 + section("rights", "", "Your choices", None,
     """        <p>You can view, export and delete your apps and their data, and ask us to access, correct or delete your account data, by emailing <a class="text-link" href="mailto:info@neopric.com?subject=Privacy">info@neopric.com</a>. We answer within 30 days.</p>
+        <p>NeoApps isn't intended for children under 13, and we don't knowingly collect their personal information. If you think a child has given us personal information, email us and we'll delete it.</p>
         <p>We'll post changes here and email account owners about important ones.</p>
 """, white=True)
 page("privacy.html", "Privacy · NeoApps.AI", "How NeoApps Cloud and the NeoApps connector handle your data.", priv)
@@ -1081,6 +1083,7 @@ terms = section(None, "Terms", "Terms of service", f"Last updated {UPDATED}. The
 + section("account", "", "Your account", None,
     """        <ul class="plain-list">
           <li>Keep your sign-in safe. You're responsible for what happens in your account and in the apps you publish.</li>
+          <li>NeoApps is a business service for adults. It isn't intended for children, and you must be at least 18 to open an account.</li>
           <li>Paid plans renew until cancelled. You can cancel any time from the billing page; the plan runs to the end of the period you paid for.</li>
         </ul>
 """, white=True) \
