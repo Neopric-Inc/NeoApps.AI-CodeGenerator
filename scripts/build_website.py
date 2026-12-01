@@ -983,9 +983,10 @@ ABOUT_CSS = """    <style>
       .about-hero .lede { color: var(--muted); font-size:1.1rem; max-width:34rem; margin:0 0 28px; }
       .person { border:1px solid var(--line); border-radius: var(--radius); background: var(--raised); padding:24px; display:flex; flex-direction:column; gap:12px; }
       .person-head { display:flex; gap:16px; align-items:center; }
-      .avatar { flex:none; width:56px; height:56px; border-radius:14px; display:grid; place-items:center; font-weight:700; letter-spacing:0.02em;
+      .avatar { flex:none; width:72px; height:72px; border-radius:14px; display:grid; place-items:center; font-weight:700; letter-spacing:0.02em;
                 background: rgba(122,162,255,0.12); color: var(--accent); border:1px solid var(--line-strong); }
-      .person.founder .avatar { width:72px; height:72px; font-size:1.3rem; }
+      .avatar.photo { width:72px; height:72px; object-fit:cover; padding:0; }
+      .person.founder .avatar { width:112px; height:112px; font-size:1.6rem; border-radius:18px; }
       .person h3 { margin:0; font-size:1.15rem; }
       .person .role { color: var(--muted); font-size:0.9rem; margin:2px 0 0; }
       .person .when { color: var(--faint); font-size:0.85rem; }
@@ -1000,9 +1001,14 @@ ABOUT_CSS = """    <style>
     </style>
 """
 
+TEAM_PHOTOS = {"Kaival Patel": "kaival", "Nirav Jivani": "nirav", "Arshit Kakadiya": "arshit", "Neer Patel": "neer", "Anish Giri": "anish"}
+
 def person_card(name, initials, role, text, link, when=None, founder=False):
     when_html = f'<div class="when">{when}</div>' if when else ""
-    return (f'<article class="person{" founder" if founder else ""}"><div class="person-head"><div class="avatar" aria-hidden="true">{initials}</div>'
+    photo = TEAM_PHOTOS.get(name)
+    avatar = (f'<img class="avatar photo" src="assets/img/team/{photo}.webp" alt="{name}" width="320" height="320" loading="lazy">' if photo
+              else f'<div class="avatar" aria-hidden="true">{initials}</div>')
+    return (f'<article class="person{" founder" if founder else ""}"><div class="person-head">{avatar}'
             f'<div><h3>{name}</h3><p class="role">{role}</p>{when_html}</div></div><p>{text}</p>'
             f'<a class="text-link li" href="{link}">LinkedIn</a></article>')
 
