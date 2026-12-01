@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c0e">
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <meta name="description" content="How NeoApps works, in plain words: connect your AI assistant, describe your app, check the plan, publish and share. Steps for Claude, ChatGPT, Gemini and Codex.">
+  <title>How it works · NeoApps.AI</title>
+  <link rel="stylesheet" href="assets/site.css">
+  <style>
+    .dropdown { position: relative; }
+    .dropdown > button { background: none; border: 0; font: inherit; color: inherit; cursor: pointer; padding: 6px 0; }
+    .dropdown-menu { display: none; position: absolute; top: 100%; left: -14px; min-width: 260px; padding: 8px;
+      background: #121317; border: 1px solid #2a2d33; border-radius: 12px; box-shadow: 0 24px 60px rgba(0,0,0,.5); z-index: 40; }
+    .dropdown:hover .dropdown-menu, .dropdown:focus-within .dropdown-menu { display: block; }
+    .dropdown-menu a { display: block; padding: 8px 12px; border-radius: 8px; color: var(--soft); }
+    .dropdown-menu .menu-group { display: block; padding: 10px 12px 4px; color: var(--faint); font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; }
+    .dropdown-menu .menu-sep { display: block; height: 1px; margin: 6px 8px; background: #2a2d33; }
+    .dropdown-menu a:hover { background: #1a1c21; color: var(--ink); }
+    .nav-links a[aria-current="page"], .dropdown > button[aria-current="page"] { color: var(--ink); }
+    .faq details { border-bottom: 1px solid var(--line); padding: 18px 0; }
+    .faq summary { cursor: pointer; font-weight: 500; font-size: 1.04rem; }
+    .faq p { color: var(--muted); margin: 10px 0 0; }
+    .video-frame video { width: 100%; height: 100%; display: block; object-fit: cover; background: #000; }
+    .video-copy ul { color: var(--muted); margin: 12px 0 16px; padding-left: 18px; }
+    .video-copy li { margin-bottom: 6px; }
+    .hero .trust { justify-content: center; margin-top: 32px; }
+    .hero-video { max-width: 960px; margin: 32px auto 0; border-radius: 14px; overflow: hidden; box-shadow: 0 18px 50px rgba(15, 23, 42, .18); }
+    .hero h1, .hero .lede { text-wrap: balance; }
+    .bridge { margin: -8px 0 28px; color: var(--soft); font-size: 1.02rem; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="nav wrap" aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="NeoApps.AI home"><span class="brand-mark">N</span>NeoApps.AI</a>
+      <div class="nav-links"><a href="index.html">Home</a><a href="how-it-works.html" aria-current="page">How it works</a><div class="dropdown"><button type="button" onclick="location.href='use-cases.html'">Use cases ▾</button><div class="dropdown-menu"><span class="menu-group">Client and regulated portals</span><a href="use-cases.html#professional">Accounting and professional services</a><a href="use-cases.html#legal">Legal</a><a href="use-cases.html#healthcare">Healthcare and research</a><a href="use-cases.html#insurance">Insurance</a><span class="menu-group">Field and physical operations</span><a href="use-cases.html#field">Field operations and compliance</a><a href="use-cases.html#manufacturing">Manufacturing and quality</a><a href="use-cases.html#robotics">Robotics and automation</a><a href="use-cases.html#property">Property and real estate</a><span class="menu-group">Data and live operations</span><a href="use-cases.html#live">Live boards, maps and 3D floor plans</a><a href="use-cases.html#education">Education</a><a href="use-cases.html#public">Nonprofit and government</a><span class="menu-sep"></span><a href="recipes.html">All recipes</a></div></div><a href="recipes.html">Recipes</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><div class="dropdown"><button type="button" onclick="location.href='developers.html'">Developers ▾</button><div class="dropdown-menu"><a href="developers.html#open-source">Open source</a><a href="developers.html#local">Run it locally</a><a href="developers.html#rules">Data rules</a><a href="developers.html#extend">Extend it</a><a href="security.html">Security</a><a href="https://github.com/Neopric-Inc/NeoApps.AI-CodeGenerator">GitHub ↗</a></div></div><a class="button small" href="https://cloud.neoapps.ai/signup">Start free</a></div>
+      <details class="mobile-nav">
+        <summary>Menu</summary>
+        <div class="mobile-nav-links"><a href="index.html">Home</a><a href="how-it-works.html" aria-current="page">How it works</a><a href="use-cases.html">Use cases</a><a href="recipes.html">Recipes</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="developers.html">Developers</a><a href="security.html">Security</a><a href="get-started.html">Setup guide</a><a href="https://cloud.neoapps.ai/signup">Start free</a></div>
+      </details>
+    </nav>
+  </header>
+  <main id="top">
+    <section class="section">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="kicker">How it works</div>
+          <h1>From an idea to a working app, in plain words.</h1>
+          <p>You talk. Your AI assistant asks questions and writes the plan. NeoApps builds the app, puts it online and keeps it safe.</p>
+        </div>
+    <style>
+      .steps3 { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:16px; counter-reset: s; }
+      .steps3 article { border:1px solid var(--line); border-radius:14px; padding:24px; background: var(--paper); }
+      .steps3 .n { display:inline-grid; place-items:center; width:36px; height:36px; border-radius:50%; background: var(--accent); color: var(--accent-ink, #0b0c0e); font-weight:700; margin-bottom:12px; }
+      .steps3 h3 { margin:0 0 6px; font-size:1.15rem; }
+      .steps3 p { margin:0; color: var(--muted); }
+      .say { margin-top:10px; padding:10px 12px; border-left:3px solid var(--accent); background: var(--wash); border-radius:6px; color: var(--ink); font-size:.95rem; }
+      .simple-grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px,1fr)); gap:16px; }
+      .simple-grid article { border:1px solid var(--line); border-radius:14px; padding:20px; background: var(--paper); }
+      .simple-grid h3 { margin:0 0 6px; font-size:1.05rem; }
+      .simple-grid p { margin:0; color: var(--muted); }
+      .two-col { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+      .two-col article { border:1px solid var(--line); border-radius:14px; padding:24px; background: var(--paper); }
+      .two-col h3 { margin:0 0 10px; }
+      .two-col ul { margin:0; padding-left:18px; color: var(--muted); }
+      .assist { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap:16px; }
+      .assist article { border:1px solid var(--line); border-radius:14px; padding:24px; background: var(--paper); display:flex; flex-direction:column; gap:10px; }
+      .assist h3 { margin:0; }
+      .assist ol { margin:0; padding-left:20px; color: var(--muted); }
+      .assist .button { align-self:flex-start; }
+      @media (max-width: 860px) { .steps3, .two-col { grid-template-columns: 1fr; } }
+    </style>
+        <div class="steps3">
+          <article><div class="n">1</div><h3>Connect</h3><p>Add NeoApps to the AI assistant you already use. In Claude it’s one click.</p></article>
+          <article><div class="n">2</div><h3>Describe</h3><p>Say what you need, in your own words. No forms, no code.</p><div class="say">“I run a tutoring class. I need to track students, classes and payments.”</div></article>
+          <article><div class="n">3</div><h3>Check and publish</h3><p>You see the screens before anything goes live. Say “publish” and your app gets its own link.</p></article>
+        </div>
+
+      </div>
+    </section>
+    <section class="section white" id="connect">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="kicker">Step 1</div>
+          <h2>Connect your assistant</h2>
+          <p>Do this once. Pick the assistant you already use.</p>
+        </div>
+        <div class="assist">
+          <article><h3>Claude</h3><p class="fine" style="margin:0">Any plan, including free. Easiest.</p><ol><li>Open NeoApps in Claude’s directory.</li><li>Click <b>Connect</b>.</li><li>Sign up or sign in to NeoApps, then click <b>Allow</b>.</li></ol><a class="button small" href="https://claude.ai/directory/neoapps">Add to Claude</a></article>
+          <article><h3>ChatGPT</h3><p class="fine" style="margin:0">Plus or Pro, on chatgpt.com.</p><ol><li>Settings → Apps &amp; Connectors → Advanced, turn on <b>Developer mode</b>.</li><li>Create an app called NeoApps with this link: <span class="copy-inline"><code class="copy-text">https://cloud.neoapps.ai/mcp</code><button class="copy-button" type="button" aria-label="Copy https://cloud.neoapps.ai/mcp">Copy</button><span class="copy-status sr-only" aria-live="polite"></span></span></li><li>Sign in to NeoApps when asked.</li></ol><a class="button small secondary" href="get-started.html#chatgpt">Step-by-step with video</a></article>
+          <article><h3>Gemini</h3><p class="fine" style="margin:0">At gemini.google.com.</p><ol><li>Connectors → <b>+ Custom</b>.</li><li>Paste <span class="copy-inline"><code class="copy-text">https://cloud.neoapps.ai/mcp</code><button class="copy-button" type="button" aria-label="Copy https://cloud.neoapps.ai/mcp">Copy</button><span class="copy-status sr-only" aria-live="polite"></span></span></li><li>Sign in to NeoApps and click <b>Allow</b>.</li></ol><a class="button small secondary" href="get-started.html#gemini">Step-by-step with video</a></article>
+          <article><h3>Codex</h3><p class="fine" style="margin:0">One command in your terminal.</p><ol><li>Run <span class="copy-inline"><code class="copy-text">codex mcp add neoapps --url https://cloud.neoapps.ai/mcp</code><button class="copy-button" type="button" aria-label="Copy codex mcp add neoapps --url https://cloud.neoapps.ai/mcp">Copy</button><span class="copy-status sr-only" aria-live="polite"></span></span></li><li>Sign in to NeoApps when asked.</li></ol><a class="button small secondary" href="get-started.html#codex">More help</a></article>
+        </div>
+        <p class="fine" style="margin-top:16px">No NeoApps account yet? You make one while connecting. It’s free.</p>
+      </div>
+    </section>
+    <section class="section" id="describe">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="kicker">Step 2</div>
+          <h2>Describe your app</h2>
+          <p>Say who uses it, what it keeps track of, and who can see what. Your assistant will ask if anything is missing.</p>
+        </div>
+        <div style="max-width:860px"><div class="prompt-box"><pre class="copy-text">Use NeoApps to build an app for my tutoring class. I need to keep track of students, classes and payments. Parents should only see their own child. Show me the plan before you publish.</pre><div class="copy-row"><span class="copy-status" aria-live="polite"></span><button class="button secondary small copy-button" type="button">Copy prompt</button></div></div></div>
+        <p class="fine" style="margin-top:12px">Not sure what to build? <a class="text-link" href="recipes.html">Pick a ready-made idea</a>.</p>
+      </div>
+    </section>
+    <section class="section white" id="check">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="kicker">Step 3</div>
+          <h2>Check the plan</h2>
+          <p>Before anything goes live, you see a simple preview.</p>
+        </div>
+        <div class="simple-grid">
+          <article><h3>The screens</h3><p>Lists and forms, like Students, Classes and Payments.</p></article>
+          <article><h3>The fields</h3><p>What each record keeps: name, phone, date, amount.</p></article>
+          <article><h3>Who can do what</h3><p>Teachers edit. Parents only see their own child.</p></article>
+        </div>
+        <p style="margin-top:16px">Want a change? Just say it: <span class="say" style="display:inline-block;margin:0">“Add a phone number for parents.”</span></p>
+      </div>
+    </section>
+    <section class="section" id="publish">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="kicker">Step 4</div>
+          <h2>Publish and share</h2>
+        </div>
+        <div class="simple-grid">
+          <article><h3>Say “publish”</h3><p>In a few minutes your app is online with its own link.</p></article>
+          <article><h3>Sign in</h3><p>Use your NeoApps username and password. You’re the admin.</p></article>
+          <article><h3>Invite people</h3><p>Send invite links from the app. Each person gets the role you choose.</p></article>
+        </div>
+      </div>
+    </section>
+    <section class="section white" id="change">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="kicker">Step 5</div>
+          <h2>Change it any time</h2>
+          <p>Ask your assistant, the same way you started. Your data is kept.</p>
+        </div>
+        <div class="say" style="max-width:640px">“Add a monthly report of unpaid fees to the dashboard, then publish it.”</div>
+      </div>
+    </section>
+    <section class="section" id="who-does-what">
+      <div class="wrap">
+        <div class="section-heading">
+          <h2>Who does what</h2>
+        </div>
+        <div class="two-col">
+          <article><h3>Your AI assistant</h3><ul><li>Listens and asks questions</li><li>Writes the plan for your app</li><li>Shows you the preview</li></ul></article>
+          <article><h3>NeoApps</h3><ul><li>Builds the app from the plan</li><li>Puts it online and keeps it running</li><li>Enforces who can see what, every time</li><li>Keeps your data private, even from us</li></ul></article>
+        </div>
+        <p style="margin-top:16px"><a class="text-link" href="security.html">How we keep it safe →</a></p>
+      </div>
+    </section>
+    <section class="cta">
+      <div class="wrap">
+        <h2>Ready?</h2>
+        <p>Connect your assistant and describe your first app.</p>
+        <div class="hero-actions">
+          <a class="button" href="https://claude.ai/directory/neoapps">Add to Claude</a>
+          <a class="button secondary" href="#connect">Other assistants</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <footer>
+    <div class="wrap footer-row">
+      <a class="brand" href="index.html"><span class="brand-mark">N</span>NeoApps.AI</a>
+      <span>Custom software, built by your AI, owned by you.</span>
+      <div class="footer-links"><a href="how-it-works.html">How it works</a><a href="get-started.html">Assistant setup guide</a><a href="recipes.html">Recipes</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="developers.html">Developers</a><a href="about.html">About</a><a href="security.html">Security</a><a href="connector.html">Connector</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="llms.txt">For agents</a><a href="https://github.com/Neopric-Inc/NeoApps.AI-CodeGenerator">GitHub</a><a href="mailto:info@neopric.com">Contact</a></div>
+    </div>
+  </footer>
+  <script src="assets/site.js"></script>
+</body>
+</html>
