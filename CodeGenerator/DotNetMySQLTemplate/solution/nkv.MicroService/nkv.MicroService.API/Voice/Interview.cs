@@ -41,7 +41,7 @@ namespace nkv.MicroService.API.Voice
     public sealed class Questionnaire
     {
         public int Id;
-        public string Name, Purpose, Intro, Closing, Tone, VoiceName, TargetTable, Who;
+        public string Name, Purpose, Intro, Closing, Tone, VoiceName, TargetTable, Who, Language;
         public bool Published;
         public List<Question> Questions = new();
 
@@ -50,7 +50,7 @@ namespace nkv.MicroService.API.Voice
             var o = new JsonObject
             {
                 ["id"] = Id, ["name"] = Name, ["purpose"] = Purpose, ["intro"] = Intro, ["closing"] = Closing, ["tone"] = Tone,
-                ["voice"] = VoiceName, ["targetTable"] = TargetTable, ["who"] = Who, ["published"] = Published,
+                ["voice"] = VoiceName, ["language"] = Language, ["targetTable"] = TargetTable, ["who"] = Who, ["published"] = Published,
                 ["questionCount"] = Questions.Count,
             };
             if (withQuestions) o["questions"] = new JsonArray(Questions.Select(q => (JsonNode)q.ToJson()).ToArray());
@@ -75,7 +75,7 @@ namespace nkv.MicroService.API.Voice
                 {
                     ("voice_questionnaires", $@"questionnaire_id {Db.AutoId}, owner_name VARCHAR(255) NOT NULL, name VARCHAR(200) NOT NULL,
                         purpose {Db.TextType} NULL, intro {Db.TextType} NULL, closing {Db.TextType} NULL, tone {Db.TextType} NULL,
-                        voice VARCHAR(100) NULL, target_table VARCHAR(64) NULL, who VARCHAR(20) NOT NULL DEFAULT 'members',
+                        voice VARCHAR(100) NULL, language VARCHAR(20) NULL, target_table VARCHAR(64) NULL, who VARCHAR(20) NOT NULL DEFAULT 'members',
                         is_published {Db.BoolType} NOT NULL DEFAULT 0, created_by_user VARCHAR(255) NOT NULL,
                         createdAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, modifiedAt DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP"),
                     ("voice_questions", $@"question_id {Db.AutoId}, questionnaire_id INT NOT NULL, owner_name VARCHAR(255) NOT NULL,
@@ -98,6 +98,12 @@ namespace nkv.MicroService.API.Voice
                 {
                     using var cmd = Db.Command(Db.CreateTableIfMissing(table, body), c);
                     Db.Execute(cmd);
+                }
+                // columns added after the first release
+                foreach (var (table, col, def) in new[] { ("voice_questionnaires", "language", "VARCHAR(20) NULL"), ("voice_questionnaires", "seed_hash", "VARCHAR(64) NULL") })
+                {
+                    try { using var probe = Db.Command($"SELECT {col} FROM {table} WHERE 1 = 0", c); probe.ExecuteNonQuery(); }
+                    catch (DbException) { using var add = Db.Command($"ALTER TABLE {table} ADD {col} {def}", c); add.ExecuteNonQuery(); }
                 }
                 _ensured = true;
             }
@@ -132,7 +138,7 @@ namespace nkv.MicroService.API.Voice
         {
             Id = Convert.ToInt32(r["questionnaire_id"]), Name = (string)r["name"], Purpose = r["purpose"] as string, Intro = r["intro"] as string,
             Closing = r["closing"] as string, Tone = r["tone"] as string, VoiceName = r["voice"] as string, TargetTable = r["target_table"] as string,
-            Who = r["who"] as string ?? "members", Published = Convert.ToInt32(r["is_published"]) == 1,
+            Who = r["who"] as string ?? "members", Language = r["language"] as string, Published = Convert.ToInt32(r["is_published"]) == 1,
         };
 
         public static Questionnaire Load(DbConnection c, string owner, int id)
@@ -166,6 +172,7 @@ namespace nkv.MicroService.API.Voice
             {
                 Name = S(body["name"], 200), Purpose = S(body["purpose"], 4000), Intro = S(body["intro"], 4000), Closing = S(body["closing"], 4000),
                 Tone = S(body["tone"], 4000), VoiceName = S(body["voice"], 100), TargetTable = S(body["targetTable"], 64),
+                Language = S(body["language"], 20),
                 Who = S(body["who"], 20) is "admins" ? "admins" : "members",
                 Published = body["published"] is JsonValue pv && pv.TryGetValue<bool>(out var pb) && pb,
             };
@@ -235,23 +242,23 @@ namespace nkv.MicroService.API.Voice
         }
 
         /// <summary>Saves a questionnaire. Existing questions keep their ids (so past answers stay linked); removed ones are deleted.</summary>
-        public static int Save(DbConnection c, string owner, string by, int? id, Questionnaire qn)
+        public static int Save(DbConnection c, string owner, string by, int? id, Questionnaire qn, string seedHash = null)
         {
             using var tx = c.BeginTransaction();
             if (id == null)
             {
-                using var ins = Cmd(c, @"INSERT INTO voice_questionnaires (owner_name, name, purpose, intro, closing, tone, voice, target_table, who, is_published, created_by_user)
-                    VALUES (@o, @n, @p, @i, @cl, @t, @v, @tt, @w, @pub, @by)", ("@o", owner), ("@n", qn.Name), ("@p", qn.Purpose), ("@i", qn.Intro),
+                using var ins = Cmd(c, @"INSERT INTO voice_questionnaires (owner_name, name, purpose, intro, closing, tone, voice, language, target_table, who, is_published, created_by_user, seed_hash)
+                    VALUES (@o, @n, @p, @i, @cl, @t, @v, @lg, @tt, @w, @pub, @by, @sh)", ("@o", owner), ("@lg", qn.Language), ("@sh", seedHash), ("@n", qn.Name), ("@p", qn.Purpose), ("@i", qn.Intro),
                     ("@cl", qn.Closing), ("@t", qn.Tone), ("@v", qn.VoiceName), ("@tt", qn.TargetTable), ("@w", qn.Who), ("@pub", qn.Published ? 1 : 0), ("@by", by));
                 ins.Transaction = tx;
                 id = Convert.ToInt32(Db.InsertReturningId(ins));
             }
             else
             {
-                using var up = Cmd(c, $@"UPDATE voice_questionnaires SET name=@n, purpose=@p, intro=@i, closing=@cl, tone=@t, voice=@v, target_table=@tt, who=@w,
-                    is_published=@pub, modifiedAt={Db.Now} WHERE questionnaire_id=@id AND owner_name=@o", ("@o", owner), ("@id", id), ("@n", qn.Name),
+                using var up = Cmd(c, $@"UPDATE voice_questionnaires SET name=@n, purpose=@p, intro=@i, closing=@cl, tone=@t, voice=@v, language=@lg, target_table=@tt, who=@w,
+                    is_published=@pub, seed_hash=@sh, modifiedAt={Db.Now} WHERE questionnaire_id=@id AND owner_name=@o", ("@o", owner), ("@id", id), ("@n", qn.Name),
                     ("@p", qn.Purpose), ("@i", qn.Intro), ("@cl", qn.Closing), ("@t", qn.Tone), ("@v", qn.VoiceName), ("@tt", qn.TargetTable), ("@w", qn.Who),
-                    ("@pub", qn.Published ? 1 : 0));
+                    ("@pub", qn.Published ? 1 : 0), ("@lg", qn.Language), ("@sh", seedHash));
                 up.Transaction = tx;
                 if (up.ExecuteNonQuery() == 0) { tx.Rollback(); return 0; }
             }
@@ -293,6 +300,43 @@ namespace nkv.MicroService.API.Voice
             tx.Commit();
             return id.Value;
         }
+
+        // ------------------------------------------------------------------ questionnaires from the app plan
+
+        static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> _seeded = new();
+
+        /// <summary>
+        /// Questionnaires written in the app plan (ui.config.json "voice": {"questionnaires": [...]}) appear in the app without
+        /// an import: created on first use and updated when the plan changes, unless an admin has edited them in the app since
+        /// (then the app's version is kept). Matched by name; question ids are kept by code, so past answers stay linked.
+        /// </summary>
+        public static void EnsureSeeded(DbConnection c, string owner, string by, Action<string> warn = null)
+        {
+            if (owner == null || DataGuard.Config?["voice"]?["questionnaires"] is not JsonArray list || list.Count == 0) return;
+            var all = Hash(list.ToJsonString());
+            if (_seeded.TryGetValue(owner, out var done) && done == all) return;
+            foreach (var node in list.OfType<JsonObject>())
+            {
+                var body = (JsonObject)node.DeepClone();
+                if (body["published"] == null) body["published"] = true;
+                var problems = Validate(body, out var qn);
+                if (problems.Count > 0) { warn?.Invoke($"voice questionnaire \"{body["name"]}\" in the app plan: {problems[0]}"); continue; }
+                var h = Hash(body.ToJsonString());
+                int? id = null; string current = null;
+                using (var cmd = Cmd(c, "SELECT questionnaire_id, seed_hash FROM voice_questionnaires WHERE owner_name = @o AND name = @n", ("@o", owner), ("@n", qn.Name)))
+                using (var r = cmd.ExecuteReader())
+                    if (r.Read()) { id = Convert.ToInt32(r[0]); current = r[1] as string; }
+                if (id == null) { Save(c, owner, by ?? "app plan", null, qn, h); continue; }
+                if (current == null || current == h) continue; // edited in the app, or unchanged
+                var existing = Load(c, owner, id.Value);
+                foreach (var q in qn.Questions)
+                    q.Id = existing?.Questions.FirstOrDefault(x => x.Code.Equals(q.Code, StringComparison.OrdinalIgnoreCase))?.Id ?? 0;
+                Save(c, owner, by ?? "app plan", id, qn, h);
+            }
+            _seeded[owner] = all;
+        }
+
+        static string Hash(string s) => Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(s))).ToLowerInvariant();
 
         // ------------------------------------------------------------------ branching and progress
 

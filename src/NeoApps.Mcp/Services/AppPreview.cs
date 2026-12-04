@@ -264,6 +264,14 @@ public static class AppPreview
     /// ui.config "layout": the frame of the app (menu position, header, footer, brand, style, mobile, public pages).
     /// Unknown values would silently fall back to the defaults, so they are reported with the allowed ones.
     /// </summary>
+    private static IEnumerable<string> AskIfRefs(JsonNode? cond)
+    {
+        if (cond is not JsonObject o) yield break;
+        if (o["q"] is JsonValue v && v.TryGetValue<string>(out var code)) yield return code;
+        foreach (var key in new[] { "all", "any" })
+            if (o[key] is JsonArray arr) foreach (var x in arr) foreach (var r in AskIfRefs(x)) yield return r;
+    }
+
     private static void CheckLayout(JsonObject ui, ICollection<string> tables, List<string> w)
     {
         if (ui["layout"] is not { } node) return;
@@ -511,6 +519,34 @@ public static class AppPreview
         {
             Table("live.tables", lt);
             if (Str(lr) is not { } room || ui["live"]?["rooms"]?[room] == null) w.Add($"live.tables.{lt}: '{Str(lr)}' is not one of live.rooms.");
+        }
+        // voice interviews written in the plan (they appear in the app as questionnaires; see docs/VOICE.md)
+        var kinds = new[] { "text", "number", "yesno", "choice", "multi", "scale", "date" };
+        foreach (var (qi, qn) in Objs(ui["voice"]?["questionnaires"]).Select((x, i) => (i, x)))
+        {
+            var where = $"voice.questionnaires[{qi}] ({Str(qn["name"]) ?? "no name"})";
+            if (Str(qn["name"]) == null) w.Add($"{where}: give it a name.");
+            var target = Str(qn["targetTable"]);
+            var hasTarget = target != null && Table(where + ".targetTable", target);
+            var codes = new List<string>();
+            var questions = Objs(qn["questions"]).ToList();
+            if (questions.Count == 0) w.Add($"{where}: add questions.");
+            foreach (var (n, q) in questions.Select((x, i) => (i + 1, x)))
+            {
+                var qw = $"{where} question {n}";
+                var kind = Str(q["kind"]) ?? "text";
+                if (Str(q["prompt"]) == null) w.Add($"{qw}: no wording (prompt).");
+                if (!kinds.Contains(kind)) w.Add($"{qw}: kind must be one of {string.Join(", ", kinds)}.");
+                if ((kind is "choice" or "multi") && (q["options"] as JsonArray)?.Count < 2) w.Add($"{qw}: needs at least two options.");
+                foreach (var refCode in AskIfRefs(q["askIf"]))
+                    if (!codes.Contains(refCode, StringComparer.OrdinalIgnoreCase)) w.Add($"{qw}: askIf refers to \"{refCode}\", which isn't the code of an earlier question.");
+                if (Str(q["code"]) is { } code) codes.Add(code);
+                if (Str(q["targetColumn"]) is { } tc)
+                {
+                    if (!hasTarget) w.Add($"{qw}: targetColumn needs the questionnaire's targetTable.");
+                    else Col(qw + ".targetColumn", target!, tc);
+                }
+            }
         }
         foreach (var (i, b) in Objs(ui["budgets"]).Select((x, i) => (i, x)))
         {

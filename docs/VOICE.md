@@ -34,7 +34,11 @@ Browser (mic + speaker) ⇄ WebSocket ⇄ app API ── speech-to-text, streami
    interviewer should speak (tone and empathy), and the closing words. Then add questions: wording, answer type, options,
    required, "why we ask" (shown, and used when someone asks), and **Only ask if** (another question's answer). To create a
    record on submit, pick **Save answers as a record in** and map each question to a field.
-2. **Import / export JSON** pastes in a whole questionnaire, for example one your AI assistant wrote (format below).
+2. **Or put it in the app plan:** questionnaires in ui.config.json `"voice": {"questionnaires": [...]}` (format below) appear
+   in the app by themselves, so an AI assistant building the app over the connector delivers the interview too.
+   - Plan changes update them, unless an admin has edited the questionnaire in the app since; then the app's version is kept.
+   - `./neoapps preview` (and the connector's save) checks them.
+   - **Import / export JSON** in the editor does the same by hand.
 3. **Publish.** Members then see **Interviews** in the menu.
 4. **Interviews taken** lists every session, with a **Live** marker while one is running. Open one to see the answers, what
    was actually said, how each answer was given (voice, tap, typed, edit, skip), unsure answers, and the conversation. Mark it
@@ -53,9 +57,17 @@ permissions, validations, numbering and audit apply. `"voice": false` in ui.conf
 | `VOICE_SPEECH_SERVER` | `https://grpc.nvcf.nvidia.com` | a self-hosted Riva/NIM: `http://host:50051` (no key needed) |
 | `VOICE_ASR_FUNCTION_ID` | nemotron-asr-streaming | hosted speech-to-text model |
 | `VOICE_TTS_FUNCTION_ID` | magpie-tts-multilingual | hosted voice model |
-| `VOICE_LANGUAGE` | `en-US` | speech-to-text language |
+| `VOICE_LANGUAGE` | `en-US` | default language; each questionnaire can set its own (`"language": "es-ES"`) |
+| `VOICE_ASR_LANGUAGES` | `en` | languages the server's speech-to-text handles; other interviews listen with the browser |
+| `VOICE_RELAY_URL` / `VOICE_RELAY_TOKEN` | from the demo AI settings | NeoApps Cloud: speech through the platform, which holds the key |
 | `VOICE_NAME` | `Magpie-Multilingual.EN-US.Aria` | default voice; per questionnaire in the editor (e.g. `...Aria.Calm`) |
 | `AI_VOICE_MODEL` | the assistant's model | model that interprets answers; a fast one keeps replies quick |
+
+**On NeoApps Cloud** an app on the demo AI uses the platform's speech relay automatically: real voices, and no key in the app.
+With the owner's own NVIDIA key, the app uses it directly. If speech fails (for example, the daily demo allowance is used
+up), the interview switches to the browser's speech and carries on. The browser's speech picks its most natural voice
+(Edge "Natural", Apple "Premium" or "Enhanced", Google online voices). Chrome's speech-to-text sends audio to Google.
+`Voice/SpeechRelay.cs` is the relay; any app can serve it to others behind its own access checks.
 
 Keys are secret settings: never put them in files or chat. NVIDIA's hosted endpoints are a free trial service for evaluation.
 For production, use a paid NVIDIA plan or a self-hosted Riva. `nemotron-asr-streaming` is English only. To check a key, run
@@ -75,7 +87,7 @@ give medical, legal or financial advice. Answers and any summary are for a perso
 ```json
 {
   "name": "Pre-visit intake", "purpose": "...", "intro": "...", "tone": "...", "closing": "...",
-  "voice": "Magpie-Multilingual.EN-US.Aria.Calm", "targetTable": "patient_intakes", "who": "members", "published": true,
+  "voice": "Magpie-Multilingual.EN-US.Aria.Calm", "language": "en-US", "targetTable": "patient_intakes", "who": "members", "published": true,
   "questions": [
     { "code": "main_symptom", "prompt": "Which of these best describes your main concern?", "kind": "choice",
       "options": ["Pain", "Fever or infection", "Something else"], "targetColumn": "main_symptom" },
@@ -91,7 +103,7 @@ give medical, legal or financial advice. Answers and any summary are for a perso
   `answered: true`. Combine with `{"all": [...]}` or `{"any": [...]}`.
 - Up to 200 questions.
 
-A full 40-question example with branching is in `samples/voice-intake/questionnaire.json`.
+A full 40-question example with branching is in `samples/voice-intake/ui.config.json` under `voice.questionnaires`.
 
 ## API
 

@@ -89,6 +89,8 @@ namespace nkv.MicroService.API.Voice
             system.AppendLine("Speak plainly and briefly, like a kind person on a call. No lists, no markdown, no emojis. Don't repeat their words back at length.");
             system.AppendLine("Never diagnose, judge, give medical, legal or financial advice, or promise outcomes. If they share something hard, acknowledge it with care.");
             system.AppendLine("Speech-to-text can mishear: if a value seems odd for the question, ask to confirm instead of guessing.");
+            if (!string.IsNullOrWhiteSpace(qn.Language) && !qn.Language.StartsWith("en", StringComparison.OrdinalIgnoreCase))
+                system.AppendLine($"Write the reply in the interview's language ({qn.Language}); the person may answer in it or in English. Values for choice and multi questions must be the options exactly as written.");
             system.AppendLine("Always answer by calling the interpret tool.");
 
             var user = new StringBuilder();

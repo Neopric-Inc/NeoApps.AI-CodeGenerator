@@ -79,11 +79,11 @@ Work in the app's planning folder `workspace/<App>/` (git-ignored): `requirement
    screens can import `three` (Three.js) for 3D; Web Audio needs no package.
    **Voice interviews (built in, no config):** structured interviews taken by talking with an AI interviewer (full duplex:
    the person can interrupt), tapping options or typing, with live answers, branching ("only ask if"), required questions,
-   review and an optional record created on submit. Admins design questionnaires in Admin > Interviews (or import JSON, e.g.
-   `samples/voice-intake/questionnaire.json`, 40 questions); members take them from Interviews. Speech runs on NVIDIA
-   (`NVIDIA_API_KEY`, or the AI key when the AI is on NVIDIA's API), otherwise in the browser. So a voice intake, screening or
-   survey needs no tables, custom screen or code: write the questionnaire JSON for the user to import. `"voice": false` turns
-   it off. Details: `docs/VOICE.md`.
+   review and an optional record created on submit. Put the questionnaires in ui.config.json `"voice": {"questionnaires": [...]}`
+   (they appear in the app by themselves; example `samples/voice-intake`, 40 questions with branching); admins can also edit them in
+   Admin > Interviews; members take them from Interviews. Speech runs on NVIDIA (`NVIDIA_API_KEY`, the AI key when the AI is on
+   NVIDIA's API, or NeoApps Cloud's relay for demo-AI apps), otherwise in the browser. A questionnaire can set `"language"`.
+   So a voice intake, screening or survey needs no tables, custom screen or code. `"voice": false` turns it off. Details: `docs/VOICE.md`.
    **AI:** if the app needs document Q&A, "ask your data", or AI-driven record creation, add an `ai` section to the
    ui.json (assistant instructions, `documentTables`, `tools`, `workflows`; see the guide) instead of modelling chat
    tables. It runs on the Claude API when the API process has `ANTHROPIC_API_KEY` set (never put the key in files).

@@ -8,8 +8,8 @@ mood questions are asked only when they apply, so most people answer about 25-30
 ./neoapps new VoiceIntake --schema samples/voice-intake/voice-intake.sql --ui samples/voice-intake/ui.config.json
 ```
 
-Then, signed in as admin: **Admin > Interviews > New questionnaire > Import / export JSON**. Paste `questionnaire.json`,
-press **Import**, then **Save**. People with an account then see **Interviews** in the menu. For the server voice, run the API with
+The 40-question interview is in `ui.config.json` under `voice.questionnaires`, so it appears in the app by itself. Admins can edit it
+in **Admin > Interviews**. People with an account see **Interviews** in the menu. For the server voice, run the API with
 `NVIDIA_API_KEY` set (test the key first with `scripts/test-nvidia-voice.sh`); without it, the browser's own speech is used.
 
 The questionnaire saves answers into `patient_intakes` (name, date of birth, phone, reason, main concern, start date, pain
