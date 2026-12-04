@@ -3,19 +3,23 @@ import react from "@vitejs/plugin-react";
 import fs from "node:fs";
 import path from "node:path";
 
-/** MediaPipe (on-device vision) needs its WebAssembly engine next to the app. Copy it into the build only when a screen
- *  actually imports @mediapipe/tasks-vision, so apps that don't use it stay small. Served from /mediapipe/wasm/. */
+/** MediaPipe (on-device vision, text, audio, LLM, retrieval, decision) needs its WebAssembly engine next to the app. For
+ *  each @mediapipe/tasks-* package a screen actually imports, copy that package's engine into the build (served from
+ *  /mediapipe/<name>/); apps that don't use MediaPipe stay small. The "_module_" copies aren't loaded by default. */
 function mediapipeWasm(): Plugin {
-  const dir = path.resolve(__dirname, "node_modules/@mediapipe/tasks-vision/wasm");
+  const packages = ["vision", "text", "audio", "genai", "retrieval", "decision"];
   return {
     name: "neoapps-mediapipe-wasm",
     apply: "build",
     generateBundle() {
-      const used = [...this.getModuleIds()].some((id) => id.includes("@mediapipe/tasks-vision"));
-      if (!used || !fs.existsSync(dir)) return;
-      // FilesetResolver.forVisionTasks loads the non-module build by default; skip the *_module_* copy (~15 MB)
-      for (const f of fs.readdirSync(dir).filter((f) => !f.includes("_module_")))
-        this.emitFile({ type: "asset", fileName: `mediapipe/wasm/${f}`, source: fs.readFileSync(path.join(dir, f)) });
+      const ids = [...this.getModuleIds()];
+      for (const name of packages) {
+        if (!ids.some((id) => id.includes(`@mediapipe/tasks-${name}/`) || id.endsWith(`@mediapipe/tasks-${name}`))) continue;
+        const dir = path.resolve(__dirname, `node_modules/@mediapipe/tasks-${name}/wasm`);
+        if (!fs.existsSync(dir)) continue;
+        for (const f of fs.readdirSync(dir).filter((f) => !f.includes("_module_")))
+          this.emitFile({ type: "asset", fileName: `mediapipe/${name}/${f}`, source: fs.readFileSync(path.join(dir, f)) });
+      }
     },
   };
 }
