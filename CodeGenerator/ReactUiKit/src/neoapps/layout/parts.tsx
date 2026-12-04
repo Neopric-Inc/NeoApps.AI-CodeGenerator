@@ -114,8 +114,10 @@ export const AccountMenu: React.FC = () => {
   );
 };
 
+const ChatRuntime = React.lazy(() => import("../chat/CallOverlay").then((m) => ({ default: m.ChatRuntime })));
+
 export const HeaderActions: React.FC<{ color?: string }> = ({ color }) => {
-  const { me } = useApp();
+  const { me, config: appConfig } = useApp();
   const { config, mobile } = useLayout();
   const navigate = useNavigate();
   if (!me) return null;
@@ -126,6 +128,7 @@ export const HeaderActions: React.FC<{ color?: string }> = ({ color }) => {
           sx={{ mr: 0.5, fontWeight: 600, bgcolor: "secondary.main", color: "secondary.contrastText", "& .MuiChip-icon": { color: "inherit" } }} />
       ))}
       <Box data-neoapps="language"><LanguagePicker signedIn compact /></Box>
+      {(appConfig as any).chat && <Box data-neoapps="chat"><React.Suspense fallback={null}><ChatRuntime /></React.Suspense></Box>}
       <Box data-neoapps="notifications"><NotificationBell /></Box>
       {!mobile && <Chip size="small" label={tx(me.role_name) || t("Member")} variant="outlined" sx={{ mx: 0.75, color: "inherit", borderColor: "currentColor", opacity: 0.85 }} />}
       <AccountMenu />

@@ -48,7 +48,8 @@ export const NotificationBell: React.FC = () => {
   const go = async (n: Item) => {
     setAnchor(null);
     if (!n.read) api<any>("POST", `Notifications/${n.id}/read`).then((r) => setUnread(r?.document?.unread ?? 0)).catch(() => undefined);
-    if (n.table && n.record) navigate(`/r/${n.table}/${encodeURIComponent(n.record)}`);
+    if (n.table === "chat" && n.record) navigate(`/chat/${encodeURIComponent(n.record)}`);
+    else if (n.table && n.record) navigate(`/r/${n.table}/${encodeURIComponent(n.record)}`);
   };
 
   const readAll = async () => {

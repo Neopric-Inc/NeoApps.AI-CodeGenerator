@@ -14,6 +14,8 @@ export function useMenuPages(all = false): MenuPage[] {
   const jobs = ai?.enabled || config.jobs?.menu || ((config as any).jobs?.schedules?.length && me?.is_admin);
   const roleMenu = me?.role_name ? (config as any).menuByRole?.[me.role_name] as string[] | undefined : undefined;
   if (all || (jobs && !(roleMenu && !roleMenu.includes("jobs")))) pages.push({ to: "/jobs", icon: "bolt", label: t("Background jobs") });
+  // team chat (ui.config "chat": true)
+  if (all || ((config as any).chat && me && !(roleMenu && !roleMenu.includes("chat")))) pages.push({ to: "/chat", icon: "chat", label: t("Chat") });
   // voice interviews: shown when a questionnaire is published (ui.config "voice": false turns the feature off)
   const interviews = useHasInterviews(!!me && (config as any).voice !== false);
   if (all || (interviews && !(roleMenu && !roleMenu.includes("interviews")))) pages.push({ to: "/interviews", icon: "voice", label: t("Interviews") });

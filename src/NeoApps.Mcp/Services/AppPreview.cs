@@ -25,13 +25,13 @@ public static class AppPreview
         "roles", "users", "entities", "permissionmatrix", "messagequeue", "s3bucket", "s3bucket_folders", "dnd_ui_versions",
         "project_dnd_ui_versions", "workflow", "workflows", "workflows_projects", "workflow_builds", "workflow_runs",
         "workflow_deployments", "workflow_triggers", "workflow_trigger_conditions",
-        "ai_files", "ai_chunks", "ai_conversations", "ai_messages", "ai_runs", "versioninfo", "user_tenants", "login_attempts", "user_security", "number_sequences", "background_jobs", "background_job_events", "job_schedules", "user_notifications", "user_notification_settings", "message_log", "message_optouts", "message_inbound", "share_links", "member_invites", "user_emails", "login_codes", "user_preferences", "voice_questionnaires", "voice_questions", "voice_sessions", "voice_answers", "voice_turns",
+        "ai_files", "ai_chunks", "ai_conversations", "ai_messages", "ai_runs", "versioninfo", "user_tenants", "login_attempts", "user_security", "number_sequences", "background_jobs", "background_job_events", "job_schedules", "user_notifications", "user_notification_settings", "message_log", "message_optouts", "message_inbound", "share_links", "member_invites", "user_emails", "login_codes", "user_preferences", "voice_questionnaires", "voice_questions", "voice_sessions", "voice_answers", "voice_turns", "chat_conversations", "chat_members", "chat_messages",
     };
     // Tables become <Table>Controller in the generated API. These names would overwrite (or clash with) a native
     // controller of the template (Controllers/*.cs), e.g. a `jobs` table replaces Background Jobs.
     internal static readonly HashSet<string> NativeControllers = new(StringComparer.OrdinalIgnoreCase)
     {
-        "access", "ai", "aggregate", "fileupload", "guard", "jobs", "live", "messaging", "notifications", "payments",
+        "access", "ai", "aggregate", "chat", "fileupload", "guard", "jobs", "live", "messaging", "notifications", "payments",
         "public", "shares", "token", "voice",
     };
     // Column names become C# property names in the generated API, unescaped.
@@ -228,7 +228,7 @@ public static class AppPreview
     {
         "appName", "tagline", "theme", "menu", "hiddenPages", "actorProfile", "budgets", "allowedReferences", "scopePicker", "dashboard", "roles", "sharing", "tables", "ai", "jobs", "live", "i18n",
         "publicApi", "tenancy", "rowScopes", "hiddenFields", "editableFields", "readFilters", "menuByRole", "openByRole", "lifecycles",
-        "notifications", "messaging", "payments", "layout", "validations", "numbering", "immutable", "audit", "outbox", "limits", "voice", "$schema",
+        "notifications", "messaging", "payments", "layout", "validations", "numbering", "immutable", "audit", "outbox", "limits", "voice", "chat", "$schema",
     };
 
     /// <summary>
