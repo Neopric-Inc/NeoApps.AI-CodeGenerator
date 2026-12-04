@@ -1,5 +1,11 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.IO;
+using System.Net.Http;
+using System.Net.WebSockets;
+using System.Text;
+using System.Text.Json.Nodes;
 using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Channels;
@@ -27,27 +33,64 @@ namespace nkv.MicroService.API.Voice
     {
         readonly IConfiguration _config;
         readonly Ai.AiSettings _ai;
+        readonly string _fixedKey, _fixedServer;
         public SpeechSettings(IConfiguration config, Ai.AiSettings ai) { _config = config; _ai = ai; }
+        /// <summary>Settings with a given key and no app configuration (the NeoApps Cloud speech relay uses this).</summary>
+        public SpeechSettings(string apiKey, string server = null) { _fixedKey = apiKey ?? ""; _fixedServer = server; }
 
         static string Env(string k) => Environment.GetEnvironmentVariable(k) is { Length: > 0 } v ? v : null;
-        string Get(string env, string key, string fallback) => Env(env) ?? (_config[key] is { Length: > 0 } v ? v : fallback);
+        string Get(string env, string key, string fallback) =>
+            _fixedKey != null ? fallback : Env(env) ?? (_config[key] is { Length: > 0 } v ? v : fallback);
 
-        public string ApiKey => Env("NVIDIA_API_KEY") ?? _config["Voice:ApiKey"] ?? (_ai.IsOpenAi && _ai.IsNvidiaHosted ? _ai.ApiKey : null);
-        public string Server => Get("VOICE_SPEECH_SERVER", "Voice:Server", "https://grpc.nvcf.nvidia.com");
+        public string ApiKey => _fixedKey is { Length: > 0 } ? _fixedKey : _fixedKey != null ? null : Env("NVIDIA_API_KEY") ?? _config["Voice:ApiKey"] ?? (_ai.IsOpenAi && _ai.IsNvidiaHosted ? _ai.ApiKey : null);
+
+        /// <summary>
+        /// NeoApps Cloud speech relay: an app on the platform's demo AI has no NVIDIA key of its own, so speech goes through
+        /// the platform (which holds the key) with the app's demo token. Set VOICE_RELAY_URL / VOICE_RELAY_TOKEN, or it is
+        /// derived from the demo AI settings (OPENAI_BASE_URL ending in /cloud/ai-demo/v1).
+        /// </summary>
+        public string RelayUrl
+        {
+            get
+            {
+                if (_fixedKey != null) return null;
+                if (Env("VOICE_RELAY_URL") is { } u) return u.TrimEnd('/');
+                var b = _ai?.IsOpenAi == true ? _ai.BaseUrl : null;
+                return b != null && b.EndsWith("/cloud/ai-demo/v1", StringComparison.OrdinalIgnoreCase) ? b[..^"/ai-demo/v1".Length] + "/speech-demo" : null;
+            }
+        }
+        public string RelayToken => Env("VOICE_RELAY_TOKEN") ?? (_ai?.IsOpenAi == true ? _ai.ApiKey : null);
+        /// <summary>"direct" (NVIDIA or a self-hosted Riva), "relay" (NeoApps Cloud), or null (the browser does the speech).</summary>
+        public string Mode
+        {
+            get
+            {
+                var mode = Get("VOICE_SPEECH", "Voice:Speech", "nvidia").ToLowerInvariant();
+                if (mode != "nvidia") return null;
+                if (!Hosted || !string.IsNullOrWhiteSpace(ApiKey) && !(RelayUrl != null && ApiKey == RelayToken)) return "direct";
+                return RelayUrl != null && !string.IsNullOrWhiteSpace(RelayToken) ? "relay" : null;
+            }
+        }
+        public string Server => _fixedServer ?? Get("VOICE_SPEECH_SERVER", "Voice:Server", "https://grpc.nvcf.nvidia.com");
         bool Hosted => Server.Contains("nvcf.nvidia.com", StringComparison.OrdinalIgnoreCase);
         public string AsrFunctionId => Get("VOICE_ASR_FUNCTION_ID", "Voice:AsrFunctionId", "bb0837de-8c7b-481f-9ec8-ef5663e9c1fa");
         public string TtsFunctionId => Get("VOICE_TTS_FUNCTION_ID", "Voice:TtsFunctionId", "877104f7-e885-42b9-8de8-f6e4c6303969");
         public string Language => Get("VOICE_LANGUAGE", "Voice:Language", "en-US");
         public string DefaultVoice => Get("VOICE_NAME", "Voice:Voice", "Magpie-Multilingual.EN-US.Aria");
-        /// <summary>True when server-side speech can run: not switched off, and a key for the hosted service (self-hosted needs none).</summary>
-        public bool Available
+        /// <summary>Languages the server's streaming speech-to-text understands (VOICE_ASR_LANGUAGES, default English);
+        /// interviews in other languages listen with the browser.</summary>
+        public bool CanRecognize(string language) =>
+            (Get("VOICE_ASR_LANGUAGES", "Voice:AsrLanguages", "en")).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                .Any(l => (language ?? Language).StartsWith(l, StringComparison.OrdinalIgnoreCase));
+        /// <summary>A voice for the language: the questionnaire's voice, or the default when it speaks that language.</summary>
+        public string VoiceFor(string voice, string language)
         {
-            get
-            {
-                var mode = Get("VOICE_SPEECH", "Voice:Speech", "nvidia").ToLowerInvariant();
-                return mode == "nvidia" && (!Hosted || !string.IsNullOrWhiteSpace(ApiKey));
-            }
+            if (!string.IsNullOrWhiteSpace(voice)) return voice;
+            if (string.IsNullOrWhiteSpace(language) || language.StartsWith("en", StringComparison.OrdinalIgnoreCase)) return DefaultVoice;
+            return null; // the voice service picks its own voice for the language
         }
+        /// <summary>True when server-side speech can run: not switched off, and a key for the hosted service (self-hosted needs none).</summary>
+        public bool Available => Mode != null;
         public Metadata Headers(string functionId)
         {
             var m = new Metadata();
@@ -88,13 +131,18 @@ namespace nkv.MicroService.API.Voice
         }
 
         /// <summary>Speaks <paramref name="text"/>: yields 16-bit mono PCM chunks at <see cref="VoiceSampleRate"/> as they are made.</summary>
-        public async IAsyncEnumerable<byte[]> Synthesize(string text, string voice, [EnumeratorCancellation] CancellationToken ct)
+        public async IAsyncEnumerable<byte[]> Synthesize(string text, string voice, [EnumeratorCancellation] CancellationToken ct, string language = null)
         {
+            if (_s.Mode == "relay")
+            {
+                await foreach (var chunk in RelaySynthesize(text, voice, language, ct)) yield return chunk;
+                yield break;
+            }
             var client = new RivaSpeechSynthesis.RivaSpeechSynthesisClient(Channel());
             var req = new SynthesizeSpeechRequest
             {
-                Text = text, LanguageCode = _s.Language, Encoding = AudioEncoding.LinearPcm,
-                SampleRateHz = VoiceSampleRate, VoiceName = string.IsNullOrWhiteSpace(voice) ? _s.DefaultVoice : voice,
+                Text = text, LanguageCode = language ?? _s.Language, Encoding = AudioEncoding.LinearPcm,
+                SampleRateHz = VoiceSampleRate, VoiceName = voice ?? "",
             };
             AsyncDuplexStreamingCall<SynthesizeSpeechRequest, SynthesizeSpeechResponse> call;
             try
@@ -119,10 +167,45 @@ namespace nkv.MicroService.API.Voice
             }
         }
 
+        static readonly HttpClient RelayHttp = new() { Timeout = TimeSpan.FromSeconds(90) };
+
+        async IAsyncEnumerable<byte[]> RelaySynthesize(string text, string voice, string language, [EnumeratorCancellation] CancellationToken ct)
+        {
+            using var req = new HttpRequestMessage(HttpMethod.Post, _s.RelayUrl + "/tts")
+            {
+                Content = new StringContent(new JsonObject { ["text"] = text, ["voice"] = voice,
+                    ["language"] = language ?? _s.Language, ["sampleRate"] = VoiceSampleRate }.ToJsonString(), Encoding.UTF8, "application/json"),
+            };
+            req.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", _s.RelayToken);
+            HttpResponseMessage res;
+            try { res = await RelayHttp.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct); }
+            catch (HttpRequestException ex) { throw new SpeechException("The voice service couldn't be reached.", ex); }
+            using (res)
+            {
+                if (!res.IsSuccessStatusCode)
+                {
+                    var body = await res.Content.ReadAsStringAsync(ct);
+                    string msg; try { msg = JsonNode.Parse(body)?["error"]?["message"]?.GetValue<string>() ?? body; } catch { msg = body; }
+                    throw new SpeechException(string.IsNullOrWhiteSpace(msg) ? $"The voice service answered {(int)res.StatusCode}." : msg);
+                }
+                using var stream = await res.Content.ReadAsStreamAsync(ct);
+                var buf = new byte[8192];
+                while (true)
+                {
+                    int n;
+                    try { n = await stream.ReadAsync(buf, ct); }
+                    catch (OperationCanceledException) { yield break; }
+                    catch (IOException) { yield break; }
+                    if (n <= 0) yield break;
+                    yield return buf.AsSpan(0, n).ToArray();
+                }
+            }
+        }
+
         /// <summary>Starts streaming speech-to-text. Feed microphone audio with <see cref="Recognizer.Push"/>; partial and final
         /// transcripts arrive on the callbacks. The stream is reopened if the service closes it (long interviews).</summary>
-        public Recognizer StartRecognizer(Action<string> onPartial, Action<string> onFinal, Action<string> onError, CancellationToken ct)
-            => new(this, onPartial, onFinal, onError, ct);
+        public Recognizer StartRecognizer(Action<string> onPartial, Action<string> onFinal, Action<string> onError, CancellationToken ct, string language = null)
+            => new(this, onPartial, onFinal, onError, ct, language);
 
         public sealed class Recognizer : IAsyncDisposable
         {
@@ -130,10 +213,11 @@ namespace nkv.MicroService.API.Voice
             readonly Channel<byte[]> _audio = System.Threading.Channels.Channel.CreateBounded<byte[]>(new BoundedChannelOptions(200) { FullMode = BoundedChannelFullMode.DropOldest });
             readonly CancellationTokenSource _cts;
             readonly Task _loop;
+            readonly string _language;
 
-            internal Recognizer(NvidiaSpeech sp, Action<string> onPartial, Action<string> onFinal, Action<string> onError, CancellationToken ct)
+            internal Recognizer(NvidiaSpeech sp, Action<string> onPartial, Action<string> onFinal, Action<string> onError, CancellationToken ct, string language)
             {
-                _sp = sp;
+                _sp = sp; _language = string.IsNullOrWhiteSpace(language) ? sp._s.Language : language;
                 _cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
                 _loop = Task.Run(() => Run(onPartial, onFinal, onError, _cts.Token));
             }
@@ -162,6 +246,7 @@ namespace nkv.MicroService.API.Voice
 
             async Task OneStream(Action<string> onPartial, Action<string> onFinal, CancellationToken ct)
             {
+                if (_sp._s.Mode == "relay") { await RelayStream(onPartial, onFinal, ct); return; }
                 var client = new RivaSpeechRecognition.RivaSpeechRecognitionClient(_sp.Channel());
                 using var streamCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
                 using var call = client.StreamingRecognize(_sp._s.Headers(_sp._s.AsrFunctionId), cancellationToken: streamCts.Token);
@@ -172,7 +257,7 @@ namespace nkv.MicroService.API.Voice
                         InterimResults = true,
                         Config = new RecognitionConfig
                         {
-                            Encoding = AudioEncoding.LinearPcm, SampleRateHertz = MicSampleRate, LanguageCode = _sp._s.Language,
+                            Encoding = AudioEncoding.LinearPcm, SampleRateHertz = MicSampleRate, LanguageCode = _language,
                             MaxAlternatives = 1, AudioChannelCount = 1, EnableAutomaticPunctuation = true,
                         },
                     },
@@ -201,6 +286,50 @@ namespace nkv.MicroService.API.Voice
                             if (string.IsNullOrEmpty(text)) continue;
                             if (r.IsFinal) onFinal(text); else onPartial(text);
                         }
+                }
+                finally { streamCts.Cancel(); try { await writer; } catch { } }
+            }
+
+            /// <summary>Speech-to-text through the NeoApps Cloud relay: microphone audio out, {"text","final"} back, one WebSocket.</summary>
+            async Task RelayStream(Action<string> onPartial, Action<string> onFinal, CancellationToken ct)
+            {
+                var url = new UriBuilder(_sp._s.RelayUrl + "/asr") { Query = "language=" + Uri.EscapeDataString(_language) };
+                url.Scheme = url.Scheme == "https" ? "wss" : "ws";
+                using var ws = new ClientWebSocket();
+                ws.Options.SetRequestHeader("Authorization", "Bearer " + _sp._s.RelayToken);
+                ws.Options.KeepAliveInterval = TimeSpan.FromSeconds(15);
+                await ws.ConnectAsync(url.Uri, ct);
+                using var streamCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+                var writer = Task.Run(async () =>
+                {
+                    var until = DateTime.UtcNow.AddMinutes(4);
+                    try
+                    {
+                        while (DateTime.UtcNow < until && await _audio.Reader.WaitToReadAsync(streamCts.Token))
+                            while (_audio.Reader.TryRead(out var chunk))
+                                await ws.SendAsync(chunk, WebSocketMessageType.Binary, true, streamCts.Token);
+                        await ws.CloseOutputAsync(WebSocketCloseStatus.NormalClosure, null, CancellationToken.None);
+                    }
+                    catch (Exception) { }
+                }, streamCts.Token);
+                try
+                {
+                    var buf = new byte[16 * 1024];
+                    while (ws.State is WebSocketState.Open or WebSocketState.CloseSent && !ct.IsCancellationRequested)
+                    {
+                        var count = 0; WebSocketReceiveResult r;
+                        do
+                        {
+                            r = await ws.ReceiveAsync(new ArraySegment<byte>(buf, count, buf.Length - count), ct);
+                            if (r.MessageType == WebSocketMessageType.Close) return;
+                            count += r.Count;
+                        } while (!r.EndOfMessage && count < buf.Length);
+                        var m = JsonNode.Parse(Encoding.UTF8.GetString(buf, 0, count));
+                        if (m?["error"]?.GetValue<string>() is { } err) throw new SpeechException(err);
+                        var text = m?["text"]?.GetValue<string>()?.Trim();
+                        if (string.IsNullOrEmpty(text)) continue;
+                        if (m["final"]?.GetValue<bool>() == true) onFinal(text); else onPartial(text);
+                    }
                 }
                 finally { streamCts.Cancel(); try { await writer; } catch { } }
             }

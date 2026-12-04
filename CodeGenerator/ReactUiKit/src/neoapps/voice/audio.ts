@@ -128,9 +128,32 @@ export function browserListen(lang: string, onPartial: (t: string) => void, onFi
   };
 }
 
+// Browsers ship several voices; the default is often the most robotic. Prefer the natural-sounding ones where present:
+// Edge "Natural" (Microsoft online), Apple "Premium"/"Enhanced", Google's online voices, then any voice for the language.
+let voices: SpeechSynthesisVoice[] = [];
+if (browserCanSpeak()) {
+  const load = () => { voices = window.speechSynthesis.getVoices(); };
+  load();
+  window.speechSynthesis.addEventListener?.("voiceschanged", load);
+}
+const QUALITY = [/natural/i, /neural/i, /premium/i, /enhanced/i, /siri/i, /^google/i, /online/i];
+export function bestVoice(lang: string): SpeechSynthesisVoice | undefined {
+  const base = lang.toLowerCase().split("-")[0];
+  const same = voices.filter((v) => v.lang.toLowerCase().replace("_", "-") === lang.toLowerCase());
+  const family = same.length ? same : voices.filter((v) => v.lang.toLowerCase().startsWith(base));
+  if (!family.length) return undefined;
+  const score = (v: SpeechSynthesisVoice) => {
+    const i = QUALITY.findIndex((r) => r.test(v.name));
+    return (i < 0 ? 100 : i) + (v.localService ? 0.5 : 0); // online voices usually sound better
+  };
+  return [...family].sort((a, b) => score(a) - score(b))[0];
+}
+
 export function browserSpeak(text: string, lang: string, onEnd?: () => void) {
   const u = new SpeechSynthesisUtterance(text);
   u.lang = lang; u.rate = 1;
+  const v = bestVoice(lang);
+  if (v) u.voice = v;
   u.onend = () => onEnd?.();
   window.speechSynthesis.speak(u);
 }

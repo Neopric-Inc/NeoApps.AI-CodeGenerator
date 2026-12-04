@@ -105,12 +105,16 @@ internal static class UiConfigTools
                                                       // A form can show the linked record (a job and its files) above it
                                                       // and accept files (a resume). Job posting + apply = applications
                                                       // table with job_id; list applications in ai.documentTables.
-          "voice": true,                              // voice interviews, on by default (Admin > Interviews; members: Interviews): an AI
-                                                      // interviewer asks a questionnaire out loud, the screen shows each question with its
-                                                      // options, people answer by talking (they can interrupt), tapping or typing; branching,
-                                                      // required, review, and an optional record created on submit. Questionnaires are data,
-                                                      // not config: for an intake, screening or survey write questionnaire JSON (docs/VOICE.md,
-                                                      // samples/voice-intake) for the user to import. Don't model these tables. false = off.
+          "voice": { "questionnaires": [ {            // voice interviews (built in; Admin > Interviews; members: Interviews): an AI interviewer
+            "name": "Pre-visit intake",               // asks each question out loud while the screen shows it with its options; people talk
+            "purpose": "...", "intro": "...",         // (they can interrupt), tap or type. intro: say it's an AI and what is saved.
+            "tone": "Warm, calm, plain words",        // closing: last words. language: "en-US" (default), "es-ES", "fr-CA"...
+            "targetTable": "patient_intakes",         // optional: on submit, a record is created as the person (their permissions apply)
+            "questions": [                            // kind: text | number (min, max, unit) | yesno | choice | multi (options) | scale (min, max) | date
+              { "code": "symptom", "prompt": "What's your main concern?", "kind": "choice", "options": ["Pain", "Fever", "Other"], "targetColumn": "main_symptom" },
+              { "code": "pain", "prompt": "How bad is the pain?", "kind": "scale", "min": 0, "max": 10, "askIf": { "q": "symptom", "eq": "Pain" },
+                "help": "0 means no pain.", "targetColumn": "pain_level" }   // askIf: eq, ne, in, gte, lte, answered; all/any. required defaults to true
+            ] } ] },                                  // They appear in the app by themselves. Don't model questionnaire/answer tables. "voice": false = off.
           "tables": {
             "studies": {
               "label": "Studies", "singular": "Study", "icon": "science",

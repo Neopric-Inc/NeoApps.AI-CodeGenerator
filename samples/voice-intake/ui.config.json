@@ -86,5 +86,428 @@
       "patient_intakes": "c",
       "clinics": "r"
     }
+  },
+  "voice": {
+    "questionnaires": [
+      {
+        "name": "Pre-visit intake",
+        "purpose": "A short conversation before your appointment so the team can prepare. It takes about 10 minutes.",
+        "intro": "Hi, I'm an AI assistant helping the clinic prepare for your visit. I'll ask some questions about your health; you can answer by talking, tapping the options on screen, or typing, and you can skip anything you'd rather not answer. What you say is turned into text and saved for the clinic team; the audio isn't kept. I can't give medical advice. If this is an emergency, please stop here and call emergency services.",
+        "tone": "Warm, calm and unhurried, like an experienced front-desk nurse. Acknowledge pain, worry or difficult answers with a short, kind sentence. Never diagnose or reassure about outcomes. Use plain words.",
+        "closing": "Thank you, that's everything I need. The team will read this before your visit.",
+        "voice": "Magpie-Multilingual.EN-US.Aria.Calm",
+        "targetTable": "patient_intakes",
+        "who": "members",
+        "published": true,
+        "questions": [
+          {
+            "code": "full_name",
+            "prompt": "What is your full name?",
+            "kind": "text",
+            "targetColumn": "full_name"
+          },
+          {
+            "code": "dob",
+            "prompt": "What is your date of birth?",
+            "kind": "date",
+            "targetColumn": "date_of_birth"
+          },
+          {
+            "code": "phone",
+            "prompt": "What's the best phone number to reach you?",
+            "kind": "text",
+            "targetColumn": "phone"
+          },
+          {
+            "code": "contact",
+            "prompt": "How would you like us to contact you?",
+            "kind": "choice",
+            "options": [
+              "Phone",
+              "Text",
+              "Email"
+            ],
+            "targetColumn": "preferred_contact"
+          },
+          {
+            "code": "first_visit",
+            "prompt": "Is this your first visit with us?",
+            "kind": "yesno"
+          },
+          {
+            "code": "reason",
+            "prompt": "In a few words, what brings you in today?",
+            "kind": "text",
+            "targetColumn": "visit_reason",
+            "help": "This helps the team prepare for your visit."
+          },
+          {
+            "code": "main_symptom",
+            "prompt": "Which of these best describes your main concern?",
+            "kind": "choice",
+            "options": [
+              "Pain",
+              "Fever or infection",
+              "Breathing",
+              "Skin",
+              "Stomach or digestion",
+              "Mood or sleep",
+              "Check-up or follow-up",
+              "Something else"
+            ],
+            "targetColumn": "main_symptom"
+          },
+          {
+            "code": "started",
+            "prompt": "When did this start?",
+            "kind": "date",
+            "required": false,
+            "targetColumn": "symptom_started",
+            "askIf": {
+              "q": "main_symptom",
+              "ne": "Check-up or follow-up"
+            }
+          },
+          {
+            "code": "getting",
+            "prompt": "Is it getting better, worse, or staying the same?",
+            "kind": "choice",
+            "options": [
+              "Better",
+              "Worse",
+              "About the same"
+            ],
+            "askIf": {
+              "q": "main_symptom",
+              "ne": "Check-up or follow-up"
+            }
+          },
+          {
+            "code": "pain_where",
+            "prompt": "Where is the pain?",
+            "kind": "multi",
+            "options": [
+              "Head",
+              "Neck",
+              "Chest",
+              "Back",
+              "Stomach",
+              "Arms or hands",
+              "Legs or feet",
+              "Joints"
+            ],
+            "askIf": {
+              "q": "main_symptom",
+              "eq": "Pain"
+            }
+          },
+          {
+            "code": "pain_level",
+            "prompt": "On a scale from 0 to 10, how bad is the pain right now?",
+            "kind": "scale",
+            "min": 0,
+            "max": 10,
+            "targetColumn": "pain_level",
+            "askIf": {
+              "q": "main_symptom",
+              "eq": "Pain"
+            },
+            "help": "0 means no pain, 10 the worst you can imagine."
+          },
+          {
+            "code": "pain_kind",
+            "prompt": "How would you describe it?",
+            "kind": "choice",
+            "options": [
+              "Sharp",
+              "Dull or aching",
+              "Burning",
+              "Throbbing",
+              "Comes and goes"
+            ],
+            "askIf": {
+              "q": "main_symptom",
+              "eq": "Pain"
+            }
+          },
+          {
+            "code": "pain_sleep",
+            "prompt": "Does the pain wake you up at night?",
+            "kind": "yesno",
+            "askIf": {
+              "q": "main_symptom",
+              "eq": "Pain"
+            }
+          },
+          {
+            "code": "temp",
+            "prompt": "Have you measured a temperature? If so, what was it?",
+            "kind": "number",
+            "required": false,
+            "unit": "°C",
+            "min": 34,
+            "max": 43,
+            "askIf": {
+              "q": "main_symptom",
+              "eq": "Fever or infection"
+            }
+          },
+          {
+            "code": "fever_other",
+            "prompt": "Do you have any of these?",
+            "kind": "multi",
+            "options": [
+              "Cough",
+              "Sore throat",
+              "Runny nose",
+              "Chills",
+              "Body aches",
+              "None of these"
+            ],
+            "askIf": {
+              "q": "main_symptom",
+              "eq": "Fever or infection"
+            }
+          },
+          {
+            "code": "breath_rest",
+            "prompt": "Are you short of breath when resting?",
+            "kind": "yesno",
+            "askIf": {
+              "q": "main_symptom",
+              "eq": "Breathing"
+            },
+            "help": "If you are struggling to breathe right now, please call emergency services."
+          },
+          {
+            "code": "inhaler",
+            "prompt": "Do you use an inhaler?",
+            "kind": "yesno",
+            "askIf": {
+              "q": "main_symptom",
+              "eq": "Breathing"
+            }
+          },
+          {
+            "code": "mood_sleep",
+            "prompt": "How many hours do you usually sleep?",
+            "kind": "number",
+            "unit": "hours",
+            "min": 0,
+            "max": 16,
+            "askIf": {
+              "q": "main_symptom",
+              "eq": "Mood or sleep"
+            }
+          },
+          {
+            "code": "mood_low",
+            "prompt": "Over the last two weeks, how often have you felt down or low?",
+            "kind": "choice",
+            "options": [
+              "Not at all",
+              "Several days",
+              "More than half the days",
+              "Nearly every day"
+            ],
+            "askIf": {
+              "q": "main_symptom",
+              "eq": "Mood or sleep"
+            }
+          },
+          {
+            "code": "mood_support",
+            "prompt": "Is there someone you can talk to for support?",
+            "kind": "yesno",
+            "required": false,
+            "askIf": {
+              "q": "main_symptom",
+              "eq": "Mood or sleep"
+            }
+          },
+          {
+            "code": "conditions",
+            "prompt": "Do you have any of these conditions?",
+            "kind": "multi",
+            "options": [
+              "Diabetes",
+              "High blood pressure",
+              "Heart disease",
+              "Asthma or COPD",
+              "Kidney disease",
+              "Thyroid problems",
+              "Depression or anxiety",
+              "None of these"
+            ],
+            "targetColumn": "conditions"
+          },
+          {
+            "code": "other_conditions",
+            "prompt": "Any other ongoing health conditions?",
+            "kind": "text",
+            "required": false
+          },
+          {
+            "code": "surgeries",
+            "prompt": "Have you had any surgeries or hospital stays?",
+            "kind": "yesno"
+          },
+          {
+            "code": "surgery_detail",
+            "prompt": "What were they, and roughly when?",
+            "kind": "text",
+            "askIf": {
+              "q": "surgeries",
+              "eq": "Yes"
+            }
+          },
+          {
+            "code": "takes_meds",
+            "prompt": "Do you take any medicines regularly, including vitamins or supplements?",
+            "kind": "yesno"
+          },
+          {
+            "code": "meds",
+            "prompt": "Which medicines, and how often?",
+            "kind": "text",
+            "targetColumn": "medications",
+            "askIf": {
+              "q": "takes_meds",
+              "eq": "Yes"
+            }
+          },
+          {
+            "code": "has_allergies",
+            "prompt": "Do you have any allergies to medicines, foods or anything else?",
+            "kind": "yesno"
+          },
+          {
+            "code": "allergies",
+            "prompt": "What are you allergic to, and what happens?",
+            "kind": "text",
+            "targetColumn": "allergies",
+            "askIf": {
+              "q": "has_allergies",
+              "eq": "Yes"
+            }
+          },
+          {
+            "code": "family",
+            "prompt": "Do any of these run in your close family?",
+            "kind": "multi",
+            "required": false,
+            "options": [
+              "Heart disease",
+              "Diabetes",
+              "Cancer",
+              "Stroke",
+              "High blood pressure",
+              "None I know of"
+            ]
+          },
+          {
+            "code": "smoker",
+            "prompt": "Do you smoke or vape?",
+            "kind": "choice",
+            "options": [
+              "Never",
+              "Former",
+              "Current"
+            ],
+            "targetColumn": "smoker"
+          },
+          {
+            "code": "smoke_amount",
+            "prompt": "About how much per day?",
+            "kind": "text",
+            "askIf": {
+              "q": "smoker",
+              "eq": "Current"
+            }
+          },
+          {
+            "code": "alcohol",
+            "prompt": "How often do you drink alcohol?",
+            "kind": "choice",
+            "options": [
+              "Never",
+              "Monthly or less",
+              "2 to 4 times a month",
+              "2 to 3 times a week",
+              "4 or more times a week"
+            ],
+            "targetColumn": "alcohol"
+          },
+          {
+            "code": "exercise",
+            "prompt": "How many days a week are you active for at least 30 minutes?",
+            "kind": "number",
+            "min": 0,
+            "max": 7,
+            "unit": "days"
+          },
+          {
+            "code": "pregnant",
+            "prompt": "Are you pregnant, or could you be?",
+            "kind": "choice",
+            "options": [
+              "No",
+              "Yes",
+              "Not sure",
+              "Not applicable"
+            ],
+            "required": false,
+            "targetColumn": "pregnant",
+            "help": "Some medicines and tests aren't safe during pregnancy."
+          },
+          {
+            "code": "weeks",
+            "prompt": "About how many weeks?",
+            "kind": "number",
+            "min": 1,
+            "max": 42,
+            "unit": "weeks",
+            "required": false,
+            "askIf": {
+              "q": "pregnant",
+              "eq": "Yes"
+            }
+          },
+          {
+            "code": "interpreter",
+            "prompt": "Would you like an interpreter at your visit?",
+            "kind": "yesno"
+          },
+          {
+            "code": "language",
+            "prompt": "Which language?",
+            "kind": "text",
+            "askIf": {
+              "q": "interpreter",
+              "eq": "Yes"
+            }
+          },
+          {
+            "code": "access",
+            "prompt": "Do you need any help getting around, or other accessibility support?",
+            "kind": "text",
+            "required": false
+          },
+          {
+            "code": "worry",
+            "prompt": "Is there anything you're especially worried about?",
+            "kind": "text",
+            "required": false
+          },
+          {
+            "code": "anything_else",
+            "prompt": "Is there anything else you'd like the team to know before your visit?",
+            "kind": "text",
+            "required": false
+          }
+        ],
+        "language": "en-US"
+      }
+    ]
   }
 }

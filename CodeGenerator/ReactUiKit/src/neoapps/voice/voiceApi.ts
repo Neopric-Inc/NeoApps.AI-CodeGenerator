@@ -10,7 +10,7 @@ export interface Question {
 }
 export interface Questionnaire {
   id: number; name: string; purpose?: string; intro?: string; closing?: string; tone?: string; voice?: string;
-  targetTable?: string | null; who: "members" | "admins"; published: boolean; questionCount?: number; questions?: Question[];
+  targetTable?: string | null; language?: string | null; who: "members" | "admins"; published: boolean; questionCount?: number; questions?: Question[];
 }
 export interface AnswerView { value: any; display: string; said?: string; confidence?: number; source: string }
 export interface Session {

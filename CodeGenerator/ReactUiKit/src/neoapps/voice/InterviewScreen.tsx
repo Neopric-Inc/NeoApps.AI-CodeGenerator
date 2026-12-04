@@ -114,12 +114,13 @@ export const InterviewScreen: React.FC = () => {
     switch (m.t) {
       case "ready":
         setSpeechMode(m.speech); speechRef.current = m.speech;
+        if (m.language) langRef.current = m.language;
         player.current = new Player(m.sampleRate || 22050);
         player.current.unlock();
         player.current.onIdle = () => setSpeaking(false);
         setAnswers(m.answers || {});
         setPhase("live");
-        void startListening(m.speech === "server");
+        void startListening(m.speech === "server" && m.listen !== "browser");
         send({ t: "start" });
         break;
       case "question":
@@ -127,7 +128,7 @@ export const InterviewScreen: React.FC = () => {
         if (m.progress) setProgress(m.progress);
         break;
       case "agent":
-        setLines((l) => [...l.slice(-30), { who: "agent", text: m.text }]);
+        if (!m.repeat) setLines((l) => [...l.slice(-30), { who: "agent", text: m.text }]);
         if (m.speak && modeRef.current === "talk" && browserCanSpeak()) {
           setSpeaking(true);
           browserSpeak(m.text, langRef.current, () => { if (!window.speechSynthesis.speaking) setSpeaking(false); });
@@ -150,6 +151,11 @@ export const InterviewScreen: React.FC = () => {
       case "error":
         setError(m.message);
         if (m.speech === "browser") setSpeechMode("browser");
+        if (m.listen === "browser" && mic.current) {
+          // the server's speech-to-text stopped: listen with the browser instead
+          mic.current.stop(); mic.current = null;
+          void startListening(false);
+        }
         break;
     }
   }, [send, startListening, stopAudio]);

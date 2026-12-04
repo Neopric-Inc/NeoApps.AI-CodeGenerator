@@ -27,7 +27,7 @@ export const QuestionnaireEditor: React.FC = () => {
   const editingId = id && id !== "new" ? Number(id) : undefined;
   const navigate = useNavigate();
   const [status, setStatus] = useState<VoiceStatus>();
-  const [form, setForm] = useState<Omit<Questionnaire, "id" | "questions">>({ name: "", purpose: "", intro: "", closing: "", tone: "", voice: "", targetTable: null, who: "members", published: false });
+  const [form, setForm] = useState<Omit<Questionnaire, "id" | "questions">>({ name: "", purpose: "", intro: "", closing: "", tone: "", voice: "", language: "", targetTable: null, who: "members", published: false });
   const [questions, setQuestions] = useState<Draft[]>([blank()]);
   const [open, setOpen] = useState<string | null>(null);
   const [error, setError] = useState<string>();
@@ -106,6 +106,8 @@ export const QuestionnaireEditor: React.FC = () => {
               <MenuItem value="members">{t("Any member")}</MenuItem>
               <MenuItem value="admins">{t("Admins only (testing)")}</MenuItem>
             </TextField>
+            <TextField fullWidth label={t("Language")} placeholder="en-US" value={form.language || ""} onChange={(e) => setForm({ ...form, language: e.target.value })}
+              helperText={t("e.g. en-US, es-ES, fr-CA, ar-SA. The interviewer speaks and listens in it.")} />
             <TextField fullWidth label={t("Voice")} placeholder={status?.voice} value={form.voice || ""} onChange={(e) => setForm({ ...form, voice: e.target.value })}
               helperText={status?.speech === "server" ? t("e.g. Magpie-Multilingual.EN-US.Aria.Calm") : t("Uses the browser's voice")} />
           </Stack>

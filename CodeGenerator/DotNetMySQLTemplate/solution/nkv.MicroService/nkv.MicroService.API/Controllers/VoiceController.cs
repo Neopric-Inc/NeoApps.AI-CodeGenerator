@@ -59,6 +59,12 @@ namespace nkv.MicroService.API.Controllers
 
         DataGuard.Caller Me => DataGuard.Current;
         bool IsAdmin => Me?.RoleId == 1;
+        void Seed(System.Data.Common.DbConnection c)
+        {
+            try { Interview.EnsureSeeded(c, Me?.Owner, "app plan", m => _log.LogWarning("{Message}", m)); }
+            catch (Exception ex) when (ex is System.Data.Common.DbException or InvalidOperationException) { _log.LogWarning(ex, "voice: questionnaires from the app plan"); }
+        }
+
         static ActionResult Problem(string message, int status = 400) => new ObjectResult(new { message }) { StatusCode = status };
         bool Enabled => DataGuard.Config["voice"]?.GetValueKind() != JsonValueKind.False;
 
@@ -68,6 +74,7 @@ namespace nkv.MicroService.API.Controllers
         public ActionResult Status()
         {
             var cfg = _ai.Config(Me?.Owner);
+            if (Enabled) using (var c = Interview.Open()) Seed(c);
             return Ok(new
             {
                 enabled = Enabled, isAdmin = IsAdmin, ai = _ai.Enabled(cfg),
@@ -83,6 +90,7 @@ namespace nkv.MicroService.API.Controllers
         {
             if (!Enabled) return Problem("Voice interviews are turned off.", 404);
             using var c = Interview.Open();
+            Seed(c);
             var list = Interview.List(c, Me.Owner).Where(q => IsAdmin || (q.Published && q.Who == "members"));
             return Ok(list.Select(q => q.ToJson(false)));
         }
@@ -344,7 +352,8 @@ namespace nkv.MicroService.API.Controllers
             {
                 using var ws = await HttpContext.WebSockets.AcceptWebSocketAsync(new WebSocketAcceptContext { KeepAliveInterval = TimeSpan.FromSeconds(10) });
                 var serverSpeech = speech != "browser" && _speech.Settings.Available;
-                var call = new Call(this, ws, me, qn, s, serverSpeech, _ai.Config(me.Owner));
+                var language = qn.Language ?? _speech.Settings.Language;
+                var call = new Call(this, ws, me, qn, s, serverSpeech, _ai.Config(me.Owner), language);
                 await call.Run(HttpContext.RequestAborted);
             }
             finally { Live.TryRemove(id, out _); }
@@ -361,20 +370,23 @@ namespace nkv.MicroService.API.Controllers
             readonly bool _serverSpeech;
             readonly JsonObject _cfg;
             readonly bool _ai;
+            readonly string _language;
+            readonly bool _serverListen;
             readonly Channel<string> _utterances = Channel.CreateUnbounded<string>();
             readonly Channel<(string Text, int? Qid)> _sayQueue = Channel.CreateUnbounded<(string, int?)>();
             readonly List<(string, string)> _recent = new();
             readonly HashSet<int> _revisited = new();
             CancellationTokenSource _speakCts;
-            volatile bool _speaking;
+            volatile bool _speaking, _ttsFailed;
             Dictionary<int, Answer> _answers = new();
             int? _focus;      // an earlier question the person asked to change
             bool _paused, _ended, _started;
             int _turns;
 
-            public Call(VoiceController ctl, WebSocket ws, DataGuard.Caller me, Questionnaire qn, Interview.Session s, bool serverSpeech, JsonObject cfg)
+            public Call(VoiceController ctl, WebSocket ws, DataGuard.Caller me, Questionnaire qn, Interview.Session s, bool serverSpeech, JsonObject cfg, string language)
             {
                 _ctl = ctl; _sock = new Sock { Ws = ws }; _me = me; _qn = qn; _s = s; _serverSpeech = serverSpeech; _cfg = cfg;
+                _language = language; _serverListen = serverSpeech && ctl._speech.Settings.CanRecognize(language);
                 _ai = ctl._ai.Enabled(cfg);
             }
 
@@ -395,16 +407,17 @@ namespace nkv.MicroService.API.Controllers
                 await Send(new JsonObject
                 {
                     ["t"] = "ready", ["speech"] = _serverSpeech ? "server" : "browser", ["sampleRate"] = NvidiaSpeech.VoiceSampleRate,
-                    ["micSampleRate"] = NvidiaSpeech.MicSampleRate, ["ai"] = _ai, ["questionnaire"] = _qn.ToJson(), ["session"] = _s.ToJson(),
+                    ["micSampleRate"] = NvidiaSpeech.MicSampleRate, ["ai"] = _ai, ["language"] = _language,
+                    ["listen"] = _serverListen ? "server" : "browser", ["questionnaire"] = _qn.ToJson(), ["session"] = _s.ToJson(),
                     ["answers"] = AnswersJson(_qn, _answers),
                 });
                 NvidiaSpeech.Recognizer rec = null;
-                if (_serverSpeech)
+                if (_serverListen)
                     rec = _ctl._speech.StartRecognizer(
                         partial => { if (_speaking && partial.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length >= 2) Barge(); _ = Send(new JsonObject { ["t"] = "heard", ["text"] = partial, ["final"] = false }); },
                         final => { _ = Send(new JsonObject { ["t"] = "heard", ["text"] = final, ["final"] = true }); _utterances.Writer.TryWrite(final); },
-                        err => { _ = Send(new JsonObject { ["t"] = "error", ["message"] = err + " You can keep going by typing or tapping." }); },
-                        ct);
+                        err => { _ = Send(new JsonObject { ["t"] = "error", ["message"] = err + " Switching to this browser's listening; you can also type or tap.", ["listen"] = "browser" }); },
+                        ct, _language);
                 var speaker = Task.Run(() => SpeakLoop(ct), ct);
                 var thinker = Task.Run(() => ThinkLoop(ct), ct);
                 try { await ReceiveLoop(rec, ct); }
@@ -512,18 +525,26 @@ namespace nkv.MicroService.API.Controllers
                 {
                     await foreach (var (text, qid) in _sayQueue.Reader.ReadAllAsync(ct))
                     {
-                        await Send(new JsonObject { ["t"] = "agent", ["text"] = text, ["questionId"] = qid, ["speak"] = !_serverSpeech });
-                        if (!_serverSpeech) continue;
+                        var serverVoice = _serverSpeech && !_ttsFailed;
+                        await Send(new JsonObject { ["t"] = "agent", ["text"] = text, ["questionId"] = qid, ["speak"] = !serverVoice });
+                        if (!serverVoice) continue;
                         using var speak = CancellationTokenSource.CreateLinkedTokenSource(ct);
                         _speakCts = speak; _speaking = true;
                         try
                         {
                             await Send(new JsonObject { ["t"] = "audio-start" });
-                            await foreach (var chunk in _ctl._speech.Synthesize(text, _qn.VoiceName, speak.Token))
+                            await foreach (var chunk in _ctl._speech.Synthesize(text, _ctl._speech.Settings.VoiceFor(_qn.VoiceName, _language), speak.Token, _language))
                                 await _sock.SendRaw(chunk, WebSocketMessageType.Binary);
                         }
                         catch (OperationCanceledException) { }
-                        catch (SpeechException ex) { await Send(new JsonObject { ["t"] = "error", ["message"] = ex.Message, ["speech"] = "browser" }); }
+                        catch (SpeechException ex)
+                        {
+                            // the voice service failed (e.g. a daily limit): the browser speaks from now on, starting with this line
+                            _ttsFailed = true;
+                            _ctl._log.LogWarning("voice: text-to-speech failed, switching to the browser's voice: {Message}", ex.Message);
+                            await Send(new JsonObject { ["t"] = "error", ["message"] = ex.Message + " Switching to this browser's voice.", ["speech"] = "browser" });
+                            await Send(new JsonObject { ["t"] = "agent", ["text"] = text, ["questionId"] = qid, ["speak"] = true, ["repeat"] = true });
+                        }
                         finally
                         {
                             _speaking = false; _speakCts = null;
