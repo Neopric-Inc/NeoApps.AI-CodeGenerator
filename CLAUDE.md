@@ -24,9 +24,9 @@ Work in the app's planning folder `workspace/<App>/` (git-ignored): `requirement
    - **never** reuse a built-in table name: `roles`, `users`, `entities`, `permissionmatrix`, `messagequeue`,
      `s3bucket`, `s3bucket_folders`, `dnd_ui_versions`, `project_dnd_ui_versions`, `workflow`, `workflows`,
      `workflows_projects`, `workflow_builds`, `workflow_runs`, `workflow_deployments`, `workflow_triggers`,
-     `workflow_trigger_conditions`, `ai_files`, `ai_chunks`, `ai_conversations`, `ai_messages`, `ai_runs`, `versioninfo`, `user_tenants`, `login_attempts`, `user_security`, `number_sequences`, `background_jobs`, `background_job_events`, `job_schedules`, `user_notifications`, `user_notification_settings`, `message_log`, `message_optouts`, `message_inbound`, `share_links`, `member_invites`, `user_emails`, `login_codes`, `user_preferences`, `voice_questionnaires`, `voice_questions`, `voice_sessions`, `voice_answers`, `voice_turns` (use e.g. `members`, `automation_runs`)
+     `workflow_trigger_conditions`, `ai_files`, `ai_chunks`, `ai_conversations`, `ai_messages`, `ai_runs`, `versioninfo`, `user_tenants`, `login_attempts`, `user_security`, `number_sequences`, `background_jobs`, `background_job_events`, `job_schedules`, `user_notifications`, `user_notification_settings`, `message_log`, `message_optouts`, `message_inbound`, `share_links`, `member_invites`, `user_emails`, `login_codes`, `user_preferences`, `voice_questionnaires`, `voice_questions`, `voice_sessions`, `voice_answers`, `voice_turns`, `chat_conversations`, `chat_members`, `chat_messages` (use e.g. `members`, `automation_runs`)
    - avoid names that collide with native controller names. Use `job_postings` for hiring so the generated controller does not overwrite Background Jobs.
-     The full list (checked by `./neoapps preview`): `access`, `ai`, `aggregate`, `fileupload`, `guard`, `jobs`, `live`,
+     The full list (checked by `./neoapps preview`): `access`, `ai`, `aggregate`, `chat`, `fileupload`, `guard`, `jobs`, `live`,
      `messaging`, `notifications`, `payments`, `public`, `shares`, `token`, `voice` (e.g. `fee_payments`, `app_notifications`)
    - plain `CREATE TABLE` / `INSERT` only: no `CREATE DATABASE`, `USE`, `DELIMITER`, procedures
    Save it as `workspace/<App>/schema.sql` (copy it to `samples/` if it should be committed).
@@ -84,6 +84,10 @@ Work in the app's planning folder `workspace/<App>/` (git-ignored): `requirement
    Admin > Interviews; members take them from Interviews. Speech runs on NVIDIA (`NVIDIA_API_KEY`, the AI key when the AI is on
    NVIDIA's API, or NeoApps Cloud's relay for demo-AI apps), otherwise in the browser. A questionnaire can set `"language"`.
    So a voice intake, screening or survey needs no tables, custom screen or code. `"voice": false` turns it off. Details: `docs/VOICE.md`.
+   **Team chat and calls (built in):** `"chat": true` in ui.config.json gives members WhatsApp-style direct and group chat
+   (read receipts, typing, online, bell notifications) and voice/video calls of up to 4 people (WebRTC between browsers;
+   `{"calls": false}` = chat only). Don't model message tables. Apps with chat run as one copy. Strict networks need TURN
+   (secret settings `CLOUDFLARE_TURN_KEY_ID` + `CLOUDFLARE_TURN_API_TOKEN`, or `CHAT_TURN_URLS`/`_USERNAME`/`_CREDENTIAL`). See `docs/CHAT.md`.
    **AI:** if the app needs document Q&A, "ask your data", or AI-driven record creation, add an `ai` section to the
    ui.json (assistant instructions, `documentTables`, `tools`, `workflows`; see the guide) instead of modelling chat
    tables. It runs on the Claude API when the API process has `ANTHROPIC_API_KEY` set (never put the key in files).

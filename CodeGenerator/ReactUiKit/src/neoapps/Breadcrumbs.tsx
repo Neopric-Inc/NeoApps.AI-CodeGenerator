@@ -17,7 +17,7 @@ const LIST = /^\/r\/([^/]+)$/;
 const ADMIN: Record<string, string> = {
   "/admin/members": "Members", "/admin/roles": "Roles & permissions", "/admin/customize": "Customize UI", "/admin/messages": "Messages", "/admin/interviews": "Interviews", // translated where shown
 };
-const FIXED: Record<string, string> = { "/assistant": "Assistant", "/jobs": "Background jobs", "/interviews": "Interviews" };
+const FIXED: Record<string, string> = { "/assistant": "Assistant", "/jobs": "Background jobs", "/interviews": "Interviews", "/chat": "Chat" };
 const recordLabels: Record<string, string> = {};
 
 /** Kept for custom code that called it; breadcrumbs no longer depend on how a page was reached. */
@@ -68,6 +68,8 @@ export const Breadcrumbs: React.FC = () => {
     crumbs.push({ label: t("Administration") }, { label: t(ADMIN[pathname]) });
   } else if (/^\/admin\/interviews\/(q|s)\/[^/]+$/.test(pathname)) {
     crumbs.push({ label: t("Administration") }, { label: t("Interviews"), to: "/admin/interviews" }, { label: pathname.includes("/q/") ? t("Questionnaire") : t("Interview") });
+  } else if (/^\/chat\/\d+$/.test(pathname)) {
+    crumbs.push({ label: t("Chat"), to: "/chat" });
   } else if (/^\/interviews\/\d+$/.test(pathname)) {
     crumbs.push({ label: t("Interviews"), to: "/interviews" }, { label: t("Interview") });
   } else if (FIXED[pathname]) {

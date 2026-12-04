@@ -19,6 +19,7 @@ const InterviewScreen = React.lazy(() => import("./voice/InterviewScreen").then(
 const VoiceAdmin = React.lazy(() => import("./voice/VoiceAdmin").then((m) => ({ default: m.VoiceAdmin })));
 const SessionView = React.lazy(() => import("./voice/VoiceAdmin").then((m) => ({ default: m.SessionView })));
 const QuestionnaireEditor = React.lazy(() => import("./voice/QuestionnaireEditor").then((m) => ({ default: m.QuestionnaireEditor })));
+const ChatPage = React.lazy(() => import("./chat/ChatPage").then((m) => ({ default: m.ChatPage })));
 const Lazy: React.FC<{ children: React.ReactNode }> = ({ children }) => <React.Suspense fallback={<CircularProgress sx={{ m: 4 }} />}>{children}</React.Suspense>;
 import { Dashboard } from "./Dashboard";
 import { Login } from "./Login";
@@ -198,6 +199,8 @@ const Routed: React.FC = () => {
           <Route path="/dashboard" element={<Navigate to="/" replace />} />
           <Route path="/assistant" element={<Assistant />} />
           <Route path="/jobs" element={<JobsPage />} />
+          <Route path="/chat" element={<Lazy><ChatPage /></Lazy>} />
+          <Route path="/chat/:id" element={<Lazy><ChatPage /></Lazy>} />
           <Route path="/interviews" element={<Lazy><InterviewsPage /></Lazy>} />
           <Route path="/interviews/:id" element={<Lazy><InterviewScreen /></Lazy>} />
           {(extensions.routes || []).map((r) => <Route key={r.path} path={r.path} element={r.element} />)}

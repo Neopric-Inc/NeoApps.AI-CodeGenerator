@@ -115,6 +115,11 @@ internal static class UiConfigTools
               { "code": "pain", "prompt": "How bad is the pain?", "kind": "scale", "min": 0, "max": 10, "askIf": { "q": "symptom", "eq": "Pain" },
                 "help": "0 means no pain.", "targetColumn": "pain_level" }   // askIf: eq, ne, in, gte, lte, answered; all/any. required defaults to true
             ] } ] },                                  // They appear in the app by themselves. Don't model questionnaire/answer tables. "voice": false = off.
+          "chat": true,                               // team chat (built in, off by default): direct and group messages between members,
+                                                      // read receipts, typing, online status, and voice/video calls of up to 4 people
+                                                      // (browser to browser). {"calls": false} = chat only. Don't model message tables.
+                                                      // Apps with chat run as one copy. Strict office networks need a TURN relay
+                                                      // (secret settings CLOUDFLARE_TURN_KEY_ID + CLOUDFLARE_TURN_API_TOKEN).
           "tables": {
             "studies": {
               "label": "Studies", "singular": "Study", "icon": "science",
