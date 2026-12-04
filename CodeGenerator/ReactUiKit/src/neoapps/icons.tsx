@@ -27,6 +27,7 @@ import ShoppingCartOutlined from "@mui/icons-material/ShoppingCartOutlined";
 import SchoolOutlined from "@mui/icons-material/SchoolOutlined";
 import HomeOutlined from "@mui/icons-material/HomeOutlined";
 import AutoAwesomeOutlined from "@mui/icons-material/AutoAwesomeOutlined";
+import RecordVoiceOverOutlined from "@mui/icons-material/RecordVoiceOverOutlined";
 
 /** Icon names usable in ui.config.json ("icon": "science"). */
 export const ICONS: Record<string, React.ComponentType<any>> = {
@@ -58,6 +59,7 @@ export const ICONS: Record<string, React.ComponentType<any>> = {
   school: SchoolOutlined,
   home: HomeOutlined,
   wallet: AccountBalanceWalletOutlined,
+  voice: RecordVoiceOverOutlined,
 };
 
 export const Icon: React.FC<{ name?: string; fontSize?: "small" | "medium" | "large" | "inherit" }> = ({ name, fontSize = "small" }) => {

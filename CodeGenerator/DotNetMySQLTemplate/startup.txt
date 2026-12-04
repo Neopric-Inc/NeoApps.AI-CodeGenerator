@@ -170,6 +170,9 @@ namespace {projectName}.API
             services.AddHttpClient("clinicaltrials");
             services.AddHttpClient("pubmed");
             services.AddScoped<{projectName}.API.Ai.AiService>();
+            // voice interviews: speech on NVIDIA Riva (Voice/Speech.cs); one gRPC channel for the process
+            services.AddSingleton<{projectName}.API.Voice.SpeechSettings>();
+            services.AddSingleton<{projectName}.API.Voice.NvidiaSpeech>();
             // Background jobs (Jobs/): RabbitMQ queue + worker, live progress over Redis, pause for approval and resume.
             // Every JobHandler subclass in this assembly (including Custom/, from workspace/<App>/custom-api) is a job kind.
             services.AddSingleton<{projectName}.API.Jobs.JobSignals>();

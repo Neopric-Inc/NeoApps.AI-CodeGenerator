@@ -63,6 +63,7 @@ export function useNavModel(): { nav: NavSection[]; active?: string } {
         { to: "/admin/roles", icon: "security", label: t("Roles & permissions") },
         { to: "/admin/customize", icon: "palette", label: t("Customize UI") },
         ...((config as any)?.messaging ? [{ to: "/admin/messages", icon: "chat", label: t("Messages") }] : []),
+        ...((config as any)?.voice !== false ? [{ to: "/admin/interviews", icon: "voice", label: t("Interviews") }] : []),
       ] });
     const active = activeLink(pathname, raw.flatMap((s) => s.items.map((i) => i.to)));
     const nav = raw.map((s) => ({ ...s, items: s.items.map((i) => ({ ...i, active: i.to === active })) }));

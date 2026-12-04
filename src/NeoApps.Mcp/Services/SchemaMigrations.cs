@@ -14,7 +14,7 @@ namespace NeoApps.Mcp.Services;
 /// </summary>
 public static class SchemaMigrations
 {
-    private static readonly HashSet<string> BuiltInAi = new(StringComparer.OrdinalIgnoreCase) { "ai_files", "ai_chunks", "ai_conversations", "ai_messages", "ai_runs", "user_tenants", "login_attempts", "user_security", "number_sequences", "background_jobs", "background_job_events", "job_schedules", "user_notifications", "user_notification_settings", "message_log", "message_optouts", "message_inbound", "share_links", "member_invites", "user_emails", "login_codes", "user_preferences" };
+    private static readonly HashSet<string> BuiltInAi = new(StringComparer.OrdinalIgnoreCase) { "ai_files", "ai_chunks", "ai_conversations", "ai_messages", "ai_runs", "user_tenants", "login_attempts", "user_security", "number_sequences", "background_jobs", "background_job_events", "job_schedules", "user_notifications", "user_notification_settings", "message_log", "message_optouts", "message_inbound", "share_links", "member_invites", "user_emails", "login_codes", "user_preferences", "voice_questionnaires", "voice_questions", "voice_sessions", "voice_answers", "voice_turns" };
     public sealed record LiveTable(Table Table, Dictionary<string, string> ForeignKeyNames);
 
     public sealed class Plan

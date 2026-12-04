@@ -15,9 +15,9 @@ const LAST_LIST = "neoapps.lastList.";
 const RECORD = /^\/r\/([^/]+)\/([^/]+)$/;
 const LIST = /^\/r\/([^/]+)$/;
 const ADMIN: Record<string, string> = {
-  "/admin/members": "Members", "/admin/roles": "Roles & permissions", "/admin/customize": "Customize UI", "/admin/messages": "Messages", // translated where shown
+  "/admin/members": "Members", "/admin/roles": "Roles & permissions", "/admin/customize": "Customize UI", "/admin/messages": "Messages", "/admin/interviews": "Interviews", // translated where shown
 };
-const FIXED: Record<string, string> = { "/assistant": "Assistant", "/jobs": "Background jobs" };
+const FIXED: Record<string, string> = { "/assistant": "Assistant", "/jobs": "Background jobs", "/interviews": "Interviews" };
 const recordLabels: Record<string, string> = {};
 
 /** Kept for custom code that called it; breadcrumbs no longer depend on how a page was reached. */
@@ -66,6 +66,10 @@ export const Breadcrumbs: React.FC = () => {
     if (rec) crumbs.push({ label: recordLabels[pathname] || `${meta?.singular || table} #${decodeURIComponent(rec[2])}` });
   } else if (ADMIN[pathname]) {
     crumbs.push({ label: t("Administration") }, { label: t(ADMIN[pathname]) });
+  } else if (/^\/admin\/interviews\/(q|s)\/[^/]+$/.test(pathname)) {
+    crumbs.push({ label: t("Administration") }, { label: t("Interviews"), to: "/admin/interviews" }, { label: pathname.includes("/q/") ? t("Questionnaire") : t("Interview") });
+  } else if (/^\/interviews\/\d+$/.test(pathname)) {
+    crumbs.push({ label: t("Interviews"), to: "/interviews" }, { label: t("Interview") });
   } else if (FIXED[pathname]) {
     const group = menu.find((g) => g.items.includes(pathname))?.group;
     if (group) crumbs.push({ label: group });

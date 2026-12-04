@@ -13,6 +13,13 @@ import { Members } from "./admin/Members";
 import { Roles } from "./admin/Roles";
 import { Assistant } from "./ai/Assistant";
 import { JobsPage } from "./jobs/JobsPage";
+// voice interviews load on first use (audio, editor), so other screens stay light
+const InterviewsPage = React.lazy(() => import("./voice/InterviewsPage").then((m) => ({ default: m.InterviewsPage })));
+const InterviewScreen = React.lazy(() => import("./voice/InterviewScreen").then((m) => ({ default: m.InterviewScreen })));
+const VoiceAdmin = React.lazy(() => import("./voice/VoiceAdmin").then((m) => ({ default: m.VoiceAdmin })));
+const SessionView = React.lazy(() => import("./voice/VoiceAdmin").then((m) => ({ default: m.SessionView })));
+const QuestionnaireEditor = React.lazy(() => import("./voice/QuestionnaireEditor").then((m) => ({ default: m.QuestionnaireEditor })));
+const Lazy: React.FC<{ children: React.ReactNode }> = ({ children }) => <React.Suspense fallback={<CircularProgress sx={{ m: 4 }} />}>{children}</React.Suspense>;
 import { Dashboard } from "./Dashboard";
 import { Login } from "./Login";
 import { registerServiceWorker } from "./pwa";
@@ -191,6 +198,8 @@ const Routed: React.FC = () => {
           <Route path="/dashboard" element={<Navigate to="/" replace />} />
           <Route path="/assistant" element={<Assistant />} />
           <Route path="/jobs" element={<JobsPage />} />
+          <Route path="/interviews" element={<Lazy><InterviewsPage /></Lazy>} />
+          <Route path="/interviews/:id" element={<Lazy><InterviewScreen /></Lazy>} />
           {(extensions.routes || []).map((r) => <Route key={r.path} path={r.path} element={r.element} />)}
           <Route path="/r/:table" element={<ResourcePage />} />
           <Route path="/r/:table/:id" element={<RecordPage />} />
@@ -198,6 +207,9 @@ const Routed: React.FC = () => {
           <Route path="/admin/roles" element={<AdminOnly element={<Roles />} />} />
           <Route path="/admin/customize" element={<AdminOnly element={<Customize />} />} />
           <Route path="/admin/messages" element={<AdminOnly element={<Messages />} />} />
+          <Route path="/admin/interviews" element={<AdminOnly element={<Lazy><VoiceAdmin /></Lazy>} />} />
+          <Route path="/admin/interviews/q/:id" element={<AdminOnly element={<Lazy><QuestionnaireEditor /></Lazy>} />} />
+          <Route path="/admin/interviews/s/:id" element={<AdminOnly element={<Lazy><SessionView /></Lazy>} />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>

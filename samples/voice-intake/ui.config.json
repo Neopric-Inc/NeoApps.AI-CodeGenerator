@@ -1,0 +1,90 @@
+{
+  "appName": "Voice Intake",
+  "tagline": "Patients answer intake questions by talking; staff review",
+  "tables": {
+    "patient_intakes": {
+      "label": "Intakes",
+      "icon": "hospital",
+      "listColumns": [
+        "full_name",
+        "visit_reason",
+        "pain_level",
+        "status",
+        "createdAt"
+      ],
+      "columns": {
+        "status": {
+          "options": [
+            "New",
+            "Reviewed",
+            "Needs call"
+          ],
+          "colors": {
+            "New": "info",
+            "Reviewed": "success",
+            "Needs call": "warning"
+          }
+        },
+        "smoker": {
+          "options": [
+            "Never",
+            "Former",
+            "Current"
+          ]
+        },
+        "preferred_contact": {
+          "options": [
+            "Phone",
+            "Text",
+            "Email"
+          ]
+        }
+      }
+    },
+    "clinics": {
+      "label": "Clinics",
+      "icon": "business"
+    },
+    "appointments": {
+      "label": "Appointments",
+      "icon": "calendar",
+      "listColumns": [
+        "patient_name",
+        "starts_at",
+        "status"
+      ],
+      "columns": {
+        "status": {
+          "options": [
+            "Booked",
+            "Arrived",
+            "Done",
+            "Cancelled"
+          ]
+        }
+      }
+    }
+  },
+  "dashboard": {
+    "cards": [
+      {
+        "label": "New intakes",
+        "table": "patient_intakes",
+        "where": {
+          "status": "New"
+        }
+      }
+    ]
+  },
+  "roles": {
+    "Front desk": {
+      "patient_intakes": "crud",
+      "clinics": "r",
+      "appointments": "crud"
+    },
+    "Patient": {
+      "patient_intakes": "c",
+      "clinics": "r"
+    }
+  }
+}
