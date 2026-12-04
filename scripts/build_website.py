@@ -17,6 +17,7 @@ _RECIPES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)
 RECIPES, RECIPE_COLLECTIONS = _RECIPES["recipes"], _RECIPES["collections"]
 DEV_BUILD_INSTRUCTIONS = "Shared build instructions: Inspect the NeoApps repository, README, and relevant docs/ files if they are available; if only the hosted Cloud MCP is connected, inspect its available tools and Cloud guidance instead. Ask me focused discovery questions, then show a blueprint covering roles, data, screens, workflows, permissions, integrations, acceptance checks, and risks; wait for my approval before generating. Use the repository's supported stack and preserve existing data and migration safety when working locally. Enforce permissions in the backend, use synthetic demo data, and record important changes. Treat AI output as advisory, cite source documents for extracted facts, and require authorized human approval for consequential decisions or external actions. Do not invent platform features or integrations: mock unavailable connections and list them as follow-up work. Ask whether I want a local/self-hosted build or managed NeoApps Cloud. For local builds, build and show the app locally first. For managed deployment, guide me to add the connector https://cloud.neoapps.ai/mcp (Claude: Settings → Connectors → Add custom connector; Codex: codex mcp add neoapps --url https://cloud.neoapps.ai/mcp; ChatGPT: Settings → Apps & Connectors → Create, with Developer mode on; Gemini: Connectors → + Custom, then type @NeoApps Cloud in a chat) and create my account there, explain the US$49/month one-app and US$149/month three-app plans (hosting and database included), and wait for my approval and an active plan before publishing. Use the region the service offers (US today), verify the returned status, and share the actual app URL. Never ask me for passwords, card numbers or API keys in this chat; AI keys are added on the NeoApps AI settings page. Keep source and application definitions in my Git repository where the selected flow supports it; explain runtime model/API charges separately."
 GITHUB = "https://github.com/Neopric-Inc/NeoApps.AI-CodeGenerator"
+CHATGPT_URL = "https://chatgpt.com/plugins/plugin_asdk_app_6b0db58b86148191b5df4f2601617e38"
 
 EXTRA_CSS = """
     .dropdown { position: relative; }
@@ -179,7 +180,7 @@ def page(file, title, description, body, scripts=("assets/site.js",), ld=None):
 </body>
 </html>
 """
-    (ROOT / file).write_text(html)
+    (ROOT / file).write_text(html.replace("@@CHATGPT_URL@@", CHATGPT_URL))
 
 
 def prompt_box(text, label="Copy prompt"):
@@ -426,7 +427,7 @@ KISS_CSS = """    <style>
 """
 
 STEPS3 = """        <div class="steps3">
-          <article><div class="n">1</div><h3>Connect</h3><p>Add NeoApps to the AI assistant you already use. In Claude it’s one click.</p></article>
+          <article><div class="n">1</div><h3>Connect</h3><p>Add NeoApps to the AI assistant you already use. In Claude and ChatGPT it’s one click.</p></article>
           <article><div class="n">2</div><h3>Describe</h3><p>Say what your team needs, in your own words. No forms, no code, no AI credits to buy.</p><div class="say">“I run an accounting firm. I need a client portal where clients upload tax documents, staff see status by role, and an AI agent pulls invoice totals for my approval.”</div></article>
           <article><div class="n">3</div><h3>Check and publish</h3><p>You see the screens before anything goes live. Say “publish” and your app gets its own link.</p></article>
         </div>
@@ -453,7 +454,7 @@ HOME_VS = vs_table("NeoApps compared with typical AI app builders", ["Typical AI
 
 HOME_FAQ = [
     ("Do I need to know how to code?", "No. You talk to your assistant like you would to a person. NeoApps does the building."),
-    ("Which assistant do I need?", 'Claude (any plan, one click), ChatGPT Plus or Pro, Gemini, Muse or Codex. <a class="text-link" href="how-it-works.html#connect">How to connect yours</a>.'),
+    ("Which assistant do I need?", 'Claude or ChatGPT (one click from their directories), Gemini, Muse or Codex. <a class="text-link" href="how-it-works.html#connect">How to connect yours</a>.'),
     ("Do I pay for AI credits?", "No. Your own assistant plan does the AI work while you build. NeoApps charges a flat monthly price by number of apps, and the first 2 apps are free. AI agents inside your app use your own AI key, billed by your AI provider."),
     ("Will I see the app before it goes live?", "Yes. You see the screens, fields and who can do what. Nothing goes live until you say so."),
     ("Can my app have an AI agent?", "Yes. Ask for one: it can read documents, answer questions about your data, run on a schedule and wait for a person to approve its work. It uses your own AI key."),
@@ -469,6 +470,7 @@ home = """    <section class="hero">
         <p class="lede" style="margin-top:12px;color:var(--ink)"><strong>Share your app as easily as a Google Doc.</strong></p>
         <div class="hero-actions">
           <a class="button" href="https://claude.ai/directory/neoapps">Add to Claude</a>
+          <a class="button" href="@@CHATGPT_URL@@">Add to ChatGPT</a>
           <a class="button secondary" href="how-it-works.html">How it works</a>
         </div>
         <p class="fine">Free for 2 apps. No card. Works with the Claude, ChatGPT, Gemini, Muse or Codex account you already have.</p>
@@ -516,13 +518,14 @@ home = """    <section class="hero">
         <p>It takes about 3 minutes to get your first app.</p>
         <div class="hero-actions">
           <a class="button" href="https://claude.ai/directory/neoapps">Add to Claude</a>
+          <a class="button" href="@@CHATGPT_URL@@">Add to ChatGPT</a>
           <a class="button secondary" href="how-it-works.html#connect">Other assistants</a>
         </div>
       </div>
     </section>
 """
 ORG_LD = {"@type": "Organization", "@id": SITE + "#org", "name": "NeoApps.AI", "url": SITE, "logo": SITE + "icon-512.png",
-          "parentOrganization": {"@type": "Organization", "name": "Neopric Inc."}, "email": "info@neopric.com", "sameAs": [GITHUB, "https://claude.ai/directory/neoapps"]}
+          "parentOrganization": {"@type": "Organization", "name": "Neopric Inc."}, "email": "info@neopric.com", "sameAs": [GITHUB, "https://claude.ai/directory/neoapps", CHATGPT_URL]}
 APP_LD = {"@type": "SoftwareApplication", "name": "NeoApps.AI", "url": SITE, "applicationCategory": "BusinessApplication", "operatingSystem": "Web",
           "description": "Turns Claude, ChatGPT, Gemini, Muse or Codex into a business app builder: describe a workflow and get a web app with sign-in, server-enforced roles and approval-gated AI agents.",
           "publisher": {"@id": SITE + "#org"},
@@ -760,7 +763,7 @@ def yt(key, short=False):
 
 ADMIN_MESSAGE = ("Hi, could you allow the NeoApps connector for our workspace? It's a remote MCP connector at https://cloud.neoapps.ai/mcp. "
                  "In Claude Team or Enterprise: Organization settings → Connectors → Browse, find NeoApps and allow it (it's in Claude's directory: https://claude.ai/directory/neoapps). In ChatGPT Business or Enterprise: "
-                 "Workspace settings → Apps → turn on developer mode for me, or create the app and publish it to the workspace. Setup guide: https://neoapps.ai/get-started.html")
+                 "allow the NeoApps plugin from ChatGPT's plugin directory (" + CHATGPT_URL + "). Setup guide: https://neoapps.ai/get-started.html")
 
 PORTAL_PROMPT = CLOUD_PROMPT.replace("[describe your business app]", "a client portal where clients upload documents and see their own records. Staff review submissions, record approval decisions and notify the client when the status changes")
 
@@ -769,18 +772,18 @@ gs = section("connect", "", "Plan your first app with NeoApps", "Connect the ass
           <h2>Which assistant can I use?</h2>
           <ul class="which-list">
             <li><strong>Claude</strong> on any plan: NeoApps is in <a href="https://claude.ai/directory/neoapps">Claude's connector directory</a>, so you connect it in a click. <span class="pill">Easiest</span></li>
-            <li><strong>ChatGPT</strong> Plus or Pro, on the web. On the free plan the setting isn't there. On Business or Enterprise, an admin turns it on.</li>
+            <li><strong>ChatGPT</strong>: NeoApps is in <a href="{CHATGPT_URL}">ChatGPT's plugin directory</a>, so you add it in a click. On Business or Enterprise, an admin may need to allow it. <span class="pill">Easiest</span></li>
             <li><strong>Codex</strong>: one command in your terminal.</li>
             <li><strong>Gemini</strong> at gemini.google.com.</li>
           </ul>
-          <p class="fine">On a work account? Claude Team or Enterprise and ChatGPT Business need an admin to allow custom connectors first.</p>
+          <p class="fine">On a work account? Claude Team or Enterprise and ChatGPT Business or Enterprise may need an admin to allow NeoApps first.</p>
           <details class="admin-msg"><summary>Copy a message for your admin</summary>{prompt_box(escape(ADMIN_MESSAGE), "Copy message")}</details>
           <p class="fine">You'll also need a free NeoApps account. Connecting opens NeoApps Cloud so you can sign up or sign in. <a class="text-link" href="pricing.html#faq">Plan details</a>.</p>
         </div>
         <div class="connect-visual"><div class="connect-copy"><h2>Connect your assistant</h2><p>Pick yours. Each one has a short video showing the whole setup and a first app.</p></div>""" + MOCK_CONNECT + f"""</div>
         <div class="connect">
           <details id="claude" name="assistant-setup" open><summary>Claude <span class="pill">Any plan</span></summary><p><a class="button small" href="https://claude.ai/directory/neoapps">Find NeoApps in Claude</a></p><ol><li>Open <a href="https://claude.ai/directory/neoapps">NeoApps in Claude's directory</a> (or in Claude: Settings → Connectors → Browse, and search NeoApps).</li><li>Click Connect and sign in to NeoApps.</li><li>In a new chat, turn NeoApps on from the + menu, then describe your app.</li></ol><p class="fine">On a Claude Team or Enterprise plan, an owner may need to allow NeoApps for the organization first. You can still add it yourself as a custom connector: Settings → Connectors → Add custom connector, and paste {copy_inline(CLOUD_URL)}</p>""" + yt("claude") + f"""</details>
-          <details id="chatgpt" name="assistant-setup"><summary>ChatGPT <span class="pill">Plus, Pro, Business</span></summary><ol><li>On chatgpt.com (web): Settings → Apps &amp; Connectors → Advanced settings, and turn on Developer mode. No switch? Your plan or workspace doesn't allow it yet: use Claude, or ask your admin.</li><li>Choose Create, name it NeoApps and paste {copy_inline(CLOUD_URL)}</li><li>Sign in to NeoApps when asked.</li><li>In a new chat, pick Developer mode from the + menu and select NeoApps.</li></ol>""" + yt("chatgpt") + f"""</details>
+          <details id="chatgpt" name="assistant-setup"><summary>ChatGPT <span class="pill">One click</span></summary><p><a class="button small" href="{CHATGPT_URL}">Add NeoApps to ChatGPT</a></p><ol><li>Open <a href="{CHATGPT_URL}">NeoApps in ChatGPT's plugin directory</a> (or in ChatGPT: Plugins, and search NeoApps).</li><li>Click Add, then sign up or sign in to NeoApps and click Allow.</li><li>In a chat, ask NeoApps to build your app.</li></ol><p class="fine">Can't add it? On a work account your admin may need to allow it. You can also connect it by hand: Settings → Apps &amp; Connectors → Advanced, turn on Developer mode, choose Create and paste {copy_inline(CLOUD_URL)}</p>""" + yt("chatgpt") + f"""</details>
           <details id="codex" name="assistant-setup"><summary>Codex</summary><ol><li>Run {copy_inline("codex mcp add neoapps --url " + CLOUD_URL)}</li><li>Sign in to NeoApps when asked. If it doesn't open, run {copy_inline("codex mcp login neoapps")}</li></ol></details>
           <details id="gemini" name="assistant-setup"><summary>Gemini</summary><ol><li>Open gemini.google.com: Connectors → + Custom. Paste {copy_inline(CLOUD_URL)} and leave Client ID empty.</li><li>Agree, then sign in to NeoApps and click Allow.</li><li>In a chat, type @NeoApps Cloud and describe your app.</li></ol>""" + yt("gemini") + f"""</details>
         </div>
@@ -817,7 +820,7 @@ st = section("start", "Start here", "Your first app in about 3 minutes",
           <li><strong>Ask for an app.</strong> In a new chat, turn NeoApps on from the + menu and paste this:</li>
         </ol>
         <div style="max-width:860px">{prompt_box(escape(PORTAL_PROMPT))}</div>
-        <p class="fine" style="margin-top:18px">Using ChatGPT (Plus or Pro), Gemini or Codex instead? <a class="text-link" href="get-started.html#chatgpt">ChatGPT</a> · <a class="text-link" href="get-started.html#gemini">Gemini</a> · <a class="text-link" href="get-started.html#codex">Codex</a> · <a class="text-link" href="recipes.html">More app ideas</a></p>""", first=True)
+        <p class="fine" style="margin-top:18px">Using ChatGPT, Gemini or Codex instead? <a class="text-link" href="{CHATGPT_URL}">Add to ChatGPT</a> · <a class="text-link" href="get-started.html#gemini">Gemini</a> · <a class="text-link" href="get-started.html#codex">Codex</a> · <a class="text-link" href="recipes.html">More app ideas</a></p>""", first=True)
 page("start.html", "Start · NeoApps.AI", "Build your first business app in about 3 minutes: add NeoApps to Claude, sign in, and ask for an app.", st)
 
 # ---------------------------------------------------------------- Pricing
@@ -977,8 +980,8 @@ hiw = section(None, "How it works", "From an idea to a working app, in plain wor
     KISS_CSS + STEPS3, first=True) \
 + section("connect", "Step 1", "Connect your assistant", "Do this once. Pick the assistant you already use.",
     f"""        <div class="assist">
-          <article><h3>Claude</h3><p class="fine" style="margin:0">Any plan, including free. Easiest.</p><ol><li>Open NeoApps in Claude’s directory.</li><li>Click <b>Connect</b>.</li><li>Sign up or sign in to NeoApps, then click <b>Allow</b>.</li></ol><a class="button small" href="https://claude.ai/directory/neoapps">Add to Claude</a></article>
-          <article><h3>ChatGPT</h3><p class="fine" style="margin:0">Plus or Pro, on chatgpt.com.</p><ol><li>Settings → Apps &amp; Connectors → Advanced, turn on <b>Developer mode</b>.</li><li>Create an app called NeoApps with this link: {copy_inline(CLOUD_URL)}</li><li>Sign in to NeoApps when asked.</li></ol><a class="button small secondary" href="get-started.html#chatgpt">Step-by-step with video</a></article>
+          <article><h3>Claude</h3><p class="fine" style="margin:0">Any plan, including free. One click.</p><ol><li>Open NeoApps in Claude’s directory.</li><li>Click <b>Connect</b>.</li><li>Sign up or sign in to NeoApps, then click <b>Allow</b>.</li></ol><a class="button small" href="https://claude.ai/directory/neoapps">Add to Claude</a></article>
+          <article><h3>ChatGPT</h3><p class="fine" style="margin:0">Listed in ChatGPT’s plugin directory. Easiest.</p><ol><li>Open NeoApps in ChatGPT’s plugin directory.</li><li>Click <b>Add</b>, then sign up or sign in to NeoApps and click <b>Allow</b>.</li><li>In a chat, ask NeoApps to build your app.</li></ol><a class="button small" href="{CHATGPT_URL}">Add to ChatGPT</a></article>
           <article><h3>Gemini</h3><p class="fine" style="margin:0">At gemini.google.com.</p><ol><li>Connectors → <b>+ Custom</b>.</li><li>Paste {copy_inline(CLOUD_URL)}</li><li>Sign in to NeoApps and click <b>Allow</b>.</li></ol><a class="button small secondary" href="get-started.html#gemini">Step-by-step with video</a></article>
           <article><h3>Muse</h3><p class="fine" style="margin:0">Meta’s assistant, at muse.ai.</p><ol><li>In a chat, ask Muse: <i>Add a custom connector for NeoApps at</i> {copy_inline(CLOUD_URL)}</li><li>Sign up or sign in to NeoApps, then click <b>Allow</b>.</li><li>Ask Muse to use NeoApps to build your app.</li></ol></article>
           <article><h3>Codex</h3><p class="fine" style="margin:0">One command in your terminal.</p><ol><li>Run {copy_inline("codex mcp add neoapps --url https://cloud.neoapps.ai/mcp")}</li><li>Sign in to NeoApps when asked.</li></ol><a class="button small secondary" href="get-started.html#codex">More help</a></article>
@@ -1014,6 +1017,7 @@ hiw = section(None, "How it works", "From an idea to a working app, in plain wor
         <p>Connect your assistant and describe your first app.</p>
         <div class="hero-actions">
           <a class="button" href="https://claude.ai/directory/neoapps">Add to Claude</a>
+          <a class="button" href="@@CHATGPT_URL@@">Add to ChatGPT</a>
           <a class="button secondary" href="#connect">Other assistants</a>
         </div>
       </div>
@@ -1302,6 +1306,7 @@ CTA_BLOCK = """    <section class="cta">
         <p>2 apps free, forever. No card. About 3 minutes to your first app.</p>
         <div class="hero-actions">
           <a class="button" href="https://claude.ai/directory/neoapps">Add to Claude</a>
+          <a class="button" href="@@CHATGPT_URL@@">Add to ChatGPT</a>
           <a class="button secondary" href="how-it-works.html#connect">Other assistants</a>
         </div>
       </div>
@@ -1318,7 +1323,7 @@ for c in COMPETITORS:
     body = section(None, "Compare", f"NeoApps vs {n}", c["intro"], KISS_CSS + COMPARE_CSS + choose, first=True) \
         + section("side-by-side", "", f"{n} and NeoApps, side by side", None, table + "\n" + vs_sources(c), white=True) \
         + section("different", "", "What NeoApps does differently", None, cards([
-            ("Build where you already work", "Add NeoApps to Claude in one click, or connect ChatGPT, Gemini, Muse or Codex. Describe the app in the same chat you use every day."),
+            ("Build where you already work", "Add NeoApps to Claude or ChatGPT in one click, or connect Gemini, Muse or Codex. Describe the app in the same chat you use every day."),
             ("Access rules you can see", "Before anything goes live you see who can do what. The server enforces it on every request, not just the screen."),
             ("Agents with a brake pedal", "AI agents prepare the work, like reading an invoice, and wait for an authorized person to approve it."),
          ], cls="include", grid="simple-grid")) \

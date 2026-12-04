@@ -12,6 +12,7 @@ Start with the goal, the people who use the app, and what they need to do. Show 
 
 - [How it works](https://neoapps.ai/how-it-works.html): Connect an assistant, describe the app, check the plan, publish, change it later.
 - [Add to Claude](https://claude.ai/directory/neoapps): NeoApps in Claude's connector directory (one click).
+- [Add to ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6b0db58b86148191b5df4f2601617e38): NeoApps in ChatGPT's plugin directory (one click).
 - [First app guide](https://neoapps.ai/docs.html): Walk through an example and recover from common setup and publishing issues.
 - [Connect your assistant](https://neoapps.ai/get-started.html): Choose an assistant and copy a starter prompt.
 - [App examples](https://neoapps.ai/use-cases.html#featured): Explore business workflows the generator can support.
