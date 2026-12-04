@@ -180,7 +180,14 @@ internal static class UiConfigTools
           system: import "@astryxdesign/core/astryx.css" and "@astryxdesign/theme-neutral/theme.css" once, never reset.css; wrap the
           screen in <Theme theme={neutralTheme}> from "@astryxdesign/core/theme" and "@astryxdesign/theme-neutral/built"; check props
           with `npx @astryxdesign/cli component <Name>`; don't mix Astryx and MUI controls in one screen), @phosphor-icons/react (icons),
-          react-aria-components (accessible primitives). Design rules: .agents/skills/neoapps-ui-design/SKILL.md. Data helpers from ../neoapps/api: createRecord(table, data)
+          react-aria-components (accessible primitives), Google MediaPipe on-device AI (runs in the browser, nothing uploaded; use the helpers: ../neoapps/vision:
+          useCamera(), startVision("hands"|"gestures"|"face"|"faceBoxes"|"pose"|"holistic"|"objects"|"labels"|"segment", video,
+          onResult) in an effect, drawPoints(), analyzeImage(kind, img), tapToSegment(img, x, y), imageSimilarity(a, b);
+          ../neoapps/mediapipe/text: classifyText, textSimilarity, embedText, detectLanguage; ../neoapps/mediapipe/audio:
+          listenForSounds, recordSpeech + transcribe, speak; ../neoapps/mediapipe/llm: llmSupported(), createLlm(modelUrl) (WebGPU,
+          app-served Gemma model); ../neoapps/mediapipe/retrieval: createSearch(modelUrl); ../neoapps/mediapipe/decision:
+          createDecisionMaker(modelUrl); ask before turning the camera or microphone on, store results never images or recordings,
+          no identifying people, results are suggestions a person confirms). Design rules: .agents/skills/neoapps-ui-design/SKILL.md. Data helpers from ../neoapps/api: createRecord(table, data)
           returns { document: newId, id: newId }; updateRecord(table, id, changes) keeps fields you don't send;
           listWhere(table, column, value, max?, orderBy?) returns the matching rows (e.g. every point of one walk,
           orderBy "point_number|ASC"); getRecord(table, id) returns one row. For a bulk entry grid, save the rows with startJob("data.import", {table, rows}) from

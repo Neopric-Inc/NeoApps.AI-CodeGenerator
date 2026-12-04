@@ -16,7 +16,8 @@ Start with the goal, the people who use the app, and what they need to do. Show 
 - [First app guide](https://neoapps.ai/docs.html): Walk through an example and recover from common setup and publishing issues.
 - [Connect your assistant](https://neoapps.ai/get-started.html): Choose an assistant and copy a starter prompt.
 - [App examples](https://neoapps.ai/use-cases.html#featured): Explore business workflows the generator can support.
-- [Recipes](https://neoapps.ai/recipes.html): 249 ready-made app recipes in 14 collections. Each has a prompt to copy into a connected assistant; 152 include an acceptance test.
+- [On-device AI](https://neoapps.ai/use-cases.html#on-device): Camera, voice and sound checks that run in the browser with Google MediaPipe (posture and rep counts, hands-free checklists, damage marking, photo checks, sound alerts); the app saves only the results.
+- [Recipes](https://neoapps.ai/recipes.html): 259 ready-made app recipes in 15 collections. Each has a prompt to copy into a connected assistant; 162 include an acceptance test.
 - [All recipes as plain text](https://neoapps.ai/recipes.txt): Every recipe, prompt and acceptance test in one file.
 
 ## Company and comparisons
