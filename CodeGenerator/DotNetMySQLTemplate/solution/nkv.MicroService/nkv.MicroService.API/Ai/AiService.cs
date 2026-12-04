@@ -572,6 +572,7 @@ How to answer:
                 ["enabled"] = _settings.Enabled(cfg) && RoleAllowed(u, cfg),
                 ["files"] = true,
                 ["configured"] = _settings.HasKey,
+                ["notice"] = _settings.HasKey ? _settings.Notice : null,
                 ["model"] = _settings.Model(cfg),
                 ["assistantName"] = cfg["assistantName"]?.DeepClone() ?? "Assistant",
                 ["documentTables"] = cfg["documentTables"]?.DeepClone() ?? new JsonArray(),

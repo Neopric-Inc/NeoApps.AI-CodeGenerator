@@ -5,7 +5,7 @@ import DescriptionOutlined from "@mui/icons-material/DescriptionOutlined";
 import DeleteOutline from "@mui/icons-material/DeleteOutlineOutlined";
 import FileDownloadOutlined from "@mui/icons-material/FileDownloadOutlined";
 import { useApp } from "../AppContext";
-import { AiFile, deleteFile, downloadFile, listFiles, openFile, uploadFile } from "./aiApi";
+import { AiFile, aiNotice, deleteFile, downloadFile, listFiles, openFile, uploadFile } from "./aiApi";
 
 import { t, language, tx } from "../i18n";
 import { parseApiDate } from "../format";
@@ -22,6 +22,8 @@ const STATUS: Record<string, { label: string; color: "success" | "warning" | "er
 
 /** Files attached to a record. Uploaded text is indexed so the assistant can search and cite it. */
 export const FilesPanel: React.FC<{ table: string; recordId: string; onChange?: () => void }> = ({ table, recordId, onChange }) => {
+  const [notice, setNotice] = useState<string | null>(null);
+  useEffect(() => { aiNotice().then(setNotice); }, []);
   const { can } = useApp();
   const [files, setFiles] = useState<AiFile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -81,6 +83,7 @@ export const FilesPanel: React.FC<{ table: string; recordId: string; onChange?: 
           </>
         )}
       </Box>
+      {notice && canEdit && <Alert severity="warning" sx={{ mb: 1 }}>{notice}</Alert>}
       {error && <Alert severity="warning" sx={{ mb: 1 }} onClose={() => setError(undefined)}>{error}</Alert>}
       {loading ? <CircularProgress size={20} /> : files.length === 0 ? (
         <Typography variant="body2" sx={{

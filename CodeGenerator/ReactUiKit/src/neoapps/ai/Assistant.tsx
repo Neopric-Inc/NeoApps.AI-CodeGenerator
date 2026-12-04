@@ -75,7 +75,9 @@ export const Assistant: React.FC = () => {
   const globalWorkflows = ai.workflows.filter((w) => !w.table && w.targets.every((t) => can(t, "create")));
 
   return (
-    <Box sx={{ display: "flex", gap: 2, height: { md: "calc(100vh - 112px)" }, flexDirection: { xs: "column", md: "row" } }}>
+    <>
+    {ai.notice && <Alert severity="warning" sx={{ mb: 2 }}>{ai.notice}</Alert>}
+    <Box sx={{ display: "flex", gap: 2, height: { md: ai.notice ? "calc(100vh - 180px)" : "calc(100vh - 112px)" }, flexDirection: { xs: "column", md: "row" } }}>
       <Paper variant="outlined" sx={{ width: { md: 260 }, flexShrink: 0, borderRadius: 2, display: "flex", flexDirection: "column", overflow: "hidden" }}>
         <Box sx={{ p: 1.5 }}>
           <Button fullWidth variant="contained" startIcon={<AddIcon />} onClick={() => { open(undefined); setParams({}); }}>{t("New conversation")}</Button>
@@ -183,5 +185,6 @@ export const Assistant: React.FC = () => {
         </Box>
       </Paper>
     </Box>
+    </>
   );
 };
