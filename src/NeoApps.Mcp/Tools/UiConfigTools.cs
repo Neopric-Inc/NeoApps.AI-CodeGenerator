@@ -425,6 +425,8 @@ internal static class UiConfigTools
           "ai": {
             "enabled": true,
             "model": "claude-sonnet-5-5",
+            "visionModel": "claude-sonnet-5-5",       // optional: reads scanned pages/photos. OpenAI-compatible endpoints need a
+                                                      // vision model (env AI_VISION_MODEL); NVIDIA's API defaults to nvidia/nemotron-nano-12b-v2-vl
             "assistantName": "Site Assistant",
             "instructions": "Who the users are and how to answer (domain rules, tone, what not to do).",
             "documentTables": ["documents"],          // record pages of these tables get a Files panel; uploads are indexed

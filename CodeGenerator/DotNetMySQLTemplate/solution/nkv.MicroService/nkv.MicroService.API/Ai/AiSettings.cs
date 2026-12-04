@@ -83,7 +83,16 @@ namespace nkv.MicroService.API.Ai
         /// <summary>AI_MODEL (env) wins over ui.config "model", so switching providers needs no config edit.</summary>
         public string Model(JsonObject cfg) => Env("AI_MODEL") ?? cfg["model"]?.GetValue<string>() ?? _configuration["AI:Model"] ?? "claude-sonnet-5-5";
         /// <summary>Model for reading scans and photos. AI_VISION_MODEL lets a text-only main model pair with a vision model.</summary>
-        public string VisionModel(JsonObject cfg) => Env("AI_VISION_MODEL") ?? Model(cfg);
+        /// <summary>Model that reads scanned pages and photos. OpenAI-compatible text models can't see images, so NVIDIA's hosted
+        /// API defaults to its document vision model; elsewhere set AI_VISION_MODEL (or ui.config ai.visionModel).</summary>
+        public string VisionModel(JsonObject cfg) => Env("AI_VISION_MODEL") ?? cfg["visionModel"]?.GetValue<string>()
+            ?? (IsOpenAi && IsNvidiaHosted ? "nvidia/nemotron-nano-12b-v2-vl" : Model(cfg));
+        /// <summary>Short notice shown to everyone who uses the assistant or uploads files (AI_NOTICE), e.g. that NeoApps'
+        /// demo AI runs on a third-party trial service. Set by the platform, not by the app.</summary>
+        public string Notice => Env("AI_NOTICE") is { } n ? (n.Length > 400 ? n[..400] : n) : null;
+        public bool IsNvidiaHosted => BaseUrl.Contains("api.nvidia.com", StringComparison.OrdinalIgnoreCase);
+        /// <summary>Largest image sent inline: AI_IMAGE_MAX_KB, or 175 KB for NVIDIA's hosted API (it takes up to 180 KB inline).</summary>
+        public int ImageMaxBytes => (int.TryParse(Env("AI_IMAGE_MAX_KB"), out var kb) && kb > 0 ? kb : IsOpenAi && IsNvidiaHosted ? 175 : 0) * 1024;
 
         private static void Merge(JsonObject target, JsonObject patch)
         {

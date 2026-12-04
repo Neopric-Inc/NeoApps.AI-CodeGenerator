@@ -18,6 +18,8 @@ export interface AiStatus {
   /** File uploads stay available when AI is limited to other roles (ai.roles). */
   files?: boolean;
   configured: boolean;
+  /** Platform notice about where AI requests go (e.g. NeoApps demo AI on a trial service). */
+  notice?: string | null;
   model: string;
   assistantName: string;
   documentTables: string[];
@@ -90,6 +92,10 @@ async function call<T>(method: string, path: string, body?: any, form?: FormData
 }
 
 export const aiStatus = () => call<AiStatus>("GET", "status");
+
+let noticeCache: Promise<string | null> | undefined;
+/** The platform AI notice, fetched once per page load (null when there is none or AI is off). */
+export const aiNotice = () => (noticeCache ??= aiStatus().then((s) => s.notice || null, () => null));
 
 export const ask = (question: string, conversationId?: number, table?: string, recordId?: string) =>
   call<{ conversation_id: number; answer: string; citations: Citation[]; tools: string[] }>("POST", "ask", {

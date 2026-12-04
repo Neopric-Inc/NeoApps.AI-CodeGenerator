@@ -72,7 +72,7 @@ namespace nkv.MicroService.API.Ai
             {
                 using var scope = _services.CreateScope();
                 var claude = scope.ServiceProvider.GetRequiredService<ClaudeClient>();
-                var ocr = new DocumentOcr(claude, _settings.VisionModel(_settings.Config(owner)), stop, _settings.IsOpenAi);
+                var ocr = new DocumentOcr(claude, _settings.VisionModel(_settings.Config(owner)), stop, _settings.IsOpenAi, _settings.ImageMaxBytes);
                 var result = await Task.Run(() => DocumentText.Read(path, name, (bytes, ext) => ocr.Read(bytes, ext)), stop);
                 var tenant = AiData.Cmd(c, "SELECT tenant_id FROM ai_files WHERE file_id=@id", ("@id", id)).ExecuteScalar();
                 using var tx = c.BeginTransaction();
