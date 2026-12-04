@@ -307,7 +307,7 @@ public static class DbImport
         {
             "users" or "user" => "members",
             "roles" or "role" => "member_roles",
-            _ when AppPreview.Reserved.Contains(t) => "app_" + t,
+            _ when AppPreview.Reserved.Contains(t) || AppPreview.NativeControllers.Contains(t) => "app_" + t,
             _ => t,
         };
     }

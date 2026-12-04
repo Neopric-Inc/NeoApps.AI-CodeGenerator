@@ -176,7 +176,11 @@ internal static class UiConfigTools
           @mui/x-charts (charts), react-leaflet + leaflet (maps: import { MapContainer, TileLayer, Polyline, CircleMarker,
           Popup } from "react-leaflet" and import "leaflet/dist/leaflet.css"; give MapContainer a height; use CircleMarker,
           not Marker, so no icon images are needed; tiles: url "https://tile.openstreetmap.org/{z}/{x}/{y}.png" with
-          attribution "&copy; OpenStreetMap contributors"). Data helpers from ../neoapps/api: createRecord(table, data)
+          attribution "&copy; OpenStreetMap contributors"), @astryxdesign/core + @astryxdesign/theme-neutral (Meta's Astryx design
+          system: import "@astryxdesign/core/astryx.css" and "@astryxdesign/theme-neutral/theme.css" once, never reset.css; wrap the
+          screen in <Theme theme={neutralTheme}> from "@astryxdesign/core/theme" and "@astryxdesign/theme-neutral/built"; check props
+          with `npx @astryxdesign/cli component <Name>`; don't mix Astryx and MUI controls in one screen), @phosphor-icons/react (icons),
+          react-aria-components (accessible primitives). Design rules: .agents/skills/neoapps-ui-design/SKILL.md. Data helpers from ../neoapps/api: createRecord(table, data)
           returns { document: newId, id: newId }; updateRecord(table, id, changes) keeps fields you don't send;
           listWhere(table, column, value, max?, orderBy?) returns the matching rows (e.g. every point of one walk,
           orderBy "point_number|ASC"); getRecord(table, id) returns one row. For a bulk entry grid, save the rows with startJob("data.import", {table, rows}) from
