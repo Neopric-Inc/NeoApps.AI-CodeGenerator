@@ -3,8 +3,10 @@
 Run from the repo root: python3 scripts/build_website.py
 Edit the page bodies below, then rebuild; the HTML files are what GitHub Pages serves.
 """
+import html as html_lib
 import json
 import os
+import re
 from html import escape
 from pathlib import Path
 
@@ -15,6 +17,7 @@ _RECIPES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)
 RECIPES, RECIPE_COLLECTIONS = _RECIPES["recipes"], _RECIPES["collections"]
 DEV_BUILD_INSTRUCTIONS = "Shared build instructions: Inspect the NeoApps repository, README, and relevant docs/ files if they are available; if only the hosted Cloud MCP is connected, inspect its available tools and Cloud guidance instead. Ask me focused discovery questions, then show a blueprint covering roles, data, screens, workflows, permissions, integrations, acceptance checks, and risks; wait for my approval before generating. Use the repository's supported stack and preserve existing data and migration safety when working locally. Enforce permissions in the backend, use synthetic demo data, and record important changes. Treat AI output as advisory, cite source documents for extracted facts, and require authorized human approval for consequential decisions or external actions. Do not invent platform features or integrations: mock unavailable connections and list them as follow-up work. Ask whether I want a local/self-hosted build or managed NeoApps Cloud. For local builds, build and show the app locally first. For managed deployment, guide me to add the connector https://cloud.neoapps.ai/mcp (Claude: Settings → Connectors → Add custom connector; Codex: codex mcp add neoapps --url https://cloud.neoapps.ai/mcp; ChatGPT: Settings → Apps & Connectors → Create, with Developer mode on; Gemini: Connectors → + Custom, then type @NeoApps Cloud in a chat) and create my account there, explain the US$49/month one-app and US$149/month three-app plans (hosting and database included), and wait for my approval and an active plan before publishing. Use the region the service offers (US today), verify the returned status, and share the actual app URL. Never ask me for passwords, card numbers or API keys in this chat; AI keys are added on the NeoApps AI settings page. Keep source and application definitions in my Git repository where the selected flow supports it; explain runtime model/API charges separately."
 GITHUB = "https://github.com/Neopric-Inc/NeoApps.AI-CodeGenerator"
+CHATGPT_URL = "https://chatgpt.com/plugins/plugin_asdk_app_6b0db58b86148191b5df4f2601617e38"
 
 EXTRA_CSS = """
     .dropdown { position: relative; }
@@ -109,13 +112,48 @@ FOOTER = f"""  <footer>
     <div class="wrap footer-row">
       <a class="brand" href="index.html"><span class="brand-mark">N</span>NeoApps.AI</a>
       <span>Custom software, built by your AI, owned by you.</span>
-      <div class="footer-links"><a href="how-it-works.html">How it works</a><a href="get-started.html">Assistant setup guide</a><a href="recipes.html">Recipes</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="developers.html">Developers</a><a href="about.html">About</a><a href="security.html">Security</a><a href="connector.html">Connector</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="llms.txt">For agents</a><a href="{GITHUB}">GitHub</a><a href="mailto:info@neopric.com">Contact</a></div>
+      <div class="footer-links"><a href="how-it-works.html">How it works</a><a href="get-started.html">Assistant setup guide</a><a href="recipes.html">Recipes</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="developers.html">Developers</a><a href="about.html">About</a><a href="compare.html">Compare</a><a href="security.html">Security</a><a href="connector.html">Connector</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="llms.txt">For agents</a><a href="{GITHUB}">GitHub</a><a href="mailto:info@neopric.com">Contact</a></div>
     </div>
   </footer>"""
 
 
-def page(file, title, description, body, scripts=("assets/site.js",)):
+SITE = "https://neoapps.ai/"
+PAGES = []  # every page written, for sitemap.xml
+
+
+def strip_tags(s):
+    return re.sub(r"\s+", " ", html_lib.unescape(re.sub(r"<[^>]+>", "", s))).strip()
+
+
+def faq_ld(pairs):
+    """FAQPage structured data from (question, answer-html) pairs."""
+    return {"@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": strip_tags(q), "acceptedAnswer": {"@type": "Answer", "text": strip_tags(a)}} for q, a in pairs]}
+
+
+def faq_html(pairs, style=""):
+    st = f' style="{style}"' if style else ""
+    return f'        <div class="faq"{st}>' + "".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in pairs) + "</div>"
+
+
+def page(file, title, description, body, scripts=("assets/site.js",), ld=None):
     js = "".join(f'\n  <script src="{s}"></script>' for s in scripts)
+    url = SITE if file == "index.html" else SITE + file
+    PAGES.append(url)
+    ld_html = ""
+    if ld:
+        graph = ld if isinstance(ld, list) else [ld]
+        data = json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False, indent=1).replace("</", "<\\/")
+        ld_html = f'\n  <script type="application/ld+json">\n{data}\n  </script>'
+    head_extra = f"""
+  <link rel="canonical" href="{url}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NeoApps.AI">
+  <meta property="og:title" content="{title}">
+  <meta property="og:description" content="{description}">
+  <meta property="og:url" content="{url}">
+  <meta property="og:image" content="{SITE}icon-512.png">
+  <meta name="twitter:card" content="summary">{ld_html}"""
     html = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -129,7 +167,7 @@ def page(file, title, description, body, scripts=("assets/site.js",)):
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
   <meta name="description" content="{description}">
-  <title>{title}</title>
+  <title>{title}</title>{head_extra}
   <link rel="stylesheet" href="assets/site.css">
   <style>{EXTRA_CSS}  </style>
 </head>
@@ -142,7 +180,7 @@ def page(file, title, description, body, scripts=("assets/site.js",)):
 </body>
 </html>
 """
-    (ROOT / file).write_text(html)
+    (ROOT / file).write_text(html.replace("@@CHATGPT_URL@@", CHATGPT_URL))
 
 
 def prompt_box(text, label="Copy prompt"):
@@ -389,38 +427,71 @@ KISS_CSS = """    <style>
 """
 
 STEPS3 = """        <div class="steps3">
-          <article><div class="n">1</div><h3>Connect</h3><p>Add NeoApps to the AI assistant you already use. In Claude it’s one click.</p></article>
-          <article><div class="n">2</div><h3>Describe</h3><p>Say what you need, in your own words. No forms, no code.</p><div class="say">“I run a tutoring class. I need to track students, classes and payments.”</div></article>
+          <article><div class="n">1</div><h3>Connect</h3><p>Add NeoApps to the AI assistant you already use. In Claude and ChatGPT it’s one click.</p></article>
+          <article><div class="n">2</div><h3>Describe</h3><p>Say what your team needs, in your own words. No forms, no code, no AI credits to buy.</p><div class="say">“I run an accounting firm. I need a client portal where clients upload tax documents, staff see status by role, and an AI agent pulls invoice totals for my approval.”</div></article>
           <article><div class="n">3</div><h3>Check and publish</h3><p>You see the screens before anything goes live. Say “publish” and your app gets its own link.</p></article>
         </div>
 """
 
+def vs_table(label, cols, rows, featured):
+    """Comparison table: cols = column headings after the first, rows = (row heading, [cells]); featured = index of NeoApps column."""
+    def cls(i):
+        return ' class="featured"' if i == featured else ""
+    head = "".join(f'<th scope="col"{cls(i)}>{c}</th>' for i, c in enumerate(cols))
+    body = "".join(f'<tr><th scope="row">{h}</th>' + "".join(f"<td{cls(i)}>{c}</td>" for i, c in enumerate(cells)) + "</tr>" for h, cells in rows)
+    return (f'        <div class="compare-wrap" role="region" aria-label="{label}" tabindex="0"><table class="compare">'
+            f'<thead><tr><th scope="col">What matters</th>{head}</tr></thead><tbody>{body}</tbody></table></div>')
+
+
+HOME_VS = vs_table("NeoApps compared with typical AI app builders", ["Typical AI app builders", "NeoApps"], [
+    ("Where you build", ["Their own web editor, with its own subscription", "Inside Claude, ChatGPT, Gemini, Muse or Codex, through one connector"]),
+    ("Paying for AI", ["Credits or tokens for each change you ask for", "No build credits. Your assistant does the AI work; NeoApps is a flat monthly price per number of apps"]),
+    ("Who sees what", ["Depends on the code the AI generated, and checking it is up to you", "Roles and row rules enforced by the server on every request. Clients see only their own records"]),
+    ("Your data", ["On the builder’s platform", "Locked away per app. Nobody at NeoApps can read it"]),
+    ("AI inside the app", ["Connect an AI service yourself", "Built-in agents that prepare the work and wait for a person’s OK, on your own AI key"]),
+    ("Where it runs", ["The builder’s cloud, or export the code and host it yourself", "A NeoApps link, your own cloud, or self-hosted with the open-source generator"]),
+], 1)
+
+HOME_FAQ = [
+    ("Do I need to know how to code?", "No. You talk to your assistant like you would to a person. NeoApps does the building."),
+    ("Which assistant do I need?", 'Claude or ChatGPT (one click from their directories), Gemini, Muse or Codex. <a class="text-link" href="how-it-works.html#connect">How to connect yours</a>.'),
+    ("Do I pay for AI credits?", "No. Your own assistant plan does the AI work while you build. NeoApps charges a flat monthly price by number of apps, and the first 2 apps are free. AI agents inside your app use your own AI key, billed by your AI provider."),
+    ("Will I see the app before it goes live?", "Yes. You see the screens, fields and who can do what. Nothing goes live until you say so."),
+    ("Can my app have an AI agent?", "Yes. Ask for one: it can read documents, answer questions about your data, run on a schedule and wait for a person to approve its work. It uses your own AI key."),
+    ("How is NeoApps different from Lovable, Replit, Base44 or Bolt?", 'You build inside the assistant you already use, pay a flat price instead of buying AI credits, and every app comes with server-enforced roles and agents that wait for approval. They’re a better fit for custom-designed sites and full coding. <a class="text-link" href="compare.html">See the comparisons</a>.'),
+    ("Where does my app live?", "Online, at its own link, hosted by NeoApps. Teams can also run it in their own cloud."),
+    ("What if I get stuck?", f'See the <a class="text-link" href="docs.html#troubleshooting">help page</a>, the open-source code on <a class="text-link" href="{GITHUB}">GitHub</a>, or email <a class="text-link" href="mailto:info@neopric.com">info@neopric.com</a>.'),
+]
+
 home = """    <section class="hero">
       <div class="wrap">
-""" + KISS_CSS + """        <h1>Describe an app. Get a real&nbsp;app.</h1>
-        <p class="lede">Tell your AI assistant what you need, in plain words. NeoApps builds a working web app with sign-in and puts it online for you.</p>
+""" + KISS_CSS + """        <h1>Turn Claude or ChatGPT into a business app&nbsp;builder.</h1>
+        <p class="lede">Describe your workflow in plain words. NeoApps builds a real web app with sign-in, roles, and AI agents that wait for your OK. Hosted by us, or in your own cloud.</p>
         <p class="lede" style="margin-top:12px;color:var(--ink)"><strong>Share your app as easily as a Google Doc.</strong></p>
         <div class="hero-actions">
           <a class="button" href="https://claude.ai/directory/neoapps">Add to Claude</a>
+          <a class="button" href="@@CHATGPT_URL@@">Add to ChatGPT</a>
           <a class="button secondary" href="how-it-works.html">How it works</a>
         </div>
-        <p class="fine">Free for 2 apps. No card. No coding. Also works with ChatGPT, Gemini, Muse and Codex.</p>
+        <p class="fine">Free for 2 apps. No card. Works with the Claude, ChatGPT, Gemini, Muse or Codex account you already have.</p>
         <div class="video-frame hero-video"><video id="hero-video" autoplay muted loop playsinline controls preload="metadata" poster="assets/img/neoapps-home-poster.jpg" style="object-fit:contain" aria-label="From prompt to web app: connect NeoApps to your assistant, describe a facilities inspection app, then use it on the web: a 3D model of the building, compliance reports and work orders"><source src="assets/video/neoapps-home-720.mp4" type="video/mp4" media="(max-width: 800px)"><source src="assets/video/neoapps-home.mp4" type="video/mp4"><a href="assets/video/neoapps-home.mp4">Download the video (MP4)</a></video></div>
         <script>if (matchMedia("(prefers-reduced-motion: reduce)").matches) { const v = document.getElementById("hero-video"); v.removeAttribute("autoplay"); v.pause(); }</script>
       </div>
     </section>
 """ + section("steps", "", "Three steps. That’s it.", None,
     STEPS3 + '        <p style="margin-top:20px"><a class="text-link" href="how-it-works.html">See each step, and how to connect your assistant →</a></p>') \
-+ section("examples", "", "What people build", "If you can describe it, you can build it. A few ideas:",
++ section("why", "", "Built for real operations, not just prototypes", "What changes when the app runs your business, not a demo.",
+    HOME_VS + '\n        <p style="margin-top:20px"><a class="text-link" href="compare.html">Compare NeoApps with Lovable, Replit, Base44 and Bolt →</a></p>', white=True) \
++ section("examples", "", "Operational apps, ready to adapt", "Start from " + str(len(RECIPES)) + " ready-made recipes for client portals, field operations and live data teams.",
     """        <div class="simple-grid">
-          <article><h3>Client requests</h3><p>Clients send requests. Your team replies and tracks progress.</p></article>
-          <article><h3>Bookings</h3><p>People pick a time. You see the day at a glance.</p></article>
-          <article><h3>Class and attendance</h3><p>Students, classes, who came, who paid.</p></article>
-          <article><h3>Inventory</h3><p>What you have, where it is, when to reorder.</p></article>
-          <article><h3>Inspections</h3><p>Checklists on a phone, with photos and a report.</p></article>
-          <article><h3>A small shop</h3><p>A menu or product list, orders, and card payments.</p></article>
+          <article><h3>Client portals</h3><p>Clients upload documents and track their case. Staff see only what their role allows.</p></article>
+          <article><h3>Inspections and compliance</h3><p>Checklists on a phone, with photos, timestamps and a sign-off.</p></article>
+          <article><h3>Invoice and document intake</h3><p>Drop in a bill or a form. An AI agent fills in the fields and waits for your approval.</p></article>
+          <article><h3>Bookings and dispatch</h3><p>Customers or crews book a slot. Managers see the schedule at a glance.</p></article>
+          <article><h3>Inventory and assets</h3><p>Stock and equipment, where each item is, with low-stock reminders.</p></article>
+          <article><h3>Live operations boards</h3><p>Status boards, maps and floor plans that update as your team works.</p></article>
         </div>
-        <p style="margin-top:20px"><a class="text-link" href="recipes.html">Browse """ + str(len(RECIPES)) + """ ready-made ideas →</a></p>""", white=True) \
+        <p style="margin-top:20px"><a class="text-link" href="recipes.html">Browse all """ + str(len(RECIPES)) + """ recipes →</a></p>""") \
 + section("agents", "", "Add AI agents to your app", "Ask for an agent the same way you ask for a screen. It works inside your app, with the same rules as everyone else.",
     """        <div class="simple-grid">
           <article><h3>Reads documents for you</h3><p>Drop in an invoice, a resume or a form. The agent fills in the record.</p></article>
@@ -429,7 +500,7 @@ home = """    <section class="hero">
           <article><h3>Waits for your OK</h3><p>The agent prepares the work. A person approves it before anything changes.</p></article>
         </div>
         <div class="say" style="max-width:640px;margin-top:20px">“Add an agent that reads each new invoice, fills in the vendor and amount, and waits for my approval.”</div>
-        <p class="fine" style="margin-top:12px">Agents use your own AI key, added on a NeoApps settings page, never in a chat.</p>""") \
+        <p class="fine" style="margin-top:12px">Agents use your own AI key, added on a NeoApps settings page, never in a chat.</p>""", white=True) \
 + section("safe", "", "Safe by default", "You don’t have to set any of this up. It’s built in.",
     """        <div class="simple-grid">
           <article><h3>The right people see the right things</h3><p>Customers see only their own records. Staff see what their role allows.</p></article>
@@ -437,31 +508,33 @@ home = """    <section class="hero">
           <article><h3>No passwords in chats</h3><p>Keys and passwords go on secure NeoApps pages, never into the conversation.</p></article>
           <article><h3>Change it any time</h3><p>Ask for a new field or screen. Your data stays.</p></article>
         </div>
-        <p style="margin-top:20px"><a class="text-link" href="security.html">How we keep it safe →</a> · <a class="text-link" href="about.html">Who builds NeoApps →</a></p>""", white=True) \
+        <p style="margin-top:20px"><a class="text-link" href="security.html">How we keep it safe →</a> · <a class="text-link" href="about.html">Who builds NeoApps →</a></p>""") \
 + section("price", "", "Free to start", None,
-    """        <p style="font-size:1.1rem;max-width:640px">2 apps free, forever, no card. Need more apps? <a class="text-link" href="pricing.html">See plans</a>. Selling in your app? We keep 1% of each card payment.</p>""") \
-+ section("faq", "", "Questions", None,
-    """        <div class="faq">
-          <details><summary>Do I need to know how to code?</summary><p>No. You talk to your assistant like you would to a person. NeoApps does the building.</p></details>
-          <details><summary>Which assistant do I need?</summary><p>Claude (any plan, one click), ChatGPT Plus or Pro, Gemini, Muse or Codex. <a class="text-link" href="how-it-works.html#connect">How to connect yours</a>.</p></details>
-          <details><summary>Will I see the app before it goes live?</summary><p>Yes. You see the screens, fields and who can do what. Nothing goes live until you say so.</p></details>
-          <details><summary>Can my app have an AI agent?</summary><p>Yes. Ask for one: it can read documents, answer questions about your data, run on a schedule and wait for a person to approve its work. It uses your own AI key.</p></details>
-          <details><summary>Where does my app live?</summary><p>Online, at its own link, hosted by NeoApps. Teams can also run it in their own cloud.</p></details>
-          <details><summary>What if I get stuck?</summary><p>See the <a class="text-link" href="docs.html#troubleshooting">help page</a>, or email <a class="text-link" href="mailto:info@neopric.com">info@neopric.com</a>.</p></details>
-        </div>""", white=True) + """
+    """        <p style="font-size:1.1rem;max-width:640px">2 apps free, forever. No card. Need more apps? <a class="text-link" href="pricing.html">See plans</a>.</p>""", white=True) \
++ section("faq", "", "Questions", None, faq_html(HOME_FAQ)) + """
     <section class="cta">
       <div class="wrap">
         <h2>Try it now</h2>
         <p>It takes about 3 minutes to get your first app.</p>
         <div class="hero-actions">
           <a class="button" href="https://claude.ai/directory/neoapps">Add to Claude</a>
+          <a class="button" href="@@CHATGPT_URL@@">Add to ChatGPT</a>
           <a class="button secondary" href="how-it-works.html#connect">Other assistants</a>
         </div>
       </div>
     </section>
 """
-page("index.html", "NeoApps.AI · Describe an app. Get a real app.",
-     "Tell your AI assistant what you need, in plain words. NeoApps builds a working web app with sign-in and puts it online. Free for 2 apps, no card, no coding.", home)
+ORG_LD = {"@type": "Organization", "@id": SITE + "#org", "name": "NeoApps.AI", "url": SITE, "logo": SITE + "icon-512.png",
+          "parentOrganization": {"@type": "Organization", "name": "Neopric Inc."}, "email": "info@neopric.com", "sameAs": [GITHUB, "https://claude.ai/directory/neoapps", CHATGPT_URL]}
+APP_LD = {"@type": "SoftwareApplication", "name": "NeoApps.AI", "url": SITE, "applicationCategory": "BusinessApplication", "operatingSystem": "Web",
+          "description": "Turns Claude, ChatGPT, Gemini, Muse or Codex into a business app builder: describe a workflow and get a web app with sign-in, server-enforced roles and approval-gated AI agents.",
+          "publisher": {"@id": SITE + "#org"},
+          "offers": [{"@type": "Offer", "name": "Free", "price": "0", "priceCurrency": "USD", "description": "Up to 2 apps"},
+                     {"@type": "Offer", "name": "Starter", "price": "15", "priceCurrency": "USD", "description": "Up to 3 apps, per month"},
+                     {"@type": "Offer", "name": "Business", "price": "99", "priceCurrency": "USD", "description": "Up to 30 apps, per month"}]}
+page("index.html", "NeoApps.AI · Turn Claude or ChatGPT into a business app builder",
+     "Describe your workflow in Claude, ChatGPT, Gemini, Muse or Codex. NeoApps builds a web app with sign-in, roles and AI agents that wait for your OK. Free for 2 apps, no card.",
+     home, ld=[ORG_LD, APP_LD, faq_ld(HOME_FAQ)])
 
 # ---------------------------------------------------------------- Use cases
 def starter_card(anchor, mockup, title, description, idea, href, link_label):
@@ -690,7 +763,7 @@ def yt(key, short=False):
 
 ADMIN_MESSAGE = ("Hi, could you allow the NeoApps connector for our workspace? It's a remote MCP connector at https://cloud.neoapps.ai/mcp. "
                  "In Claude Team or Enterprise: Organization settings → Connectors → Browse, find NeoApps and allow it (it's in Claude's directory: https://claude.ai/directory/neoapps). In ChatGPT Business or Enterprise: "
-                 "Workspace settings → Apps → turn on developer mode for me, or create the app and publish it to the workspace. Setup guide: https://neoapps.ai/get-started.html")
+                 "allow the NeoApps plugin from ChatGPT's plugin directory (" + CHATGPT_URL + "). Setup guide: https://neoapps.ai/get-started.html")
 
 PORTAL_PROMPT = CLOUD_PROMPT.replace("[describe your business app]", "a client portal where clients upload documents and see their own records. Staff review submissions, record approval decisions and notify the client when the status changes")
 
@@ -699,18 +772,18 @@ gs = section("connect", "", "Plan your first app with NeoApps", "Connect the ass
           <h2>Which assistant can I use?</h2>
           <ul class="which-list">
             <li><strong>Claude</strong> on any plan: NeoApps is in <a href="https://claude.ai/directory/neoapps">Claude's connector directory</a>, so you connect it in a click. <span class="pill">Easiest</span></li>
-            <li><strong>ChatGPT</strong> Plus or Pro, on the web. On the free plan the setting isn't there. On Business or Enterprise, an admin turns it on.</li>
+            <li><strong>ChatGPT</strong>: NeoApps is in <a href="{CHATGPT_URL}">ChatGPT's plugin directory</a>, so you add it in a click. On Business or Enterprise, an admin may need to allow it. <span class="pill">Easiest</span></li>
             <li><strong>Codex</strong>: one command in your terminal.</li>
             <li><strong>Gemini</strong> at gemini.google.com.</li>
           </ul>
-          <p class="fine">On a work account? Claude Team or Enterprise and ChatGPT Business need an admin to allow custom connectors first.</p>
+          <p class="fine">On a work account? Claude Team or Enterprise and ChatGPT Business or Enterprise may need an admin to allow NeoApps first.</p>
           <details class="admin-msg"><summary>Copy a message for your admin</summary>{prompt_box(escape(ADMIN_MESSAGE), "Copy message")}</details>
           <p class="fine">You'll also need a free NeoApps account. Connecting opens NeoApps Cloud so you can sign up or sign in. <a class="text-link" href="pricing.html#faq">Plan details</a>.</p>
         </div>
         <div class="connect-visual"><div class="connect-copy"><h2>Connect your assistant</h2><p>Pick yours. Each one has a short video showing the whole setup and a first app.</p></div>""" + MOCK_CONNECT + f"""</div>
         <div class="connect">
           <details id="claude" name="assistant-setup" open><summary>Claude <span class="pill">Any plan</span></summary><p><a class="button small" href="https://claude.ai/directory/neoapps">Find NeoApps in Claude</a></p><ol><li>Open <a href="https://claude.ai/directory/neoapps">NeoApps in Claude's directory</a> (or in Claude: Settings → Connectors → Browse, and search NeoApps).</li><li>Click Connect and sign in to NeoApps.</li><li>In a new chat, turn NeoApps on from the + menu, then describe your app.</li></ol><p class="fine">On a Claude Team or Enterprise plan, an owner may need to allow NeoApps for the organization first. You can still add it yourself as a custom connector: Settings → Connectors → Add custom connector, and paste {copy_inline(CLOUD_URL)}</p>""" + yt("claude") + f"""</details>
-          <details id="chatgpt" name="assistant-setup"><summary>ChatGPT <span class="pill">Plus, Pro, Business</span></summary><ol><li>On chatgpt.com (web): Settings → Apps &amp; Connectors → Advanced settings, and turn on Developer mode. No switch? Your plan or workspace doesn't allow it yet: use Claude, or ask your admin.</li><li>Choose Create, name it NeoApps and paste {copy_inline(CLOUD_URL)}</li><li>Sign in to NeoApps when asked.</li><li>In a new chat, pick Developer mode from the + menu and select NeoApps.</li></ol>""" + yt("chatgpt") + f"""</details>
+          <details id="chatgpt" name="assistant-setup"><summary>ChatGPT <span class="pill">One click</span></summary><p><a class="button small" href="{CHATGPT_URL}">Add NeoApps to ChatGPT</a></p><ol><li>Open <a href="{CHATGPT_URL}">NeoApps in ChatGPT's plugin directory</a> (or in ChatGPT: Plugins, and search NeoApps).</li><li>Click Add, then sign up or sign in to NeoApps and click Allow.</li><li>In a chat, ask NeoApps to build your app.</li></ol><p class="fine">Can't add it? On a work account your admin may need to allow it. You can also connect it by hand: Settings → Apps &amp; Connectors → Advanced, turn on Developer mode, choose Create and paste {copy_inline(CLOUD_URL)}</p>""" + yt("chatgpt") + f"""</details>
           <details id="codex" name="assistant-setup"><summary>Codex</summary><ol><li>Run {copy_inline("codex mcp add neoapps --url " + CLOUD_URL)}</li><li>Sign in to NeoApps when asked. If it doesn't open, run {copy_inline("codex mcp login neoapps")}</li></ol></details>
           <details id="gemini" name="assistant-setup"><summary>Gemini</summary><ol><li>Open gemini.google.com: Connectors → + Custom. Paste {copy_inline(CLOUD_URL)} and leave Client ID empty.</li><li>Agree, then sign in to NeoApps and click Allow.</li><li>In a chat, type @NeoApps Cloud and describe your app.</li></ol>""" + yt("gemini") + f"""</details>
         </div>
@@ -747,10 +820,31 @@ st = section("start", "Start here", "Your first app in about 3 minutes",
           <li><strong>Ask for an app.</strong> In a new chat, turn NeoApps on from the + menu and paste this:</li>
         </ol>
         <div style="max-width:860px">{prompt_box(escape(PORTAL_PROMPT))}</div>
-        <p class="fine" style="margin-top:18px">Using ChatGPT (Plus or Pro), Gemini or Codex instead? <a class="text-link" href="get-started.html#chatgpt">ChatGPT</a> · <a class="text-link" href="get-started.html#gemini">Gemini</a> · <a class="text-link" href="get-started.html#codex">Codex</a> · <a class="text-link" href="recipes.html">More app ideas</a></p>""", first=True)
+        <p class="fine" style="margin-top:18px">Using ChatGPT, Gemini or Codex instead? <a class="text-link" href="{CHATGPT_URL}">Add to ChatGPT</a> · <a class="text-link" href="get-started.html#gemini">Gemini</a> · <a class="text-link" href="get-started.html#codex">Codex</a> · <a class="text-link" href="recipes.html">More app ideas</a></p>""", first=True)
 page("start.html", "Start · NeoApps.AI", "Build your first business app in about 3 minutes: add NeoApps to Claude, sign in, and ask for an app.", st)
 
 # ---------------------------------------------------------------- Pricing
+PRICING_FAQ = [
+        ("What do I get for free?", "Confirm your email and build up to 2 apps, each with its own live link. No card and no end date."),
+        ("What if I need more apps?", "Choose Starter (3 apps, US$15/month) or Business (30 apps, US$99/month). Your apps and data stay as they are."),
+        ("Do you take a cut when I sell?", "Only if your customers pay through your app: we keep 1% of each payment, on top of Stripe\'s own fee. Selling nothing costs nothing extra."),
+        ("Do I need to code?", "No. You describe your business in Claude, ChatGPT, Codex or Gemini. You review a preview and approve it."),
+        ("Is it a prototype or a real app?", "A real app: sign-in, roles, data rules enforced on the server, and an audit trail. Teams run their business on it."),
+        ("How do I get a live link?", 'Approve your preview, then ask your assistant to publish it to NeoApps Cloud. Once the app is live, open the link from your assistant. <a class="text-link" href="get-started.html">See the first-app steps</a>.'),
+        ("Do I lose data when I change the app?", "No. Ask your assistant for the change and your data stays. If a change would delete something, you're asked first."),
+        ("Who sees what?", "You decide by role. Customers can see only their own records. The server enforces it, not just the screen."),
+        ("Where is my data?", 'NeoApps Cloud uses Microsoft Azure and encrypts data in transit and at rest. If your organization needs a specific region, <a class="text-link" href="mailto:info@neopric.com?subject=NeoApps%20hosting%20region">ask about hosting options</a> before publishing.'),
+        ("What controls can my team review?", 'NeoApps offers server-enforced role permissions, an audit trail and encryption. <a class="text-link" href="security.html">Review the security controls</a> alongside your organization’s requirements.'),
+        ("Does AI train on my data?", "No. AI is off until you turn it on. Then it runs on your own AI provider and key, under your provider's terms. We never train on your data."),
+        ("What does AI cost?", "Nothing from us. There are no build credits: your own assistant plan does the AI work while you build. AI features inside an app use your own key, and your AI provider bills you for that usage."),
+        ("Who owns my data?", "You do. Want everything in your own hands? Build and run the app on your own machine. It's open source: the code, data and servers are all yours."),
+        ("Can you deploy it in our cloud?", "Yes. We set it up in your own Azure, AWS or Google Cloud account, inside the security and compliance controls you already have, and hand it over. One-time service, starting at US$10,000. <a class=\"text-link\" href=\"mailto:info@neopric.com?subject=NeoApps%20deploy%20in%20our%20cloud\">Contact us</a>"),
+        ("Can I bring my spreadsheet?", "Yes. Give it to your assistant and it loads the rows when it builds your app."),
+        ("Does it work on phones?", "Yes. Open the app's link and tap Add to Home Screen. On desktop, click Install."),
+        ("Can I use my own domain?", "Not yet. Your app gets a neoapps.ai address for now."),
+        ("What can't it do?", "It's for business records and workflows. It isn't for games, design tools or heavy number-crunching."),
+        ("What if I cancel?", "Your apps stay available for 30 days so you can take your data with you. Then they're closed."),
+]
 pr = section("plans", "Pricing", "Choose where your app runs.", "Use NeoApps Cloud for managed hosting, run the open-source generator yourself, or have NeoApps set it up in your own cloud.",
     """        <div class="paths">
           <article class="path-card"><div class="path-label">NeoApps Cloud</div><h3>Free</h3><div class="price">US$0</div><p>Up to 2 apps, each with its own live link, database and sign-in. No card, no end date.</p><a class="button secondary" href="https://cloud.neoapps.ai/signup">Start free</a></article>
@@ -769,29 +863,8 @@ pr = section("plans", "Pricing", "Choose where your app runs.", "Use NeoApps Clo
     '<li><b>One team, one workflow.</b> Replace a spreadsheet in a day.</li>'
     '<li><b>Invite the team.</b> Set who sees and changes what.</li>'
     '<li><b>Add the next workflow</b> once the first one sticks.</li></ol>') \
-+ section("faq", "FAQ", "Questions people ask.", None, '        <div class="faq" style="max-width:820px">' + "".join(
-    f"<details><summary>{q}</summary><p>{a}</p></details>" for q, a in [
-        ("What do I get for free?", "Confirm your email and build up to 2 apps, each with its own live link. No card and no end date."),
-        ("What if I need more apps?", "Choose Starter (3 apps, US$15/month) or Business (30 apps, US$99/month). Your apps and data stay as they are."),
-        ("Do you take a cut when I sell?", "Only if your customers pay through your app: we keep 1% of each payment, on top of Stripe\'s own fee. Selling nothing costs nothing extra."),
-        ("Do I need to code?", "No. You describe your business in Claude, ChatGPT, Codex or Gemini. You review a preview and approve it."),
-        ("Is it a prototype or a real app?", "A real app: sign-in, roles, data rules enforced on the server, and an audit trail. Teams run their business on it."),
-        ("How do I get a live link?", 'Approve your preview, then ask your assistant to publish it to NeoApps Cloud. Once the app is live, open the link from your assistant. <a class="text-link" href="get-started.html">See the first-app steps</a>.'),
-        ("Do I lose data when I change the app?", "No. Ask your assistant for the change and your data stays. If a change would delete something, you're asked first."),
-        ("Who sees what?", "You decide by role. Customers can see only their own records. The server enforces it, not just the screen."),
-        ("Where is my data?", 'NeoApps Cloud uses Microsoft Azure and encrypts data in transit and at rest. If your organization needs a specific region, <a class="text-link" href="mailto:info@neopric.com?subject=NeoApps%20hosting%20region">ask about hosting options</a> before publishing.'),
-        ("What controls can my team review?", 'NeoApps offers server-enforced role permissions, an audit trail and encryption. <a class="text-link" href="security.html">Review the security controls</a> alongside your organization’s requirements.'),
-        ("Does AI train on my data?", "No. AI is off until you turn it on. Then it runs on your own AI provider and key, under your provider's terms. We never train on your data."),
-        ("What does AI cost?", "Nothing from us. You pay your AI provider for what you use."),
-        ("Who owns my data?", "You do. Want everything in your own hands? Build and run the app on your own machine. It's open source: the code, data and servers are all yours."),
-        ("Can you deploy it in our cloud?", "Yes. We set it up in your own Azure, AWS or Google Cloud account, inside the security and compliance controls you already have, and hand it over. One-time service, starting at US$10,000. <a class=\"text-link\" href=\"mailto:info@neopric.com?subject=NeoApps%20deploy%20in%20our%20cloud\">Contact us</a>"),
-        ("Can I bring my spreadsheet?", "Yes. Give it to your assistant and it loads the rows when it builds your app."),
-        ("Does it work on phones?", "Yes. Open the app's link and tap Add to Home Screen. On desktop, click Install."),
-        ("Can I use my own domain?", "Not yet. Your app gets a neoapps.ai address for now."),
-        ("What can't it do?", "It's for business records and workflows. It isn't for games, design tools or heavy number-crunching."),
-        ("What if I cancel?", "Your apps stay available for 30 days so you can take your data with you. Then they're closed."),
-    ]) + "</div>")
-page("pricing.html", "Pricing · NeoApps.AI", "NeoApps Cloud: free for up to 2 apps, no card. Starter US$15/month for 3 apps, Business US$99/month for 30. If you sell in your app, we keep 1% of each payment. Free and open source to self-host.", pr)
++ section("faq", "FAQ", "Questions people ask.", None, faq_html(PRICING_FAQ, "max-width:820px"))
+page("pricing.html", "Pricing · NeoApps.AI", "NeoApps Cloud: free for up to 2 apps, no card. Starter US$15/month for 3 apps, Business US$99/month for 30. If you sell in your app, we keep 1% of each payment. Free and open source to self-host.", pr, ld=faq_ld(PRICING_FAQ))
 
 # ---------------------------------------------------------------- Developers
 INSTALL_COMMAND = "curl -fsSL https://raw.githubusercontent.com/Neopric-Inc/NeoApps.AI-CodeGenerator/main/install.sh | bash"
@@ -899,15 +972,16 @@ page("developers.html", "Developers · NeoApps.AI",
 
 
 # ---------------------------------------------------------------- How it works
-TUTOR_PROMPT = ("Use NeoApps to build an app for my tutoring class. I need to keep track of students, classes and payments. "
-                "Parents should only see their own child. Show me the plan before you publish.")
+TUTOR_PROMPT = ("Use NeoApps to build a client portal for my accounting firm. Clients upload tax documents and see only their own files and status. "
+                "Staff see the clients assigned to them. An AI agent reads each uploaded invoice, fills in the vendor and total, and waits for my approval. "
+                "Show me the plan before you publish.")
 hiw = section(None, "How it works", "From an idea to a working app, in plain words.",
     "You talk. Your AI assistant asks questions and writes the plan. NeoApps builds the app, puts it online and keeps it safe.",
     KISS_CSS + STEPS3, first=True) \
 + section("connect", "Step 1", "Connect your assistant", "Do this once. Pick the assistant you already use.",
     f"""        <div class="assist">
-          <article><h3>Claude</h3><p class="fine" style="margin:0">Any plan, including free. Easiest.</p><ol><li>Open NeoApps in Claude’s directory.</li><li>Click <b>Connect</b>.</li><li>Sign up or sign in to NeoApps, then click <b>Allow</b>.</li></ol><a class="button small" href="https://claude.ai/directory/neoapps">Add to Claude</a></article>
-          <article><h3>ChatGPT</h3><p class="fine" style="margin:0">Plus or Pro, on chatgpt.com.</p><ol><li>Settings → Apps &amp; Connectors → Advanced, turn on <b>Developer mode</b>.</li><li>Create an app called NeoApps with this link: {copy_inline(CLOUD_URL)}</li><li>Sign in to NeoApps when asked.</li></ol><a class="button small secondary" href="get-started.html#chatgpt">Step-by-step with video</a></article>
+          <article><h3>Claude</h3><p class="fine" style="margin:0">Any plan, including free. One click.</p><ol><li>Open NeoApps in Claude’s directory.</li><li>Click <b>Connect</b>.</li><li>Sign up or sign in to NeoApps, then click <b>Allow</b>.</li></ol><a class="button small" href="https://claude.ai/directory/neoapps">Add to Claude</a></article>
+          <article><h3>ChatGPT</h3><p class="fine" style="margin:0">Listed in ChatGPT’s plugin directory. Easiest.</p><ol><li>Open NeoApps in ChatGPT’s plugin directory.</li><li>Click <b>Add</b>, then sign up or sign in to NeoApps and click <b>Allow</b>.</li><li>In a chat, ask NeoApps to build your app.</li></ol><a class="button small" href="{CHATGPT_URL}">Add to ChatGPT</a></article>
           <article><h3>Gemini</h3><p class="fine" style="margin:0">At gemini.google.com.</p><ol><li>Connectors → <b>+ Custom</b>.</li><li>Paste {copy_inline(CLOUD_URL)}</li><li>Sign in to NeoApps and click <b>Allow</b>.</li></ol><a class="button small secondary" href="get-started.html#gemini">Step-by-step with video</a></article>
           <article><h3>Muse</h3><p class="fine" style="margin:0">Meta’s assistant, at muse.ai.</p><ol><li>In a chat, ask Muse: <i>Add a custom connector for NeoApps at</i> {copy_inline(CLOUD_URL)}</li><li>Sign up or sign in to NeoApps, then click <b>Allow</b>.</li><li>Ask Muse to use NeoApps to build your app.</li></ol></article>
           <article><h3>Codex</h3><p class="fine" style="margin:0">One command in your terminal.</p><ol><li>Run {copy_inline("codex mcp add neoapps --url https://cloud.neoapps.ai/mcp")}</li><li>Sign in to NeoApps when asked.</li></ol><a class="button small secondary" href="get-started.html#codex">More help</a></article>
@@ -918,11 +992,11 @@ hiw = section(None, "How it works", "From an idea to a working app, in plain wor
     '        <p class="fine" style="margin-top:12px">Not sure what to build? <a class="text-link" href="recipes.html">Pick a ready-made idea</a>.</p>') \
 + section("check", "Step 3", "Check the plan", "Before anything goes live, you see a simple preview.",
     """        <div class="simple-grid">
-          <article><h3>The screens</h3><p>Lists and forms, like Students, Classes and Payments.</p></article>
-          <article><h3>The fields</h3><p>What each record keeps: name, phone, date, amount.</p></article>
-          <article><h3>Who can do what</h3><p>Teachers edit. Parents only see their own child.</p></article>
+          <article><h3>The screens</h3><p>Lists and forms, like Clients, Documents and Invoices.</p></article>
+          <article><h3>The fields</h3><p>What each record keeps: name, tax year, status, total.</p></article>
+          <article><h3>Who can do what</h3><p>Staff review their clients. Each client sees only their own files.</p></article>
         </div>
-        <p style="margin-top:16px">Want a change? Just say it: <span class="say" style="display:inline-block;margin:0">“Add a phone number for parents.”</span></p>""", white=True) \
+        <p style="margin-top:16px">Want a change? Just say it: <span class="say" style="display:inline-block;margin:0">“Add a due date to each document request.”</span></p>""", white=True) \
 + section("publish", "Step 4", "Publish and share", None,
     """        <div class="simple-grid">
           <article><h3>Say “publish”</h3><p>In a few minutes your app is online with its own link.</p></article>
@@ -930,7 +1004,7 @@ hiw = section(None, "How it works", "From an idea to a working app, in plain wor
           <article><h3>Invite people</h3><p>Send invite links from the app. Each person gets the role you choose.</p></article>
         </div>""") \
 + section("change", "Step 5", "Change it any time", "Ask your assistant, the same way you started. Your data is kept.",
-    '        <div class="say" style="max-width:640px">“Add a monthly report of unpaid fees to the dashboard, then publish it.”</div>\n        <div class="say" style="max-width:640px;margin-top:12px">“Add an AI agent that emails parents a reminder when a fee is overdue.”</div>', white=True) \
+    '        <div class="say" style="max-width:640px">“Add a dashboard count of documents still waiting for review, then publish it.”</div>\n        <div class="say" style="max-width:640px;margin-top:12px">“Every Monday, remind clients who still owe documents.”</div>', white=True) \
 + section("who-does-what", "", "Who does what", None,
     """        <div class="two-col">
           <article><h3>Your AI assistant</h3><ul><li>Listens and asks questions</li><li>Writes the plan for your app</li><li>Shows you the preview</li></ul></article>
@@ -943,6 +1017,7 @@ hiw = section(None, "How it works", "From an idea to a working app, in plain wor
         <p>Connect your assistant and describe your first app.</p>
         <div class="hero-actions">
           <a class="button" href="https://claude.ai/directory/neoapps">Add to Claude</a>
+          <a class="button" href="@@CHATGPT_URL@@">Add to ChatGPT</a>
           <a class="button secondary" href="#connect">Other assistants</a>
         </div>
       </div>
@@ -1120,6 +1195,160 @@ about = f"""    <section class="section" style="padding-top:0">
 """
 page("about.html", "About · NeoApps.AI", "The engineering team behind NeoApps.AI and how we build: security designed in, privacy by default, nobody at NeoApps can read your data.", about)
 
+# ---------------------------------------------------------------- Compare (hub + one page per alternative)
+# Facts about other products come from their own pricing pages and docs, read on COMPARE_CHECKED. Keep them neutral and
+# dated, link every source, and re-check before changing a row. Never state figures we can't link to.
+COMPARE_CHECKED = "3 December 2026"
+COMPARE_ROWS = ["Where you build", "How you pay for AI", "Database and hosting", "Who sees what", "AI inside your app", "Your code and data", "Best for"]
+NEO_VS = [
+    "Inside Claude, ChatGPT, Gemini, Muse or Codex, through one connector. No new editor to learn.",
+    "No build credits. Your own assistant plan does the AI work. NeoApps is a flat price by number of apps: free for 2, US$15/month for 3, US$99/month for 30.",
+    "Included: sign-in, database and hosting on Microsoft Azure, with backups on paid plans. Or run it in your own cloud.",
+    "Roles and row rules are part of the app plan and enforced by the server on every request (for example, clients see only their own records). Nobody at NeoApps can read your data.",
+    "Built-in agents that read documents, answer questions about your data or run on a schedule, and wait for a person’s approval. They use your own AI key.",
+    "The app plan rebuilds the app with the open-source generator, which you can run yourself. Export any list to CSV. Changes keep your data, and you’re asked before anything would be deleted.",
+    "Client portals, approvals, inspections, document intake and internal operations.",
+]
+COMPETITORS = [
+    {"slug": "lovable", "name": "Lovable",
+     "intro": "Lovable is an AI app builder with its own web editor, a built-in backend and Git sync. NeoApps works inside the assistant you already use and focuses on business workflows with server-enforced roles.",
+     "cells": [
+         "Lovable’s own web editor, by chatting with Lovable.",
+         "One credit balance covers building, chatting, hosting on Lovable Cloud and AI features in your app. Paid plans start at US$25/month.",
+         "Built-in backend (Lovable Cloud) by default, or connect your own Supabase project.",
+         "Set up in the generated app and its backend. Lovable’s security center helps review them on some plans.",
+         "AI features in your app draw on your Lovable credit balance.",
+         "Two-way sync with GitHub, GitLab or Bitbucket. Download the code on paid plans.",
+         "Custom-designed web apps and product prototypes, with code your developers keep in Git.",
+     ],
+     "choose_them": ["You want pixel-level control of the look and feel.", "Your developers will take the code into their own Git workflow.", "You’re building a marketing site or a consumer product."],
+     "sources": [("Lovable pricing", "https://lovable.dev/pricing"), ("Lovable plans and credits", "https://docs.lovable.dev/introduction/plans-and-credits"),
+                 ("Lovable Git sync", "https://docs.lovable.dev/integrations/git-sync-overview"), ("Lovable and Supabase", "https://docs.lovable.dev/integrations/supabase")]},
+    {"slug": "replit", "name": "Replit",
+     "intro": "Replit is a cloud coding workspace with an AI agent, a full editor, shell and packages. NeoApps is for teams who want a business app without touching code or servers.",
+     "cells": [
+         "Replit’s browser workspace: Agent plus a code editor, shell and packages.",
+         "A subscription plus Agent work priced by effort: bigger requests cost more. Replit asks before paid work starts.",
+         "Separate development and production PostgreSQL databases. Production database and hosting usage are billed by use.",
+         "Written into the app’s code, by Agent or by you.",
+         "Any AI service your code calls, which you set up.",
+         "The full source is in your workspace, in any language Replit supports.",
+         "Developers and technical builders who want a full coding environment.",
+     ],
+     "choose_them": ["You or your team write and maintain code.", "You need a specific language, package or server setup.", "You want a terminal and full control of the runtime."],
+     "sources": [("Replit AI billing", "https://docs.replit.com/billing/ai-billing"), ("Replit production databases", "https://docs.replit.com/features/data-and-storage/production-databases"),
+                 ("Replit pricing", "https://replit.com/pricing")]},
+    {"slug": "base44", "name": "Base44",
+     "intro": "Base44 is an all-in-one AI app builder, owned by Wix since June 2025 and run as a separate product. NeoApps works inside your assistant and can also run in your own cloud.",
+     "cells": [
+         "Base44’s own web builder.",
+         "Plans with monthly message credits for building and integration credits for your app’s AI and integrations.",
+         "A managed backend on Base44: database, sign-in and hosting included.",
+         "Set with Base44’s app and table permissions.",
+         "Integrations and AI features use integration credits.",
+         "Export the code as a ZIP or sync it with GitHub on higher plans. The managed backend runs on Base44.",
+         "Fast all-in-one apps when you’re happy to stay on one platform.",
+     ],
+     "choose_them": ["You want everything in one hosted builder.", "You don’t need to run the app in your own cloud.", "You already use Wix and like its tools."],
+     "sources": [("Base44 billing and plans", "https://docs.base44.com/Account-and-billing/Billing-and-plans"), ("Base44 credits explained", "https://base44.com/guides/how-much-does-base44-cost"),
+                 ("Base44 developer tools and export", "https://docs.base44.com/documentation/building-your-app/developer-tools"),
+                 ("Wix announcement (June 2025)", "https://www.wix.com/press-room/home/post/wix-further-expands-into-vibe-coding-with-acquisition-of-base44-a-hyper-growth-startup-that-simplif")]},
+    {"slug": "bolt", "name": "Bolt",
+     "intro": "Bolt (bolt.new, by StackBlitz) builds web apps in an in-browser editor, with Bolt Cloud for hosting and databases. NeoApps works inside your assistant and focuses on business workflows.",
+     "cells": [
+         "Bolt’s in-browser editor, with a code view.",
+         "Tokens. Free includes 1M a month with a daily limit; Pro is US$25/month for 10M with rollover.",
+         "Bolt Cloud: hosting on a .bolt.host address and built-in databases, or connect Supabase. Custom domains on paid plans.",
+         "Written into the app’s code and database rules; Bolt offers a security check you can run.",
+         "Any AI service your code calls, which you set up.",
+         "Two-way GitHub sync. Publish with Bolt hosting, Netlify or another host.",
+         "Developers prototyping custom front ends who want to see and edit the code.",
+     ],
+     "choose_them": ["You want to see and edit the generated code as you go.", "You’re building a custom front end or a website.", "You’re happy to manage database rules yourself."],
+     "sources": [("Bolt pricing", "https://bolt.new/pricing"), ("Bolt Cloud and databases", "https://support.bolt.new/building/intro-bolt"),
+                 ("Bolt GitHub integration", "https://support.bolt.new/integrations/git"), ("Bolt project security", "https://support.bolt.new/building/security")]},
+]
+CHOOSE_NEO = ["You want to build from the assistant you already use.", "You need roles, client-only views and an audit trail from day one.",
+              "You want agents that wait for a person’s approval.", "You want a flat price, not a credit meter."]
+COMPARE_CSS = """    <style>
+      .vs-choose { display:grid; grid-template-columns: 1fr 1fr; gap:16px; }
+      .vs-choose article { border:1px solid var(--line); border-radius:14px; padding:24px; background: var(--paper); }
+      .vs-choose article.neo { border-color: var(--accent); }
+      .vs-choose h3 { margin:0 0 10px; }
+      .vs-choose ul { margin:0; padding-left:18px; color: var(--muted); line-height:1.7; }
+      .vs-sources { color: var(--muted); font-size:.92rem; }
+      .vs-sources a { color: var(--muted); }
+      @media (max-width: 860px) { .vs-choose { grid-template-columns: 1fr; } }
+    </style>
+"""
+
+
+def vs_faq(c):
+    n = c["name"]
+    return [
+        (f"Is NeoApps a {n} alternative?", f"For business apps, yes. Both turn a description into a working app. {n} gives you its own editor and the generated code; NeoApps works inside Claude, ChatGPT, Gemini, Muse or Codex and gives every app server-enforced roles and approval-gated AI agents."),
+        (f"Is NeoApps cheaper than {n}?", f"It depends on how you build. NeoApps has no build credits: your assistant plan does the AI work and NeoApps charges a flat price by number of apps (free for 2). {n}’s current prices are on its own pricing page."),
+        ("Can I move an existing app to NeoApps?", 'Yes, if it has a database. NeoApps can read an existing MySQL, PostgreSQL, SQL Server or SQLite database and build an app on it. <a class="text-link" href="developers.html">See the developer guide</a>.'),
+        ("Is my data safe on NeoApps?", 'Each app keeps its own data and keys locked away. Nobody at NeoApps can read them, and every database sign-in is logged. <a class="text-link" href="security.html">How we keep it safe</a>.'),
+    ]
+
+
+def vs_sources(c):
+    links = " · ".join(f'<a href="{u}" rel="nofollow noopener">{t}</a>' for t, u in c["sources"])
+    return (f'        <p class="vs-sources" style="margin-top:14px">Facts about {c["name"]} come from its own pricing page and docs, checked on {COMPARE_CHECKED}. '
+            f'Plans change, so check their site for current details. Sources: {links}. Spot something out of date? '
+            f'<a href="mailto:info@neopric.com?subject=Comparison%20correction">Tell us</a> and we’ll fix it.</p>')
+
+
+CTA_BLOCK = """    <section class="cta">
+      <div class="wrap">
+        <h2>Try it on your own workflow</h2>
+        <p>2 apps free, forever. No card. About 3 minutes to your first app.</p>
+        <div class="hero-actions">
+          <a class="button" href="https://claude.ai/directory/neoapps">Add to Claude</a>
+          <a class="button" href="@@CHATGPT_URL@@">Add to ChatGPT</a>
+          <a class="button secondary" href="how-it-works.html#connect">Other assistants</a>
+        </div>
+      </div>
+    </section>
+"""
+
+for c in COMPETITORS:
+    n = c["name"]
+    table = vs_table(f"NeoApps compared with {n}", [n, "NeoApps"], [(r, [a, b]) for r, a, b in zip(COMPARE_ROWS, c["cells"], NEO_VS)], 1)
+    choose = ('        <div class="vs-choose">'
+              f'<article><h3>Choose {n} if</h3><ul>' + "".join(f"<li>{x}</li>" for x in c["choose_them"]) + "</ul></article>"
+              '<article class="neo"><h3>Choose NeoApps if</h3><ul>' + "".join(f"<li>{x}</li>" for x in CHOOSE_NEO) + "</ul></article></div>")
+    faq = vs_faq(c)
+    body = section(None, "Compare", f"NeoApps vs {n}", c["intro"], KISS_CSS + COMPARE_CSS + choose, first=True) \
+        + section("side-by-side", "", f"{n} and NeoApps, side by side", None, table + "\n" + vs_sources(c), white=True) \
+        + section("different", "", "What NeoApps does differently", None, cards([
+            ("Build where you already work", "Add NeoApps to Claude or ChatGPT in one click, or connect Gemini, Muse or Codex. Describe the app in the same chat you use every day."),
+            ("Access rules you can see", "Before anything goes live you see who can do what. The server enforces it on every request, not just the screen."),
+            ("Agents with a brake pedal", "AI agents prepare the work, like reading an invoice, and wait for an authorized person to approve it."),
+         ], cls="include", grid="simple-grid")) \
+        + section("faq", "", "Questions", None, faq_html(faq, "max-width:820px"), white=True) \
+        + '        <div class="wrap" style="padding:8px 0 0"><p><a class="text-link" href="compare.html">All comparisons →</a></p></div>\n' \
+        + CTA_BLOCK
+    page(f"vs-{c['slug']}.html", f"NeoApps vs {n}: an AI app builder for business workflows · NeoApps.AI",
+         f"NeoApps vs {n}, compared side by side: where you build, how you pay for AI, hosting, access rules, AI agents and code ownership. Sources checked {COMPARE_CHECKED}.",
+         body, ld=faq_ld(faq))
+
+HUB_ROWS = ["Where you build", "How you pay for AI", "Your code and data"]
+hub_table = vs_table("NeoApps compared with Lovable, Replit, Base44 and Bolt", ["NeoApps"] + [c["name"] for c in COMPETITORS],
+    [(r, [NEO_VS[COMPARE_ROWS.index(r)]] + [c["cells"][COMPARE_ROWS.index(r)] for c in COMPETITORS]) for r in HUB_ROWS], 0)
+HUB_FAQ = [
+    ("What is NeoApps?", "NeoApps turns Claude, ChatGPT, Gemini, Muse or Codex into a business app builder. You describe a workflow in plain words; NeoApps builds a web app with sign-in, server-enforced roles and AI agents that wait for approval, and hosts it or runs it in your own cloud."),
+    ("How is NeoApps different from other AI app builders?", "You build inside the assistant you already use instead of a separate editor, there are no build credits, and every app gets access rules enforced by the server and agents that need a person’s approval."),
+    ("When is another builder a better fit?", "When you want pixel-level design control, a marketing site, or full access to write and run your own code. NeoApps is built for business records and workflows."),
+]
+hub = section(None, "Compare", "How NeoApps compares", "NeoApps is for business apps built from the assistant you already use. Here’s how it differs from popular AI app builders, with sources for every claim.",
+    KISS_CSS + COMPARE_CSS + cards([(f'<a class="text-link" href="vs-{c["slug"]}.html">NeoApps vs {c["name"]} →</a>', c["intro"]) for c in COMPETITORS], cls="include", grid="simple-grid"), first=True) \
+    + section("summary", "", "At a glance", None, hub_table + f'\n        <p class="vs-sources" style="margin-top:14px">Checked against each product’s own pricing page and docs on {COMPARE_CHECKED}. Full sources are on each comparison page.</p>', white=True) \
+    + section("faq", "", "Questions", None, faq_html(HUB_FAQ, "max-width:820px")) + CTA_BLOCK
+page("compare.html", "Compare NeoApps with Lovable, Replit, Base44 and Bolt · NeoApps.AI",
+     "How NeoApps compares with Lovable, Replit, Base44 and Bolt: where you build, how you pay for AI, and who owns the code. Sources linked and dated.", hub, ld=faq_ld(HUB_FAQ))
+
 # ---------------------------------------------------------------- Docs
 first_app_guide = """
     <section class="hero">
@@ -1276,4 +1505,7 @@ terms = section(None, "Terms", "Terms of service", f"Last updated {UPDATED}. The
 """, white=True)
 page("terms.html", "Terms · NeoApps.AI", "The terms for using NeoApps Cloud and the NeoApps connector.", terms)
 
+(ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    + "".join(f"  <url><loc>{u}</loc></url>\n" for u in PAGES) + "</urlset>\n")
+(ROOT / "robots.txt").write_text(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n")
 print("built", [p.name for p in ROOT.glob("*.html")])

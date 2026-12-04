@@ -1,6 +1,8 @@
 # NeoApps.AI
 
-> NeoApps helps people plan and generate business applications with an AI assistant. A plan describes the data, screens, roles, and workflow rules for the app.
+> NeoApps turns Claude, ChatGPT, Gemini, Muse or Codex into a business app builder. The user describes a workflow in plain words; the assistant writes a plan (data, screens, roles, workflow rules, AI agents) and NeoApps builds a web app with sign-in, server-enforced roles and approval-gated AI agents, hosted on NeoApps Cloud or in the user's own cloud.
+
+Key facts: free for 2 apps with no card; Starter US$15/month for 3 apps; Business US$99/month for 30 apps. No build credits: the user's own assistant does the AI work. AI agents inside an app use the user's own AI key. Nobody at NeoApps can read app data. The generator is open source.
 
 For hosted apps, use the NeoApps Cloud MCP connector at https://cloud.neoapps.ai/mcp. For local development, use the open-source generator through its CLI or local MCP server. Confirm which path the user wants and use the tools available in the connected environment.
 
@@ -8,11 +10,21 @@ Start with the goal, the people who use the app, and what they need to do. Show 
 
 ## First app
 
+- [How it works](https://neoapps.ai/how-it-works.html): Connect an assistant, describe the app, check the plan, publish, change it later.
+- [Add to Claude](https://claude.ai/directory/neoapps): NeoApps in Claude's connector directory (one click).
+- [Add to ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6b0db58b86148191b5df4f2601617e38): NeoApps in ChatGPT's plugin directory (one click).
 - [First app guide](https://neoapps.ai/docs.html): Walk through an example and recover from common setup and publishing issues.
 - [Connect your assistant](https://neoapps.ai/get-started.html): Choose an assistant and copy a starter prompt.
 - [App examples](https://neoapps.ai/use-cases.html#featured): Explore business workflows the generator can support.
-- [Recipes](https://neoapps.ai/recipes.html): 216 ready-made app recipes in 12 collections. Each has a prompt to copy into a connected assistant; 119 include an acceptance test.
+- [Recipes](https://neoapps.ai/recipes.html): 249 ready-made app recipes in 14 collections. Each has a prompt to copy into a connected assistant; 152 include an acceptance test.
 - [All recipes as plain text](https://neoapps.ai/recipes.txt): Every recipe, prompt and acceptance test in one file.
+
+## Company and comparisons
+
+- [About](https://neoapps.ai/about.html): The team behind NeoApps.AI (Neopric Inc.).
+- [Pricing](https://neoapps.ai/pricing.html): Plans, hosting options and FAQ.
+- [Security](https://neoapps.ai/security.html): How access, data and keys are protected.
+- [Compare](https://neoapps.ai/compare.html): NeoApps vs Lovable, Replit, Base44 and Bolt, with dated sources.
 
 ## Agent and developer references
 
