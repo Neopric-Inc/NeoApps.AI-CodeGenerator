@@ -27,6 +27,13 @@ public static class AppPreview
         "workflow_deployments", "workflow_triggers", "workflow_trigger_conditions",
         "ai_files", "ai_chunks", "ai_conversations", "ai_messages", "ai_runs", "versioninfo", "user_tenants", "login_attempts", "user_security", "number_sequences", "background_jobs", "background_job_events", "job_schedules", "user_notifications", "user_notification_settings", "message_log", "message_optouts", "message_inbound", "share_links", "member_invites", "user_emails", "login_codes", "user_preferences",
     };
+    // Tables become <Table>Controller in the generated API. These names would overwrite (or clash with) a native
+    // controller of the template (Controllers/*.cs), e.g. a `jobs` table replaces Background Jobs.
+    internal static readonly HashSet<string> NativeControllers = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "access", "ai", "aggregate", "fileupload", "guard", "jobs", "live", "messaging", "notifications", "payments",
+        "public", "shares", "token",
+    };
     // Column names become C# property names in the generated API, unescaped.
     internal static readonly HashSet<string> CSharpWords = new(StringComparer.Ordinal)
     {
@@ -150,6 +157,7 @@ public static class AppPreview
         foreach (var t in tables)
         {
             if (Reserved.Contains(t.Name)) w.Add($"Table '{t.Name}' clashes with a built-in table. Rename it (e.g. members, automation_runs).");
+            else if (NativeControllers.Contains(t.Name)) w.Add($"Table '{t.Name}' clashes with the app's built-in {t.Name} feature. Rename it (e.g. job_postings, fee_payments, app_notifications).");
             if (t.Name != t.Name.ToLowerInvariant() || t.Name.Contains('-')) w.Add($"Table '{t.Name}' should be lowercase snake_case.");
             var pk = t.Columns.Where(c => c.Pk).ToList();
             if (pk.Count != 1) w.Add($"{t.Name}: needs exactly one primary key column (<singular>_id INT AUTO_INCREMENT PRIMARY KEY).");

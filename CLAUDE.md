@@ -25,6 +25,9 @@ Work in the app's planning folder `workspace/<App>/` (git-ignored): `requirement
      `s3bucket`, `s3bucket_folders`, `dnd_ui_versions`, `project_dnd_ui_versions`, `workflow`, `workflows`,
      `workflows_projects`, `workflow_builds`, `workflow_runs`, `workflow_deployments`, `workflow_triggers`,
      `workflow_trigger_conditions`, `ai_files`, `ai_chunks`, `ai_conversations`, `ai_messages`, `ai_runs`, `versioninfo`, `user_tenants`, `login_attempts`, `user_security`, `number_sequences`, `background_jobs`, `background_job_events`, `job_schedules`, `user_notifications`, `user_notification_settings`, `message_log`, `message_optouts`, `message_inbound`, `share_links`, `member_invites`, `user_emails`, `login_codes`, `user_preferences` (use e.g. `members`, `automation_runs`)
+   - avoid names that collide with native controller names. Use `job_postings` for hiring so the generated controller does not overwrite Background Jobs.
+     The full list (checked by `./neoapps preview`): `access`, `ai`, `aggregate`, `fileupload`, `guard`, `jobs`, `live`,
+     `messaging`, `notifications`, `payments`, `public`, `shares`, `token` (e.g. `fee_payments`, `app_notifications`)
    - plain `CREATE TABLE` / `INSERT` only: no `CREATE DATABASE`, `USE`, `DELIMITER`, procedures
    Save it as `workspace/<App>/schema.sql` (copy it to `samples/` if it should be committed).
    **Existing database** (MySQL, PostgreSQL, SQL Server, SQLite): don't write the schema by hand. Have the user
