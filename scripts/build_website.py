@@ -1473,7 +1473,7 @@ priv = section(None, "Privacy", "Privacy policy", "Last updated 4 December 2026.
 """) \
 + section("rights", "", "Your choices", None,
     """        <p>You can view, export and delete your apps and their data, and ask us to access, correct or delete your account data, by emailing <a class="text-link" href="mailto:info@neopric.com?subject=Privacy">info@neopric.com</a>. We answer within 30 days.</p>
-        <p>NeoApps isn't intended for children under 13, and we don't knowingly collect their personal information. If you think a child has given us personal information, email us and we'll delete it.</p>
+        <p>NeoApps is a business service for adults: you must be at least 18 to open an account, and we don't knowingly collect personal information from anyone under 18. If you think someone under 18 has given us personal information, email us and we'll delete it.</p>
         <p>We'll post changes here and email account owners about important ones.</p>
 """, white=True)
 page("privacy.html", "Privacy · NeoApps.AI", "How NeoApps Cloud and the NeoApps connector handle your data.", priv)
