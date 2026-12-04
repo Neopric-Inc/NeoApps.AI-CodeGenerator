@@ -1,0 +1,105 @@
+# Voice interviews
+
+Every generated app can run structured interviews by voice. An admin designs a questionnaire in the app. A member presses
+**Start talking** and an AI interviewer asks each question out loud while the screen shows it with its options. The person
+answers by talking, tapping or typing. Answers are saved as they're given, and on submit they can become a record in an app
+table. Admins watch interviews live and review them. Nothing to configure, and no code.
+
+## How it works
+
+```
+Browser (mic + speaker) ⇄ WebSocket ⇄ app API ── speech-to-text, streaming (NVIDIA Nemotron ASR, gRPC)
+                                          ├── interview engine: order, branching, answer checks, saving
+                                          ├── AI: understands the answer, writes a short, kind reply
+                                          └── voice, streaming (NVIDIA Magpie TTS, gRPC)
+```
+
+- **Full duplex.** The server keeps listening while the interviewer talks. When the person starts speaking, the voice stops
+  at once (barge-in) and the interviewer responds to what they said.
+- **The engine runs the questionnaire, not the AI.** It decides the order, the "only ask if" branches, required questions and
+  answer types, and it checks every value before saving. The AI only interprets what was said: the answer, a clarifying
+  question, the person asking "why do you ask?", skip, repeat, go back, pause, stop, or a handoff. It also writes a short reply
+  and picks up answers given in passing ("I'm 45 and I smoke" fills both questions). One AI call per turn.
+- **Screen and voice together.** The current question shows with the right input: option buttons, yes/no, a 0-10 scale,
+  a number with its unit, a date or text. Tapping an answer interrupts the voice and moves on. The answers list on the side
+  can be edited at any time. Changing an earlier answer removes answers to questions that no longer apply.
+- **Without a speech service**, the screen uses the browser's own speech recognition and voice. **Without an AI key**, spoken
+  and typed answers are matched to the question directly, with no follow-up questions.
+- **Handoff.** If someone is in distress, describes an emergency or asks for a person, the interview stops, the session is
+  flagged **Asked for a person** and they're told the team will follow up (and to contact emergency services if it's urgent).
+
+## Using it
+
+1. **Admin > Interviews > New questionnaire.** Set the name and purpose, a greeting (say it's an AI and what's saved), how the
+   interviewer should speak (tone and empathy), and the closing words. Then add questions: wording, answer type, options,
+   required, "why we ask" (shown, and used when someone asks), and **Only ask if** (another question's answer). To create a
+   record on submit, pick **Save answers as a record in** and map each question to a field.
+2. **Import / export JSON** pastes in a whole questionnaire, for example one your AI assistant wrote (format below).
+3. **Publish.** Members then see **Interviews** in the menu.
+4. **Interviews taken** lists every session, with a **Live** marker while one is running. Open one to see the answers, what
+   was actually said, how each answer was given (voice, tap, typed, edit, skip), unsure answers, and the conversation. Mark it
+   reviewed, or needing follow-up with a note.
+
+Who can do what: admins design questionnaires and see every interview (in multi-tenant apps, their own tenant's). Members
+take published questionnaires and see their own interviews. The record created on submit is written as the person, so their
+permissions, validations, numbering and audit apply. `"voice": false` in ui.config.json turns the feature off.
+
+## Speech settings (API environment)
+
+| Variable | Default | |
+|---|---|---|
+| `NVIDIA_API_KEY` | the AI key when the AI runs on NVIDIA's API | key for NVIDIA's hosted speech (build.nvidia.com) |
+| `VOICE_SPEECH` | `nvidia` | `off` = use the browser's speech |
+| `VOICE_SPEECH_SERVER` | `https://grpc.nvcf.nvidia.com` | a self-hosted Riva/NIM: `http://host:50051` (no key needed) |
+| `VOICE_ASR_FUNCTION_ID` | nemotron-asr-streaming | hosted speech-to-text model |
+| `VOICE_TTS_FUNCTION_ID` | magpie-tts-multilingual | hosted voice model |
+| `VOICE_LANGUAGE` | `en-US` | speech-to-text language |
+| `VOICE_NAME` | `Magpie-Multilingual.EN-US.Aria` | default voice; per questionnaire in the editor (e.g. `...Aria.Calm`) |
+| `AI_VOICE_MODEL` | the assistant's model | model that interprets answers; a fast one keeps replies quick |
+
+Keys are secret settings: never put them in files or chat. NVIDIA's hosted endpoints are a free trial service for evaluation.
+For production, use a paid NVIDIA plan or a self-hosted Riva. `nemotron-asr-streaming` is English only. To check a key, run
+the speech test script (`scripts/test-nvidia-voice.sh`).
+
+Expect about 1-1.5 seconds from the end of someone's sentence to the start of the reply: end-of-speech detection, one AI call,
+and the first audio of the voice, which streams while the rest is made.
+
+## Privacy
+
+Audio goes to the speech service and is not stored. The app keeps the transcript and the answers. The greeting should say
+that it's an AI, what's saved, and that people can skip questions or stop. The interviewer is told never to diagnose, judge or
+give medical, legal or financial advice. Answers and any summary are for a person to review.
+
+## Questionnaire JSON
+
+```json
+{
+  "name": "Pre-visit intake", "purpose": "...", "intro": "...", "tone": "...", "closing": "...",
+  "voice": "Magpie-Multilingual.EN-US.Aria.Calm", "targetTable": "patient_intakes", "who": "members", "published": true,
+  "questions": [
+    { "code": "main_symptom", "prompt": "Which of these best describes your main concern?", "kind": "choice",
+      "options": ["Pain", "Fever or infection", "Something else"], "targetColumn": "main_symptom" },
+    { "code": "pain_level", "prompt": "How bad is the pain right now?", "kind": "scale", "min": 0, "max": 10,
+      "askIf": { "q": "main_symptom", "eq": "Pain" }, "help": "0 means no pain.", "targetColumn": "pain_level" }
+  ]
+}
+```
+
+- `kind`: `text`, `number` (`min`, `max`, `unit`), `yesno`, `choice` and `multi` (`options`), `scale` (`min`, `max`), `date`.
+- `required` defaults to true.
+- `askIf` refers to an earlier question's `code`, using `eq`, `ne`, `in` (a list), `gte`, `lte`, `gt`, `lt` or
+  `answered: true`. Combine with `{"all": [...]}` or `{"any": [...]}`.
+- Up to 200 questions.
+
+A full 40-question example with branching is in `samples/voice-intake/questionnaire.json`.
+
+## API
+
+`GET /v1/api/Voice/status`. Questionnaires: `GET|POST /Voice/questionnaires`, `GET|PUT|DELETE /Voice/questionnaires/{id}`.
+Sessions: `POST /Voice/sessions {questionnaireId}` (resumes an unfinished one), `GET /Voice/sessions`, `GET /Voice/sessions/{id}`
+(answers, missing, transcript), `PUT /Voice/sessions/{id}/answers/{questionId} {value}` or `{skip: true}`,
+`POST /Voice/sessions/{id}/submit`, `POST /Voice/sessions/{id}/review {status, note}`.
+
+WebSockets: `/Voice/sessions/{id}/talk` (the interview) and `/Voice/sessions/{id}/watch` (admins, live). The message protocol
+is described at the top of `Controllers/VoiceController.cs`. Built-in tables (created on first use, kept out of generated
+screens): `voice_questionnaires`, `voice_questions`, `voice_sessions`, `voice_answers`, `voice_turns`.

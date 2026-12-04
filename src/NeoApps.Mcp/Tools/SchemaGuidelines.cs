@@ -22,10 +22,10 @@ internal static class SchemaGuidelines
            roles, users, entities, permissionmatrix (login and role-based access), messagequeue, s3bucket,
            s3bucket_folders, dnd_ui_versions, project_dnd_ui_versions, workflow, workflows, workflows_projects,
            workflow_builds, workflow_runs, workflow_deployments, workflow_triggers, workflow_trigger_conditions,
-           ai_files, ai_chunks, ai_conversations, ai_messages, ai_runs (AI assistant), versioninfo (migrations), user_tenants (tenancy), login_attempts, user_security (sign-in protection), number_sequences (numbering), background_jobs, background_job_events, job_schedules (background jobs), user_notifications, user_notification_settings (notifications), message_log, message_optouts, message_inbound (customer messaging), share_links (share links), member_invites (invite links), user_emails, login_codes, user_preferences (email sign-in).
+           ai_files, ai_chunks, ai_conversations, ai_messages, ai_runs (AI assistant), versioninfo (migrations), user_tenants (tenancy), login_attempts, user_security (sign-in protection), number_sequences (numbering), background_jobs, background_job_events, job_schedules (background jobs), user_notifications, user_notification_settings (notifications), message_log, message_optouts, message_inbound (customer messaging), share_links (share links), member_invites (invite links), user_emails, login_codes, user_preferences (email sign-in), voice_questionnaires, voice_questions, voice_sessions, voice_answers, voice_turns (voice interviews).
            Also avoid names that collide with native controller names (each table becomes <Table>Controller):
            access, ai, aggregate, fileupload, guard, jobs, live, messaging, notifications, payments, public, shares,
-           token. Use e.g. job_postings for hiring so the generated controller does not overwrite Background Jobs,
+           token, voice. Use e.g. job_postings for hiring so the generated controller does not overwrite Background Jobs,
            and fee_payments or order_payments instead of payments.
            Don't model chat threads/messages/citations or file text yourself: the built-in assistant provides them.
            For app-level people use e.g. app_users or members; for automations use e.g. automation_runs.
