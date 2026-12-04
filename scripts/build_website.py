@@ -58,6 +58,7 @@ NAV = [
         ("use-cases.html#property", "Property and real estate"),
         ("#group", "Data and live operations"),
         ("use-cases.html#live", "Live boards, maps and 3D floor plans"),
+        ("use-cases.html#on-device", "On-device AI: camera, voice and sound"),
         ("use-cases.html#education", "Education"),
         ("use-cases.html#public", "Nonprofit and government"),
         ("#sep", ""),
@@ -558,6 +559,7 @@ uc = section("app-types", "Use cases", "Start with the kind of app you need.", "
           <article class="tile"><h3>Customer portals</h3><p>Clients submit documents and check progress. Give each client access to their own records.</p><a class="text-link" href="index.html#proof">See the ClaimKit walkthrough →</a> <a class="text-link" href="get-started.html#portal-prompt">Get the portal prompt →</a></article>
           <article class="tile"><h3>Internal workflows</h3><p>Employees submit requests, managers approve them, and each decision is recorded.</p><a class="text-link" href="index.html#how-it-works">See the Requests walkthrough →</a></article>
           <article class="tile"><h3>Live operations boards</h3><p>Dispatch maps, 3D floor plans and dashboards that update the moment a record changes, with the same access rules as the rest of the app.</p><a class="text-link" href="#live">See live operations ideas →</a></article>
+          <article class="tile"><h3>Camera, voice and sound</h3><p>Posture and rep counts, hands-free checklists, photo checks and sound alerts that run in the browser, saving only the results.</p><a class="text-link" href="#on-device">See on-device AI ideas →</a></article>
         </div>''', first=True) + section("featured", "Examples", "Three workflows to start with.", "These sample screens show how a NeoApps app can work. Choose an example and copy its prompt to plan your own app.",
     '        <div class="featured-grid">\n' + "\n".join(starter_card(*example) for example in FEATURED)
     + '\n        </div>\n        <p style="margin:20px 0 0"><a class="button" href="' + SIGNUP_URL + '">Start free</a> <a class="text-link" href="recipes.html">Browse all ' + str(len(RECIPES)) + ' recipes →</a></p>')
@@ -661,8 +663,47 @@ uc += section("live", "Live boards, maps and 3D", "Operations views that update 
     '        <div class="tiles">' + idea_tiles(LIVE_OPS) + '</div>\n'
     '        <h3 style="margin-top:36px">More ideas you can build today</h3><div class="tiles">' + idea_tiles(LIVE_IDEAS) + '</div>\n'
     '        <p class="fine" style="margin-top:20px">The same live engine also runs a 3D multiplayer game: <a class="text-link" href="assets/video/starfall-trailer.mp4">watch the Starfall Arena trailer (MP4)</a>.</p>')
+ON_DEVICE = " Run the camera, microphone and text checks on the device with MediaPipe, ask before turning the camera or microphone on, and save only results, not video or recordings."
+ON_DEVICE_GROUPS = [
+    ("Field operations, safety and inspections", [
+        ("Lifting posture and PPE check", "Workers point their phone at themselves; pose tracking checks lifting posture and a timestamped pass/fail is saved, never the video.",
+         "Build a site safety check app: pose tracking checks lifting posture on the worker's phone, the worker confirms hard hat and vest, and a timestamped pass/fail is saved per worker and site. Supervisors see failed checks per site."),
+        ("Hands-free maintenance checklist", "Gloved technicians dictate notes and give a thumbs up to the camera to complete a step.",
+         "Build a maintenance checklist app where technicians dictate notes (speech-to-text they review) and give a thumbs up to the camera to mark a step done. Managers see work orders and equipment history."),
+        ("Machine sound check", "Sound classification lists what it heard (knocking, hissing, squealing); flagged checks become a draft work order a manager approves.",
+         "Build a machine sound check app: the phone listens to a machine for ten seconds, sound classification lists what it heard, and a flagged check makes an AI-drafted work order that waits for a manager's approval."),
+    ]),
+    ("Healthcare and physical therapy", [
+        ("Home exercise tracking", "Pose tracking counts reps and joint angles at home; clinicians see sets, reps and range on a dashboard, not video.",
+         "Build a home exercise app for a physical therapy clinic: clinicians assign plans, pose tracking counts reps and joint angles in the patient's browser, and clinicians see adherence and progress. Each patient sees only their own plan."),
+        ("Dictated patient intake", "Patients speak their symptoms and review the text; a suggested priority sorts the nurse queue, and a nurse decides.",
+         "Build a patient intake portal where patients can dictate symptoms (transcribed on the device, reviewed before sending) and intakes go to a nurse queue sorted by a suggested priority that the nurse sets."),
+    ]),
+    ("Inventory, logistics and quality", [
+        ("Visual part and defect check", "The camera image is compared with reference photos on the device; inspectors record pass or the defect, and a live board updates.",
+         "Build a visual quality check app: compare the camera image with each product's reference photos on the device, the inspector records pass or the defect, and a live board shows pass rate and defects per shift."),
+        ("Tap-to-mark damage", "Claimants or drivers tap the damaged area on a photo; the outlined photo goes to the claim for adjuster sign-off.",
+         "Build a damage claim portal where claimants tap the damaged area on each photo, the app outlines it on the device, and adjusters approve or decline the claim. Claimants see only their own claims."),
+    ]),
+    ("Client portals and field reference", [
+        ("Photo check before upload", "Before a client uploads a photo, the browser checks one face is centred and the light is good, so fewer uploads are rejected. It doesn't recognise anyone.",
+         "Build a client document portal with a camera check before upload: exactly one face, centred, bright enough, with plain hints. Staff review and accept uploads. Don't use the photo to recognise or verify who the person is."),
+        ("Search manuals by meaning", "Staff ask in plain words and the browser finds matching passages in procedures and manuals.",
+         "Build a field reference app where staff search procedures and manuals by meaning in the browser, and reporting an out-of-date passage creates a review task for its owner."),
+    ]),
+]
+ON_DEVICE_FIT = [
+    ("In the browser: MediaPipe", "Camera, microphone and text are processed on the device in real time, with no AI service needed. Video and audio stay on it."),
+    ("In the app: NeoApps", "Results are saved with sign-in, roles, row access rules and an audit history, in the app's own database."),
+    ("People decide", "Detections are suggestions. Flagged items wait in a queue, and AI agents' changes wait for a person's approval."),
+]
+uc += section("on-device", "On-device AI", "Camera, voice and sound checks that stay on the device.",
+    "Custom screens can use Google MediaPipe to read the camera, microphone or text in the person's browser. The app saves the structured result, such as a rep count, a pass/fail or a transcribed note, and its roles and approvals take it from there.",
+    '        <div class="tiles">' + "".join('<article class="tile"><h3>' + escape(t) + '</h3><p>' + escape(d) + '</p></article>' for t, d in ON_DEVICE_FIT) + '</div>\n'
+    + "".join('        <h3 style="margin-top:36px">' + escape(g) + '</h3><div class="tiles">' + idea_tiles([(t, d, q + ON_DEVICE) for t, d, q in ideas]) + '</div>\n' for g, ideas in ON_DEVICE_GROUPS)
+    + '        <p class="fine" style="margin-top:20px">Ask before turning on the camera or microphone, and don\'t identify people or guess sensitive traits from faces or voices. Some features need a model the app provides (for example protective-gear detection or an on-device language model). MediaPipe sends Google anonymous usage statistics, not the camera, audio or text. <a class="text-link" href="recipes.html">See the on-device AI recipes →</a></p>', white=True)
 uc += section("recipes", "Recipes", f"{len(RECIPES)} ready-made recipes", "Every app idea on this site, plus many more, in one searchable place. Copy a recipe into Claude, ChatGPT, Codex or Gemini.",
-    '        <p><a class="button" href="recipes.html">Browse all recipes</a></p>', white=True)
+    '        <p><a class="button" href="recipes.html">Browse all recipes</a></p>')
 page("use-cases.html", "Use cases · NeoApps.AI", "Business apps for healthcare, legal, accounting, field operations and education, with ready-made prompts.", uc)
 
 # ---------------------------------------------------------------- Recipes (scripts/recipes.json is the single source)

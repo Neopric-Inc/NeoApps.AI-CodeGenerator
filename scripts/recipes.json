@@ -21,6 +21,11 @@
    "description": "Screens that update for everyone at once: dispatch maps, floor plans, dashboards, games."
   },
   {
+   "id": "ondevice",
+   "name": "On-device AI: camera, voice and sound",
+   "description": "Camera, microphone and text checks that run in the person's browser; only the results are saved to the app."
+  },
+  {
    "id": "field",
    "name": "Small business and field operations",
    "description": "Orders, bookings, job sheets, inspections and inventory."
@@ -2418,6 +2423,116 @@
    "test": "Apply with a pitch deck through the public form, then try to move the company to term sheet as an analyst: refused.",
    "for": "Investment fund",
    "access": "Public application form and team workspace",
+   "ai": false
+  },
+  {
+   "id": "ppe-and-lifting-posture-check",
+   "title": "PPE and lifting posture check",
+   "collection": "ondevice",
+   "summary": "Workers check posture and protective gear on their phone; only a timestamped pass/fail is saved.",
+   "prompt": "Build a site safety check app for field supervisors and workers. Sites, shifts and safety checks. A worker opens a check on their phone: the camera checks lifting posture with pose tracking (back angle while lifting) and shows a pass or retry hint, and the worker confirms hard hat and vest (use an object model for protective gear only if I provide one). Save a timestamped pass/fail record per worker and site, never the video. Supervisors see failed checks per site and assign a follow-up; workers see only their own checks. Run the camera, microphone and text checks on the device with MediaPipe, ask before turning the camera or microphone on, save only results (not video or recordings) unless the person attaches a photo, and treat every result as a suggestion a person confirms.",
+   "test": "A worker records a failed posture check; their supervisor sees it with the time and site, and another worker cannot see it. No video or image is stored with the check.",
+   "for": "Site safety supervisor",
+   "access": "Own records; supervisors per site",
+   "ai": true
+  },
+  {
+   "id": "hands-free-maintenance-checklist",
+   "title": "Hands-free maintenance checklist",
+   "collection": "ondevice",
+   "summary": "Technicians dictate notes and confirm steps with a thumbs up, for gloved or noisy work.",
+   "prompt": "Build a maintenance checklist app for technicians who wear gloves. Equipment, work orders and checklist steps. On a step, the technician says the note out loud (on-device speech-to-text fills the note field for them to review) and gives a thumbs up to the camera to mark the step done, or taps the button. Keep who completed each step and when. Managers see work orders by status and equipment history; technicians see their assigned work orders. Run the camera, microphone and text checks on the device with MediaPipe, ask before turning the camera or microphone on, save only results (not video or recordings) unless the person attaches a photo, and treat every result as a suggestion a person confirms.",
+   "test": "A technician completes a step with a thumbs up and a dictated note; the step shows the note, the technician and the time, and a technician not assigned to that work order cannot open it.",
+   "for": "Maintenance manager",
+   "access": "Assigned work orders",
+   "ai": true
+  },
+  {
+   "id": "machine-sound-check-work-orders",
+   "title": "Machine sound check to work order",
+   "collection": "ondevice",
+   "summary": "Crews record a machine's sound; unusual sounds become a draft work order for a manager to approve.",
+   "prompt": "Build a machine sound check app for a maintenance team. Machines, sound checks and work orders. A technician holds the phone near a machine for ten seconds; on-device sound classification lists what it heard (for example knocking, hissing, squealing, grinding) with scores, and the technician adds a note. Save the labels and scores, not the audio. When a check is flagged, an AI agent drafts a work order (machine, likely issue, priority) that waits for a manager's approval. Run the camera, microphone and text checks on the device with MediaPipe, ask before turning the camera or microphone on, save only results (not video or recordings) unless the person attaches a photo, and treat every result as a suggestion a person confirms.",
+   "test": "Flag a sound check; a draft work order appears for the manager and nothing is created until the manager approves it.",
+   "for": "Maintenance manager",
+   "access": "Team workspace; managers approve",
+   "ai": true
+  },
+  {
+   "id": "remote-physical-therapy-exercise-tracking",
+   "title": "Remote physical therapy exercise tracking",
+   "collection": "ondevice",
+   "summary": "Patients do exercises at home in front of the camera; clinicians see reps and range, not video.",
+   "prompt": "Build a home exercise app for a physical therapy clinic. Clinicians assign exercise plans (exercise, sets, reps, target range of motion) to patients. The patient opens today's plan in the browser; pose tracking counts reps and measures the joint angle for each rep on the device, and the patient marks how it felt (pain 0-10). Save sets, reps, best angle and pain score per session, never video. Clinicians see each patient's adherence and progress on a dashboard; each patient sees only their own plan and history. Include a demo with fictional patients. Run the camera, microphone and text checks on the device with MediaPipe, ask before turning the camera or microphone on, save only results (not video or recordings) unless the person attaches a photo, and treat every result as a suggestion a person confirms.",
+   "test": "A patient completes a session; their clinician sees the reps and angles, a second patient cannot see it, and no video is stored.",
+   "for": "Physical therapy clinic",
+   "access": "Patient portal; clinicians see their patients",
+   "ai": false
+  },
+  {
+   "id": "dictated-patient-intake",
+   "title": "Dictated patient intake",
+   "collection": "ondevice",
+   "summary": "Patients speak their symptoms; the text is transcribed on the device and a nurse reviews the intake.",
+   "prompt": "Build a patient intake portal for a clinic. A patient fills in an intake form and can dictate the symptoms section (on-device speech-to-text, which they review and edit before sending). Before sending, the app suggests a priority (routine or same-day) on the device; it is only a suggestion, never shown to the patient as advice. Submitted intakes go to a nurse review queue sorted by suggested priority, where a nurse sets the real priority and next step. Patients see only their own intakes. Include a demo with fictional patients. Run the camera, microphone and text checks on the device with MediaPipe, ask before turning the camera or microphone on, save only results (not video or recordings) unless the person attaches a photo, and treat every result as a suggestion a person confirms.",
+   "test": "A patient submits a dictated intake; it appears in the nurse queue with the suggested priority, the nurse changes it, and another patient cannot see it.",
+   "for": "Clinic intake nurse",
+   "access": "Patient portal; nurses review",
+   "ai": false
+  },
+  {
+   "id": "visual-part-and-defect-check",
+   "title": "Visual part and defect check",
+   "collection": "ondevice",
+   "summary": "QC staff compare an item to reference photos on the line and log a pass, a defect or the matched part.",
+   "prompt": "Build a visual quality check app for a production line. Products with reference photos (good examples and known defects), inspections and defects. The inspector points the camera at an item; the app compares it on the device with the product's reference photos and shows the closest match and a similarity score, and the inspector records pass or the defect type. Save the result and score per item; attach a photo only when the inspector records a defect. Show a live board of pass rate and defects per product and shift. Run the camera, microphone and text checks on the device with MediaPipe, ask before turning the camera or microphone on, save only results (not video or recordings) unless the person attaches a photo, and treat every result as a suggestion a person confirms.",
+   "test": "Record a defect for an item; the live board's defect count for that product and shift goes up for everyone, and the defect has the inspector's photo attached.",
+   "for": "Quality control lead",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "tap-to-mark-damage-claims",
+   "title": "Tap-to-mark damage claims",
+   "collection": "ondevice",
+   "summary": "Claimants tap the damaged area on a photo; the marked photo goes to the claim for adjuster sign-off.",
+   "prompt": "Build a damage claim portal for vehicle and package claims. A claimant opens their claim, adds photos, and taps the damaged area on each photo; the app outlines that area on the device and attaches the photo with the outline and the share of the photo it covers. Adjusters review each claim's marked photos, request more photos, and approve or decline with a reason. Claimants see only their own claims; adjusters see claims assigned to them. Run the camera, microphone and text checks on the device with MediaPipe, ask before turning the camera or microphone on, save only results (not video or recordings) unless the person attaches a photo, and treat every result as a suggestion a person confirms.",
+   "test": "A claimant marks damage on a photo and submits; the assigned adjuster sees the outlined photo and approves, and another claimant cannot open the claim.",
+   "for": "Claims adjuster",
+   "access": "Client portal; adjusters see assigned claims",
+   "ai": false
+  },
+  {
+   "id": "photo-check-before-upload",
+   "title": "Photo check before upload",
+   "collection": "ondevice",
+   "summary": "Clients get instant guidance (one face, centred, enough light) before uploading a profile or document photo.",
+   "prompt": "Build a client document portal where clients upload a profile photo and document photos for their case. Before upload, the camera screen checks on the device that exactly one face is visible and centred and that the picture is bright enough, and shows plain hints (move closer, more light) so submissions aren't rejected. Don't use the photo to recognise or verify who the person is; staff do that review. Staff see each case's uploads and mark them accepted or ask for a new one. Clients see only their own case. Run the camera, microphone and text checks on the device with MediaPipe, ask before turning the camera or microphone on, save only results (not video or recordings) unless the person attaches a photo, and treat every result as a suggestion a person confirms.",
+   "test": "A client uploads a photo after the check passes; staff see it on the case and request a new one, and another client cannot see the case.",
+   "for": "Client services team",
+   "access": "Client portal",
+   "ai": false
+  },
+  {
+   "id": "in-browser-manual-search",
+   "title": "In-browser manual search",
+   "collection": "ondevice",
+   "summary": "Field staff search manuals and procedures by meaning, with the search running in their browser.",
+   "prompt": "Build a field reference app with procedures and manuals (title, equipment, body). Staff type a question in plain words; the app searches the procedures by meaning on the device (an embedding model the app serves) and shows the best matching passages with links to the full procedure. Staff can mark a passage helpful or report it as out of date, which creates a review task for the content owner. Explain that searching needs the procedures loaded first, and what happens without a connection. Run the camera, microphone and text checks on the device with MediaPipe, ask before turning the camera or microphone on, save only results (not video or recordings) unless the person attaches a photo, and treat every result as a suggestion a person confirms.",
+   "test": "Search with words that don't appear in the procedure; the right procedure is in the top results, and reporting it creates a review task for its owner.",
+   "for": "Field operations lead",
+   "access": "Team workspace",
+   "ai": false
+  },
+  {
+   "id": "private-note-summaries",
+   "title": "Private note summaries on the device",
+   "collection": "ondevice",
+   "summary": "Staff summarise long notes with a language model that runs in their browser, then review before saving.",
+   "prompt": "Build a case notes app where staff write long notes on cases. A Summarise button runs a small language model in the browser (only where the browser supports it; otherwise hide the button) and fills a summary field that the person edits before saving. Managers see case summaries; staff see their own cases. Explain the one-time model download. Run the camera, microphone and text checks on the device with MediaPipe, ask before turning the camera or microphone on, save only results (not video or recordings) unless the person attaches a photo, and treat every result as a suggestion a person confirms.",
+   "test": "On a supported browser, summarise a note; the summary is editable and only saved when the person saves, and staff cannot see other staff's cases.",
+   "for": "Operations manager",
+   "access": "Own cases; managers see all",
    "ai": false
   }
  ]
