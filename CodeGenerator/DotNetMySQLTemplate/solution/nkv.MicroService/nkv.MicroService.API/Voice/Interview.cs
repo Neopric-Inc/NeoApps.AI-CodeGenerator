@@ -403,13 +403,17 @@ namespace nkv.MicroService.API.Voice
 
         // ------------------------------------------------------------------ answer checking
 
-        static readonly string[] Yes = { "yes", "y", "yeah", "yep", "yup", "true", "sure", "correct", "i do", "i have", "affirmative", "1" };
-        static readonly string[] No = { "no", "n", "nope", "nah", "false", "never", "i don't", "i do not", "i haven't", "none", "0" };
+        // yes/no in English, French, Spanish, Portuguese, Italian, German and Dutch (the AI handles other wordings)
+        static readonly string[] Yes = { "yes", "y", "yeah", "yep", "yup", "true", "sure", "correct", "i do", "i have", "affirmative", "1",
+            "oui", "ouais", "bien sûr", "sí", "si", "claro", "sim", "sì", "ja", "jawohl" };
+        static readonly string[] No = { "no", "n", "nope", "nah", "false", "never", "i don't", "i do not", "i haven't", "none", "0",
+            "non", "jamais", "nunca", "não", "nao", "nein", "nee", "nooit" };
 
         /// <summary>Checks a value against the question's type and options and returns it in its stored form, or a problem.</summary>
-        public static bool TryNormalize(Question q, JsonNode raw, out JsonNode value, out string problem)
+        public static bool TryNormalize(Question q, JsonNode raw, out JsonNode value, out string problem, Phrases p = null)
         {
             value = null; problem = null;
+            p ??= Phrases.For("en");
             if (raw == null || raw is JsonValue rv0 && rv0.TryGetValue<string>(out var s0) && string.IsNullOrWhiteSpace(s0)) { problem = "No answer was given."; return false; }
             var text = Str(raw)?.Trim();
             switch (q.Kind)
@@ -419,17 +423,17 @@ namespace nkv.MicroService.API.Voice
                 case "yesno":
                 {
                     if (raw is JsonValue bv && bv.TryGetValue<bool>(out var b)) { value = b ? "Yes" : "No"; return true; }
-                    var t = text.ToLowerInvariant().Trim('.', '!', ' ');
+                    var t = text.ToLowerInvariant().Trim('.', '!', '?', '¡', '¿', ' ');
                     if (Yes.Contains(t) || Yes.Any(y => t.StartsWith(y + " ") || t.StartsWith(y + ","))) { value = "Yes"; return true; }
                     if (No.Contains(t) || No.Any(y => t.StartsWith(y + " ") || t.StartsWith(y + ","))) { value = "No"; return true; }
-                    problem = "Answer yes or no."; return false;
+                    problem = p.YesNo; return false;
                 }
                 case "number":
                 case "scale":
                 {
                     if (!double.TryParse(new string(text.Where(ch => char.IsDigit(ch) || ch is '.' or '-').ToArray()), NumberStyles.Float, CultureInfo.InvariantCulture, out var n))
-                    { problem = q.Kind == "scale" ? $"Pick a number from {q.Min} to {q.Max}." : "Give a number."; return false; }
-                    if (q.Min is { } mn && n < mn || q.Max is { } mx && n > mx) { problem = $"The number must be between {q.Min?.ToString() ?? "any"} and {q.Max?.ToString() ?? "any"}."; return false; }
+                    { problem = q.Kind == "scale" ? string.Format(p.Between, q.Min, q.Max) : p.GiveNumber; return false; }
+                    if (q.Min is { } mn && n < mn || q.Max is { } mx && n > mx) { problem = string.Format(p.Between, q.Min?.ToString() ?? "-∞", q.Max?.ToString() ?? "∞"); return false; }
                     value = Math.Round(n, 4); return true;
                 }
                 case "date":
@@ -437,12 +441,12 @@ namespace nkv.MicroService.API.Voice
                     if (DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.AllowWhiteSpaces, out var d)
                         || DateTime.TryParse(text, CultureInfo.GetCultureInfo("en-US"), DateTimeStyles.AllowWhiteSpaces, out d))
                     { value = d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture); return true; }
-                    problem = "Give a date, like 2024-03-15."; return false;
+                    problem = p.GiveDate; return false;
                 }
                 case "choice":
                 {
                     var m = Match(q, text);
-                    if (m == null) { problem = "Pick one of: " + string.Join(", ", q.Options) + "."; return false; }
+                    if (m == null) { problem = string.Format(p.PickOne, string.Join(", ", q.Options)); return false; }
                     value = m; return true;
                 }
                 case "multi":
@@ -450,13 +454,13 @@ namespace nkv.MicroService.API.Voice
                     var parts = raw is JsonArray arr ? arr.Select(Str).ToList()
                         : text.Split(new[] { ',', ';', '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(x => x.Trim()).ToList();
                     var picked = new List<string>();
-                    foreach (var p in parts)
+                    foreach (var part in parts)
                     {
-                        var m = Match(q, p);
-                        if (m == null) { problem = $"\"{p}\" isn't one of the options: {string.Join(", ", q.Options)}."; return false; }
+                        var m = Match(q, part);
+                        if (m == null) { problem = string.Format(p.PickOne, string.Join(", ", q.Options)); return false; }
                         if (!picked.Contains(m)) picked.Add(m);
                     }
-                    if (picked.Count == 0) { problem = "Pick at least one option."; return false; }
+                    if (picked.Count == 0) { problem = p.PickAtLeastOne; return false; }
                     value = new JsonArray(picked.Select(x => (JsonNode)x).ToArray()); return true;
                 }
             }
@@ -466,7 +470,7 @@ namespace nkv.MicroService.API.Voice
         static string Match(Question q, string text)
         {
             if (string.IsNullOrWhiteSpace(text)) return null;
-            var t = text.Trim().Trim('.', '!', '"').ToLowerInvariant();
+            var t = text.Trim().Trim('.', '!', '?', '¡', '¿', '"').ToLowerInvariant();
             return q.Options.FirstOrDefault(o => o.ToLowerInvariant() == t)
                 ?? q.Options.FirstOrDefault(o => o.ToLowerInvariant().StartsWith(t) || t.StartsWith(o.ToLowerInvariant()))
                 ?? (q.Options.Where(o => t.Contains(o.ToLowerInvariant())).ToList() is { Count: 1 } one ? one[0] : null);

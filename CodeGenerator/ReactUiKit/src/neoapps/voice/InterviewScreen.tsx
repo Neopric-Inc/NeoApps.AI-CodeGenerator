@@ -59,6 +59,11 @@ export const InterviewScreen: React.FC = () => {
   const speechRef = useRef(speechMode); speechRef.current = speechMode;
   const langRef = useRef("en-US");
   const captionsEnd = useRef<HTMLDivElement>(null);
+  const typeBox = useRef<HTMLInputElement>(null);
+  const [assist, setAssist] = useState<{ questionId: number; message: string } | null>(null);
+  // the interviewer's last lines, to tell the person's words from the interviewer's voice picked up by the microphone
+  const agentSaid = useRef<string[]>([]);
+  const lastSpokeAt = useRef(0);
 
   const questions = qn?.questions || [];
   const byId = useMemo(() => Object.fromEntries(questions.map((q) => [q.id, q])), [questions]);
@@ -95,8 +100,17 @@ export const InterviewScreen: React.FC = () => {
         mic.current = await startMic((pcm) => { if (ws.current?.readyState === WebSocket.OPEN) ws.current.send(pcm); });
       } else if (browserCanListen()) {
         listener.current = browserListen(langRef.current,
-          (p) => { setHeard(p); if (window.speechSynthesis?.speaking) { browserStopSpeaking(); setSpeaking(false); send({ t: "barge" }); } },
-          (f) => { setHeard(""); send({ t: "said", text: f }); },
+          (p) => {
+            if (isEcho(p, 2)) return;
+            setHeard(p);
+            if (agentTalking()) { stopAudio(); send({ t: "barge" }); }
+          },
+          (f) => {
+            setHeard("");
+            if (isEcho(f, 3)) return; // the browser heard the interviewer, not the person
+            setLines((l) => [...l.slice(-30), { who: "person", text: f }]); // show what was heard
+            send({ t: "said", text: f });
+          },
           (m) => setError(m));
       } else {
         setError(t("This browser can't listen. You can tap or type your answers."));
@@ -107,6 +121,19 @@ export const InterviewScreen: React.FC = () => {
       setMode("type");
     }
   }, [send]);
+
+  const words = (t: string) => t.toLowerCase().match(/[\p{L}\p{N}']+/gu) || [];
+  const isEcho = (text: string, minWords: number) => {
+    const w = words(text);
+    if (!w.length) return false;
+    const recent = Date.now() - lastSpokeAt.current < 2500 || agentTalking();
+    if (!recent) return false;
+    // short: only an exact repeat of a line the interviewer just said ("Thank you." heard back), never "yes" or "two"
+    if (w.length < minWords) return agentSaid.current.some((l) => words(l).join(" ") === w.join(" "));
+    const agent = new Set(agentSaid.current.flatMap(words));
+    return w.filter((x) => agent.has(x)).length >= w.length * 0.7;
+  };
+  const agentTalking = () => !!player.current?.playing || !!window.speechSynthesis?.speaking;
 
   const onMessage = useCallback((ev: MessageEvent) => {
     if (typeof ev.data !== "string") { player.current?.push(ev.data as ArrayBuffer); return; }
@@ -125,17 +152,25 @@ export const InterviewScreen: React.FC = () => {
         break;
       case "question":
         setCurrent(m.question); setEditing(null);
+        setAssist((a) => (a && a.questionId === m.question.id ? a : null));
         if (m.progress) setProgress(m.progress);
         break;
       case "agent":
+        agentSaid.current = [...agentSaid.current.slice(-2), m.text];
+        lastSpokeAt.current = Date.now();
         if (!m.repeat) setLines((l) => [...l.slice(-30), { who: "agent", text: m.text }]);
         if (m.speak && modeRef.current === "talk" && browserCanSpeak()) {
           setSpeaking(true);
-          browserSpeak(m.text, langRef.current, () => { if (!window.speechSynthesis.speaking) setSpeaking(false); });
+          browserSpeak(m.text, langRef.current, () => { lastSpokeAt.current = Date.now(); if (!window.speechSynthesis.speaking) setSpeaking(false); });
         }
         break;
-      case "audio-start": setSpeaking(true); break;
-      case "audio-end": break;
+      case "audio-start": setSpeaking(true); lastSpokeAt.current = Date.now(); break;
+      case "audio-end": lastSpokeAt.current = Date.now(); break;
+      case "assist":
+        setAssist({ questionId: m.questionId, message: m.message });
+        setTimeout(() => typeBox.current?.focus(), 50);
+        break;
+      case "echo": break;
       case "stop-audio": stopAudio(); break;
       case "heard":
         if (m.final) { setHeard(""); setLines((l) => [...l.slice(-30), { who: "person", text: m.text }]); }
@@ -268,6 +303,7 @@ export const InterviewScreen: React.FC = () => {
               <Typography variant="overline" color="text.secondary">{t("Question {n}", { n: questions.findIndex((q) => q.id === current.id) + 1 })}{!current.required && ` · ${t("optional")}`}</Typography>
               <Typography variant="h5" sx={{ mb: current.help ? 1 : 2.5, fontWeight: 500 }}>{current.prompt}</Typography>
               {current.help && <Typography variant="body2" color="text.secondary" sx={{ mb: 2.5 }}>{current.help}</Typography>}
+              {assist?.questionId === current.id && <Alert severity="info" sx={{ mb: 2 }}>{t(assist.message)}</Alert>}
               <QuestionInput question={current} value={answers[current.id]?.value} onAnswer={(v) => tap(current, v)} disabled={phase !== "live"} />
               <Stack direction="row" spacing={1} sx={{ mt: 2 }}>
                 <Button size="small" onClick={() => send({ t: "skip", questionId: current.id })} disabled={phase !== "live"}>{t("Skip")}</Button>
@@ -307,7 +343,7 @@ export const InterviewScreen: React.FC = () => {
                 </Tooltip>
               )}
               {speaking && <Tooltip title={t("Stop talking")}><IconButton onClick={() => { stopAudio(); send({ t: "barge" }); }}><StopCircleOutlined /></IconButton></Tooltip>}
-              <TextField size="small" fullWidth placeholder={t("Type an answer or a question")} value={typed} disabled={phase !== "live" && phase !== "done"}
+              <TextField size="small" fullWidth inputRef={typeBox} placeholder={t("Type an answer or a question")} value={typed} disabled={phase !== "live" && phase !== "done"}
                 onChange={(e) => setTyped(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") sayTyped(); }} />
               <Button onClick={sayTyped} disabled={!typed.trim()}>{t("Send")}</Button>
             </Stack>

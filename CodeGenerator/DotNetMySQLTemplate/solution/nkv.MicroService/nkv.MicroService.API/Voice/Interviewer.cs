@@ -137,22 +137,24 @@ namespace nkv.MicroService.API.Voice
             return result;
         }
 
-        static readonly string[] Acks = { "Got it.", "Thank you.", "Okay.", "Thanks.", "Noted." };
-        public static string QuickAck(int turn) => Acks[turn % Acks.Length];
-
-        /// <summary>How a question is spoken: its wording, plus the choices when they are few, or a pointer to the screen.</summary>
-        public static string Spoken(Question q)
+        /// <summary>How a question is spoken in the interview's language: its wording, plus the choices when they are few, or a
+        /// pointer to the screen.</summary>
+        public static string Spoken(Question q, Phrases p = null)
         {
-            var p = q.Prompt.Trim();
+            p ??= Phrases.For("en");
+            var text = q.Prompt.Trim();
             if (q.Kind == "choice" || q.Kind == "multi")
             {
-                if (q.Options.Count <= 4 && !q.Options.Any(o => p.Contains(o, StringComparison.OrdinalIgnoreCase)))
-                    p += (q.Kind == "multi" ? " For example: " : " Is it ") + string.Join(", ", q.Options.Take(q.Options.Count - 1)) + (q.Kind == "multi" ? ", or " : ", or ") + q.Options.Last() + "?";
-                else if (q.Options.Count > 4) p += q.Kind == "multi" ? " You can name several, or pick them on the screen." : " You can pick from the options on the screen.";
+                if (q.Options.Count <= 4 && !q.Options.Any(o => text.Contains(o, StringComparison.OrdinalIgnoreCase)))
+                {
+                    var list = string.Join(", ", q.Options.Take(q.Options.Count - 1)) + ", " + p.Or + " " + q.Options.Last();
+                    text += q.Kind == "multi" ? " " + p.ForExample + " " + list + "." : " " + p.IsIt + " " + list + "?";
+                }
+                else if (q.Options.Count > 4) text += " " + (q.Kind == "multi" ? p.PickSeveral : p.PickOnScreen);
             }
-            else if (q.Kind == "scale" && q.Min != null && q.Max != null && !p.Contains(q.Max.Value.ToString()))
-                p += $" On a scale from {q.Min} to {q.Max}.";
-            return p;
+            else if (q.Kind == "scale" && q.Min != null && q.Max != null && !text.Contains(q.Max.Value.ToString()))
+                text += " " + string.Format(p.Scale, q.Min, q.Max);
+            return text;
         }
     }
 }

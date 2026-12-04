@@ -371,11 +371,13 @@ namespace nkv.MicroService.API.Controllers
             readonly JsonObject _cfg;
             readonly bool _ai;
             readonly string _language;
+            readonly Phrases _p;
             readonly bool _serverListen;
             readonly Channel<string> _utterances = Channel.CreateUnbounded<string>();
             readonly Channel<(string Text, int? Qid)> _sayQueue = Channel.CreateUnbounded<(string, int?)>();
             readonly List<(string, string)> _recent = new();
             readonly HashSet<int> _revisited = new();
+            readonly Dictionary<int, int> _misses = new();   // times in a row a question's answer wasn't understood
             CancellationTokenSource _speakCts;
             volatile bool _speaking, _ttsFailed;
             Dictionary<int, Answer> _answers = new();
@@ -386,7 +388,7 @@ namespace nkv.MicroService.API.Controllers
             public Call(VoiceController ctl, WebSocket ws, DataGuard.Caller me, Questionnaire qn, Interview.Session s, bool serverSpeech, JsonObject cfg, string language)
             {
                 _ctl = ctl; _sock = new Sock { Ws = ws }; _me = me; _qn = qn; _s = s; _serverSpeech = serverSpeech; _cfg = cfg;
-                _language = language; _serverListen = serverSpeech && ctl._speech.Settings.CanRecognize(language);
+                _language = language; _p = Phrases.For(language); _serverListen = serverSpeech && ctl._speech.Settings.CanRecognize(language);
                 _ai = ctl._ai.Enabled(cfg);
             }
 
@@ -414,8 +416,18 @@ namespace nkv.MicroService.API.Controllers
                 NvidiaSpeech.Recognizer rec = null;
                 if (_serverListen)
                     rec = _ctl._speech.StartRecognizer(
-                        partial => { if (_speaking && partial.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length >= 2) Barge(); _ = Send(new JsonObject { ["t"] = "heard", ["text"] = partial, ["final"] = false }); },
-                        final => { _ = Send(new JsonObject { ["t"] = "heard", ["text"] = final, ["final"] = true }); _utterances.Writer.TryWrite(final); },
+                        partial =>
+                        {
+                            if (IsEcho(partial, 2)) return; // the interviewer's own voice
+                            if (_speaking && partial.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length >= 2) Barge();
+                            _ = Send(new JsonObject { ["t"] = "heard", ["text"] = partial, ["final"] = false });
+                        },
+                        final =>
+                        {
+                            if (IsEcho(final)) return;
+                            _ = Send(new JsonObject { ["t"] = "heard", ["text"] = final, ["final"] = true });
+                            _utterances.Writer.TryWrite(final);
+                        },
                         err => { _ = Send(new JsonObject { ["t"] = "error", ["message"] = err + " Switching to this browser's listening; you can also type or tap.", ["listen"] = "browser" }); },
                         ct, _language);
                 var speaker = Task.Run(() => SpeakLoop(ct), ct);
@@ -472,10 +484,8 @@ namespace nkv.MicroService.API.Controllers
                     case "start":
                         if (_started) { await AskCurrent(repeat: true); return; }
                         _started = true;
-                        var intro = string.IsNullOrWhiteSpace(_qn.Intro)
-                            ? $"Hi, I'm an AI assistant, and I'll take you through {_qn.Name}. You can answer by talking, tapping the options on screen, or typing. Your answers are saved as we go, and you can change any of them before you submit."
-                            : _qn.Intro;
-                        if (_answers.Count > 0) intro = "Welcome back. Let's carry on where we left off.";
+                        var intro = string.IsNullOrWhiteSpace(_qn.Intro) ? string.Format(_p.Intro, _qn.Name) : _qn.Intro;
+                        if (_answers.Count > 0) intro = _p.WelcomeBack;
                         Say(intro, null);
                         await AskCurrent();
                         break;
@@ -563,7 +573,7 @@ namespace nkv.MicroService.API.Controllers
                 await SendState();
                 if (q == null) { await Finish(); return; }
                 await Send(new JsonObject { ["t"] = "question", ["question"] = q.ToJson(), ["progress"] = new JsonObject { ["answered"] = _s.Answered, ["total"] = _s.Total } });
-                Say(Interviewer.Spoken(q), q.Id);
+                Say(Interviewer.Spoken(q, _p), q.Id);
             }
 
             async Task SendState() => await Send(StateJson(_qn, _s, _answers));
@@ -576,14 +586,13 @@ namespace nkv.MicroService.API.Controllers
                 if (again != null)
                 {
                     _focus = again.Id;
-                    Say("Before we finish, one question that's needed was skipped.", null);
+                    Say(_p.FinishSkipped, null);
                     await Send(new JsonObject { ["t"] = "question", ["question"] = again.ToJson(), ["progress"] = new JsonObject { ["answered"] = _s.Answered, ["total"] = _s.Total } });
-                    Say(Interviewer.Spoken(again), again.Id);
+                    Say(Interviewer.Spoken(again, _p), again.Id);
                     return;
                 }
                 await Send(new JsonObject { ["t"] = "done", ["missing"] = new JsonArray(missing.Select(q => (JsonNode)q.Id).ToArray()) });
-                Say((string.IsNullOrWhiteSpace(_qn.Closing) ? "That's all my questions, thank you." : _qn.Closing)
-                    + (missing.Count > 0 ? " A few required answers are still open; they're marked on the screen." : " Please check your answers on the screen, then press Submit."), null);
+                Say((string.IsNullOrWhiteSpace(_qn.Closing) ? _p.Closing : _qn.Closing) + (missing.Count > 0 ? _p.ClosingMissing : _p.ClosingCheck), null);
             }
 
             // ---- answering
@@ -592,6 +601,7 @@ namespace nkv.MicroService.API.Controllers
             {
                 using var c = Interview.Open();
                 Interview.Record(c, _s, _qn, new Answer(q.Id, value, said, confidence, source));
+                _misses.Remove(q.Id);
                 _answers = Interview.Answers(c, _s.Id);
                 if (_focus == q.Id) { _focus = null; Interview.Advance(c, _s, _qn, _answers); }
                 await SendState();
@@ -602,7 +612,7 @@ namespace nkv.MicroService.API.Controllers
             {
                 var q = _qn.Questions.FirstOrDefault(x => x.Id == questionId);
                 if (q == null) return;
-                if (!Interview.TryNormalize(q, raw, out var value, out var problem)) { await Send(new JsonObject { ["t"] = "error", ["message"] = problem, ["questionId"] = q.Id }); return; }
+                if (!Interview.TryNormalize(q, raw, out var value, out var problem, _p)) { await Send(new JsonObject { ["t"] = "error", ["message"] = problem, ["questionId"] = q.Id }); return; }
                 var wasCurrent = Current?.Id == q.Id;
                 var before = _s.CurrentQuestionId;
                 if (wasCurrent) Barge();
@@ -612,7 +622,7 @@ namespace nkv.MicroService.API.Controllers
                 if (_ended || _paused) return;
                 if (wasCurrent || _s.CurrentQuestionId != before)
                 {
-                    if (wasCurrent) Say(Interviewer.QuickAck(_turns++), q.Id);
+                    if (wasCurrent) Say(_p.Ack(_turns++), q.Id);
                     await AskCurrent();
                 }
             }
@@ -623,7 +633,7 @@ namespace nkv.MicroService.API.Controllers
                 if (q == null) return;
                 Barge();
                 await Save(q, null, null, 1, "skip");
-                Say(q.Required ? "That's fine, we can come back to it." : "No problem.", q.Id);
+                Say(q.Required ? _p.SkippedRequired : _p.SkippedOptional, q.Id);
                 await AskCurrent();
             }
 
@@ -643,7 +653,7 @@ namespace nkv.MicroService.API.Controllers
                         {
                             _ctl._log.LogWarning(ex, "voice interpret");
                             await Send(new JsonObject { ["t"] = "thinking", ["on"] = false });
-                            Say("Sorry, I couldn't process that. Could you say it again, or tap your answer on the screen?", Current?.Id);
+                            Say(_p.NotProcessed, Current?.Id);
                         }
                         catch (Exception ex)
                         {
@@ -656,10 +666,36 @@ namespace nkv.MicroService.API.Controllers
                 catch (OperationCanceledException) { }
             }
 
-            static readonly Regex Resume = new(@"\b(continue|resume|ready|go on|carry on|i'?m back|let'?s go)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+            static readonly Regex Resume = new(@"\b(continue|resume|ready|go on|carry on|i'?m back|let'?s go|continuer|continuons|prêt|prête|continuar|sigamos|listo|lista|pronto|pronta|weiter|bereit)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+
+            static readonly Regex Word = new(@"[\p{L}\p{N}']+", RegexOptions.Compiled);
+            static List<string> Words(string t) => Word.Matches(t.ToLowerInvariant()).Select(m => m.Value).ToList();
+
+            /// <summary>True when what was "heard" is mostly the interviewer's own recent words (the microphone picked up the
+            /// speaker, e.g. browser listening without echo cancellation). Short answers ("yes", "two") are never treated as echo.</summary>
+            bool IsEcho(string said, int minWords = 3)
+            {
+                var words = Words(said);
+                if (words.Count == 0) return false;
+                var lines = _recent.Where(r => r.Item1 == "agent").TakeLast(3).Select(r => Words(r.Item2)).ToList();
+                // short: only an exact repeat of something the interviewer just said ("Thank you." heard back), never "yes" or "two"
+                if (words.Count < minWords) return lines.Any(l => l.SequenceEqual(words));
+                var agent = new HashSet<string>(lines.SelectMany(l => l));
+                return agent.Count > 0 && words.Count(agent.Contains) >= words.Count * 0.7;
+            }
+
+            /// <summary>The answer wasn't understood: say why the first time, then offer tapping or typing instead of asking again.</summary>
+            async Task Missed(Question q, string reply)
+            {
+                var n = _misses[q.Id] = _misses.GetValueOrDefault(q.Id) + 1;
+                if (n == 1) { Say(reply, q.Id); return; }
+                await Send(new JsonObject { ["t"] = "assist", ["questionId"] = q.Id, ["message"] = _p.TroubleShort });
+                if (n == 2) Say(_p.Trouble, q.Id);
+            }
 
             async Task Think(string said, CancellationToken ct)
             {
+                if (IsEcho(said)) { _ctl._log.LogDebug("voice: ignored echo of the interviewer"); await Send(new JsonObject { ["t"] = "echo", ["text"] = said }); return; }
                 var q = Current;
                 using (var c = Interview.Open()) Interview.Turn(c, _s, "person", said, q?.Id);
                 _recent.Add(("person", said));
@@ -667,25 +703,25 @@ namespace nkv.MicroService.API.Controllers
                 {
                     if (!Resume.IsMatch(said)) return;
                     _paused = false;
-                    Say("Great, let's continue.", null);
+                    Say(_p.Continue, null);
                     await AskCurrent();
                     return;
                 }
                 if (q == null)
                 {
-                    Say("You can change any answer on the screen, then press Submit when you're ready.", null);
+                    Say(_p.AfterDone, null);
                     return;
                 }
                 if (!_ai)
                 {
                     // no AI: match the words to the question directly
-                    if (Interview.TryNormalize(q, said, out var v, out var problem))
+                    if (Interview.TryNormalize(q, said, out var v, out var problem, _p))
                     {
                         await Save(q, v, said, 0.8, "voice");
-                        Say(Interviewer.QuickAck(_turns++), q.Id);
+                        Say(_p.Ack(_turns++), q.Id);
                         await AskCurrent();
                     }
-                    else Say("Sorry, I didn't catch that. " + problem, q.Id);
+                    else await Missed(q, _p.NotCaught + " " + problem);
                     return;
                 }
                 await Send(new JsonObject { ["t"] = "thinking", ["on"] = true });
@@ -696,24 +732,24 @@ namespace nkv.MicroService.API.Controllers
                 switch (it.Intent)
                 {
                     case "answer":
-                        if (!Interview.TryNormalize(q, it.Value ?? said, out var value, out var problem))
+                        if (!Interview.TryNormalize(q, it.Value ?? said, out var value, out var problem, _p))
                         {
-                            Say(string.IsNullOrWhiteSpace(it.Reply) || it.Reply.Length < 4 ? "Sorry, " + problem : "Sorry, I want to get this right. " + problem, q.Id);
+                            await Missed(q, string.IsNullOrWhiteSpace(it.Reply) || it.Reply.Length < 4 ? _p.NotCaught + " " + problem : _p.WantRight + " " + problem);
                             return;
                         }
                         await Save(q, value, said, it.Confidence, "voice");
                         foreach (var (code, raw) in it.Extra)
                         {
                             var other = upcoming.FirstOrDefault(x => x.Code.Equals(code, StringComparison.OrdinalIgnoreCase));
-                            if (other != null && !_answers.ContainsKey(other.Id) && Interview.TryNormalize(other, raw, out var ov, out _))
+                            if (other != null && !_answers.ContainsKey(other.Id) && Interview.TryNormalize(other, raw, out var ov, out _, _p))
                                 await Save(other, ov, said, Math.Min(it.Confidence, 0.8), "voice");
                         }
-                        Say(string.IsNullOrWhiteSpace(it.Reply) ? Interviewer.QuickAck(_turns++) : it.Reply, q.Id);
+                        Say(string.IsNullOrWhiteSpace(it.Reply) ? _p.Ack(_turns++) : it.Reply, q.Id);
                         await AskCurrent();
                         break;
                     case "skip":
                         await Save(q, null, said, 1, "skip");
-                        Say(string.IsNullOrWhiteSpace(it.Reply) ? "That's fine." : it.Reply, q.Id);
+                        Say(string.IsNullOrWhiteSpace(it.Reply) ? _p.SkipFine : it.Reply, q.Id);
                         await AskCurrent();
                         break;
                     case "repeat":
@@ -721,26 +757,29 @@ namespace nkv.MicroService.API.Controllers
                         break;
                     case "back":
                         var target = it.Note is { Length: > 0 } code2 ? _qn.Questions.FirstOrDefault(x => x.Code.Equals(code2.Trim(), StringComparison.OrdinalIgnoreCase) && _answers.ContainsKey(x.Id)) : null;
-                        if (target != null) { _focus = target.Id; Say(string.IsNullOrWhiteSpace(it.Reply) ? "Sure." : it.Reply, null); await AskCurrent(); }
-                        else Say("Sure. Tap the answer you'd like to change on the screen, or tell me which question.", q.Id);
+                        if (target != null) { _focus = target.Id; Say(string.IsNullOrWhiteSpace(it.Reply) ? _p.Sure : it.Reply, null); await AskCurrent(); }
+                        else Say(_p.SureWhich, q.Id);
                         break;
                     case "pause":
                         _paused = true;
-                        Say(string.IsNullOrWhiteSpace(it.Reply) ? "Of course, take your time. Say 'continue' when you're ready." : it.Reply, q.Id);
+                        Say(string.IsNullOrWhiteSpace(it.Reply) ? _p.Paused : it.Reply, q.Id);
                         break;
                     case "stop":
                         _ended = true;
-                        Say(string.IsNullOrWhiteSpace(it.Reply) ? "Okay, we'll stop here. Your answers so far are saved, and you can come back to finish." : it.Reply, null);
+                        Say(string.IsNullOrWhiteSpace(it.Reply) ? _p.Stopped : it.Reply, null);
                         await Send(new JsonObject { ["t"] = "stopped" });
                         break;
                     case "handoff":
                         _ended = true;
                         using (var c = Interview.Open()) Interview.SetStatus(c, _s, "handoff", flag: it.Note ?? "The person asked for help.");
-                        Say(string.IsNullOrWhiteSpace(it.Reply) ? "Thank you for telling me. Someone from the team will follow up with you." : it.Reply, null);
+                        Say(string.IsNullOrWhiteSpace(it.Reply) ? _p.Handoff : it.Reply, null);
                         await Send(new JsonObject { ["t"] = "handoff", ["note"] = it.Note });
                         break;
-                    default: // clarify, question
-                        Say(string.IsNullOrWhiteSpace(it.Reply) ? "Could you tell me a bit more?" : it.Reply, q.Id);
+                    case "question":
+                        Say(string.IsNullOrWhiteSpace(it.Reply) ? _p.More : it.Reply, q.Id);
+                        break;
+                    default: // clarify
+                        await Missed(q, string.IsNullOrWhiteSpace(it.Reply) ? _p.More : it.Reply);
                         break;
                 }
             }
