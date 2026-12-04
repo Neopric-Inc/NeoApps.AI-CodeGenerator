@@ -37,6 +37,7 @@ Custom screens can import only packages pinned in the UI template (`CodeGenerato
 | `@stylexjs/stylex` | 0.19.2 | Astryx runtime (peer). |
 | `@phosphor-icons/react` | 2.1.10 | Icons, when a screen doesn't use the MUI icons. One icon library per app. |
 | `react-aria-components` | 1.23.0 | Accessible primitives (combobox, date range, tree) for custom widgets. |
+| `@mediapipe/tasks-vision` | 1.3.0 | Google MediaPipe (Apache-2.0): on-device camera vision. Use through `src/neoapps/vision.ts`. |
 
 Unused packages add nothing to the app's bundle. To approve another package, add it to the template's `package.json` and `package-lock.json` with an exact, reviewed version in a generator PR, then rebuild the cloud builder. Tailwind isn't part of the UI build, so components that rely on Tailwind classes (for example BoardUI blocks) won't render styled.
 
@@ -45,6 +46,30 @@ Unused packages add nothing to the app's bundle. To approve another package, add
 - Import `@astryxdesign/core/astryx.css` and `@astryxdesign/theme-neutral/theme.css` once in `custom/index.tsx`, and wrap the screen in `<Theme theme={neutralTheme}>` (`@astryxdesign/core/theme`, `@astryxdesign/theme-neutral/built`). Don't import `reset.css`: the rest of the app is MUI.
 - Never guess props. Check them first: `npx @astryxdesign/cli component <Name>` (or `npx @astryxdesign/cli build "<what you're building>"` for a starting template). The UI build type-checks every prop (for example `Text type` is `body | large | label | supporting | code | display-1..3`), so a guessed prop fails `npm run build`.
 - Use Astryx components directly; don't wrap them in extra abstraction layers. Don't mix Astryx and MUI controls inside one screen.
+
+### Camera vision with MediaPipe
+
+For screens that react to the camera: count exercise reps from pose, detect a raised hand or gesture, check a face is centred for a
+check-in photo, count or label items on a shelf. Use the helper, not MediaPipe directly:
+
+```tsx
+import { useCamera, startVision, drawPoints } from "../neoapps/vision";
+const [on, setOn] = useState(false);                       // turn the camera on only after the person clicks
+const { videoRef, ready, error } = useCamera(on);
+const canvas = useRef<HTMLCanvasElement>(null);
+useEffect(() => ready ? startVision("pose", videoRef.current!, (r) => {
+  drawPoints(canvas.current!, videoRef.current!, r.landmarks);  // r.landmarks: one array of points per person
+}) : undefined, [ready]);
+```
+
+- Kinds: `hands`, `face`, `pose` (landmark points), `objects` (boxes with labels), `labels` (what the image shows).
+- Frames are processed in the browser; nothing is uploaded. The model file downloads once from Google's model storage (pass
+  `{ model: "/models/x.task" }` to serve your own from the app's `public/` folder).
+- Ask before turning the camera on, say what it's for, and offer a way to continue without it. Save results (a count, a label,
+  pass/fail), never camera images, unless the person explicitly takes a photo to attach.
+- Don't build features that identify people from their face or infer sensitive traits (health, emotion, age, ethnicity).
+- The camera needs https (cloud apps have it) and the person's permission; show `error` from `useCamera` when it fails.
+- The engine (~20 MB) is copied into the build only when a screen imports `../neoapps/vision`, so other apps stay small.
 
 ## 4. Visual and content rules (custom screens and public pages)
 
