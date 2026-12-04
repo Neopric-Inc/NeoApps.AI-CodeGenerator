@@ -711,8 +711,8 @@ How to answer:
 Use only the tables listed as targets. Fill required columns. Use values that exist in the source; don't invent facts. Dates as YYYY-MM-DD.
 When done, call propose_records exactly once with all rows.";
             var sources = new Dictionary<string, Source>();
-            progress?.Invoke($"Asking {_settings.Model(cfg)} to work through: {string.Join(", ", targets)}");
-            var (text2, _, proposal) = await _claude.RunAsync(_settings.Model(cfg), system,
+            progress?.Invoke($"Asking {_settings.WorkflowModel(cfg)} to work through: {string.Join(", ", targets)}");
+            var (text2, _, proposal) = await _claude.RunAsync(_settings.WorkflowModel(cfg), system,
                 new JsonArray(new JsonObject { ["role"] = "user", ["content"] = sb.ToString() }), tools,
                 int.TryParse(Environment.GetEnvironmentVariable("AI_WORKFLOW_MAX_TOKENS"), out var wmt) && wmt > 0 ? wmt : 40000, // reasoning models spend part of this on thinking
                 (name, input) => { progress?.Invoke(DescribeTool(name, input)); return RunTool(name, input, u, sources, ct); },

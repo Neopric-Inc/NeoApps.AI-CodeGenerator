@@ -86,7 +86,10 @@ namespace nkv.MicroService.API.Ai
         /// <summary>Model that reads scanned pages and photos. OpenAI-compatible text models can't see images, so NVIDIA's hosted
         /// API defaults to its document vision model; elsewhere set AI_VISION_MODEL (or ui.config ai.visionModel).</summary>
         public string VisionModel(JsonObject cfg) => Env("AI_VISION_MODEL") ?? cfg["visionModel"]?.GetValue<string>()
-            ?? (IsOpenAi && IsNvidiaHosted ? "nvidia/nemotron-nano-12b-v2-vl" : Model(cfg));
+            ?? (IsOpenAi && IsNvidiaHosted ? "nvidia/nemotron-3.5-super-vl-120b-a12b" : Model(cfg));
+        /// <summary>Model for AI workflows (reading documents and proposing records): AI_WORKFLOW_MODEL, ui.config ai.workflowModel,
+        /// otherwise the assistant's model. Lets a larger model do the heavy work while chat stays fast.</summary>
+        public string WorkflowModel(JsonObject cfg) => Env("AI_WORKFLOW_MODEL") ?? cfg["workflowModel"]?.GetValue<string>() ?? Model(cfg);
         /// <summary>Short notice shown to everyone who uses the assistant or uploads files (AI_NOTICE), e.g. that NeoApps'
         /// demo AI runs on a third-party trial service. Set by the platform, not by the app.</summary>
         public string Notice => Env("AI_NOTICE") is { } n ? (n.Length > 400 ? n[..400] : n) : null;
