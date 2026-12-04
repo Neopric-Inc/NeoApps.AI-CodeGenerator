@@ -10,6 +10,8 @@
     "preview": "vite preview --port 3100"
   },
   "dependencies": {
+    "@astryxdesign/core": "0.7.17",
+    "@astryxdesign/theme-neutral": "0.7.17",
     "@emotion/cache": "^11.14.0",
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
@@ -17,10 +19,13 @@
     "@mui/icons-material": "^9.5.0",
     "@mui/material": "^9.5.0",
     "@mui/x-charts": "9.18.0",
+    "@phosphor-icons/react": "2.1.10",
+    "@stylexjs/stylex": "0.19.2",
     "date-fns": "4.4.0",
     "jspdf": "4.2.1",
     "leaflet": "1.9.4",
     "react": "^19.3.1",
+    "react-aria-components": "1.23.0",
     "react-dom": "^19.3.1",
     "react-leaflet": "5.0.0",
     "react-router-dom": "^7.18.5",

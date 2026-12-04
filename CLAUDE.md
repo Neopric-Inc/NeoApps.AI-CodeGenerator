@@ -37,7 +37,8 @@ Work in the app's planning folder `workspace/<App>/` (git-ignored): `requirement
    `./neoapps import-db <App> copy` (ids kept, re-runnable). Big or public databases: `import-db <App> tables --search …`, then
    `map --only T1,T2 --filters f.json` (row conditions/limits); tell the user the result's `notice`. Source changed: `map`,
    `evolve`, `copy`. See `docs/IMPORT-DB.md`.
-3. **Design the UI** (recommended): write `workspace/<App>/ui.config.json` following `neoapps_ui_config_guide`
+3. **Design the UI.** Read the [NeoApps UI design skill](.agents/skills/neoapps-ui-design/SKILL.md) for public pages, admin screens, forms, CMS, or visual themes.
+   Plan separate entry paths for visitors and staff when both exist, then write `workspace/<App>/ui.config.json` following `neoapps_ui_config_guide`
    (`src/NeoApps.Mcp/Tools/UiConfigTools.cs`). It sets menu groups, labels, select options and colours for
    status/type columns, list columns, form order, dashboard cards, theme, and `roles` matching how the user described
    who does what. Model enum-like columns as VARCHAR in the schema and give them options here.
@@ -51,7 +52,9 @@ Work in the app's planning folder `workspace/<App>/` (git-ignored): `requirement
    components per table: very large schemas, e.g. 100+ tables, exceed the CRA type checker's memory; use the admin UI for those).
    **Custom screens:** if the user needs something the schema-driven UI can't do (a personal summary page, a calculation,
    a one-click action), write it in `workspace/<App>/custom/index.tsx` (exports `extensions`: `routes`, `nav`,
-   `dashboardTop`, `recordActions`; example `samples/splitshare/custom`). It is copied into the app on every generate.
+   `dashboardTop`, `recordActions`; example `samples/splitshare/custom`). It is copied into the app on every generate. Custom screens can import only the packages
+   pinned in the UI template (`CodeGenerator/ReactTsTemplate3/ReactTsProject/package.json`), now including Meta's Astryx design system
+   (`@astryxdesign/core`, `@astryxdesign/theme-neutral`, `@stylexjs/stylex`), `@phosphor-icons/react` and `react-aria-components`.
    **Public pages** (a shop, a booking or contact form for people without a login): add a `Public` role in ui.config.json
    `roles` granting only what visitors need (e.g. `{"products": "r", "orders": "c"}`; never `*`), and pages in
    `custom/index.tsx` `publicRoutes` that call `publicApi(...)`. The generic `v1/api/public/{table}` API exposes only tables
