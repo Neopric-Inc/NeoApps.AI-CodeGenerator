@@ -108,26 +108,57 @@ namespace nkv.MicroService.API.Voice
         public const int MicSampleRate = 16000;   // what the browser sends: 16-bit mono PCM
         public const int VoiceSampleRate = 22050; // what we ask the voice for
         readonly SpeechSettings _s;
-        GrpcChannel _channel;
-        string _channelFor;
-        readonly object _lock = new();
-
+        // NVIDIA's hosted gateway pins a session to the TCP connection it arrives on, so calls to different models (or
+        // different people's streams) must not share one connection: the voice gets its own long-lived connection, and every
+        // speech-to-text stream opens a fresh one that closes with it.
         public NvidiaSpeech(SpeechSettings s) { _s = s; }
         public SpeechSettings Settings => _s;
 
-        GrpcChannel Channel()
+        GrpcChannel _ttsChannel;
+        string _ttsFor;
+        readonly object _lock = new();
+
+        static NvidiaSpeech()
+        {
+            // the .NET client's RTT pings for window sizing can make gateways reset long streams; fixed windows are plenty here
+            AppContext.SetSwitch("System.Net.SocketsHttpHandler.Http2FlowControl.DisableDynamicWindowSizing", true);
+        }
+
+        string Address() => _s.Server.Contains("://") ? _s.Server : "https://" + _s.Server.Replace(":443", "");
+
+        static GrpcChannel NewChannel(string address) => GrpcChannel.ForAddress(address, new GrpcChannelOptions
+        {
+            MaxReceiveMessageSize = 16 * 1024 * 1024,
+            HttpHandler = new System.Net.Http.SocketsHttpHandler
+            {
+                EnableMultipleHttp2Connections = true,
+                // keep the connection alive while the person is quiet (the gateway drops idle HTTP/2 connections)
+                KeepAlivePingDelay = TimeSpan.FromSeconds(20),
+                KeepAlivePingTimeout = TimeSpan.FromSeconds(10),
+                KeepAlivePingPolicy = System.Net.Http.HttpKeepAlivePingPolicy.WithActiveRequests,
+                PooledConnectionIdleTimeout = TimeSpan.FromMinutes(2),
+                ConnectTimeout = TimeSpan.FromSeconds(10),
+            },
+            DisposeHttpClient = true,
+        });
+
+        GrpcChannel TtsChannel()
         {
             lock (_lock)
             {
-                var server = _s.Server.Contains("://") ? _s.Server : "https://" + _s.Server.Replace(":443", "");
-                if (_channel == null || _channelFor != server)
-                {
-                    _channel?.Dispose();
-                    _channel = GrpcChannel.ForAddress(server, new GrpcChannelOptions { MaxReceiveMessageSize = 16 * 1024 * 1024 });
-                    _channelFor = server;
-                }
-                return _channel;
+                var address = Address();
+                if (_ttsChannel == null || _ttsFor != address) { _ttsChannel?.Dispose(); _ttsChannel = NewChannel(address); _ttsFor = address; }
+                return _ttsChannel;
             }
+        }
+
+        /// <summary>A short, readable reason from a gRPC failure (the inner HTTP/2 cause included), for logs and the screen.</summary>
+        internal static string Reason(RpcException ex)
+        {
+            var inner = ex.Status.DebugException;
+            while (inner?.InnerException != null) inner = inner.InnerException;
+            var detail = string.IsNullOrWhiteSpace(ex.Status.Detail) ? ex.StatusCode.ToString() : ex.Status.Detail;
+            return inner != null && !detail.Contains(inner.Message, StringComparison.Ordinal) ? $"{detail} ({inner.Message})" : detail;
         }
 
         /// <summary>Speaks <paramref name="text"/>: yields 16-bit mono PCM chunks at <see cref="VoiceSampleRate"/> as they are made.</summary>
@@ -138,7 +169,7 @@ namespace nkv.MicroService.API.Voice
                 await foreach (var chunk in RelaySynthesize(text, voice, language, ct)) yield return chunk;
                 yield break;
             }
-            var client = new RivaSpeechSynthesis.RivaSpeechSynthesisClient(Channel());
+            var client = new RivaSpeechSynthesis.RivaSpeechSynthesisClient(TtsChannel());
             var req = new SynthesizeSpeechRequest
             {
                 Text = text, LanguageCode = language ?? _s.Language, Encoding = AudioEncoding.LinearPcm,
@@ -151,7 +182,7 @@ namespace nkv.MicroService.API.Voice
                 await call.RequestStream.WriteAsync(req, ct);
                 await call.RequestStream.CompleteAsync();
             }
-            catch (RpcException ex) when (ex.StatusCode != StatusCode.Cancelled) { throw new SpeechException("The voice service couldn't start: " + ex.Status.Detail, ex); }
+            catch (RpcException ex) when (ex.StatusCode != StatusCode.Cancelled) { throw new SpeechException("The voice service couldn't start: " + Reason(ex), ex); }
             using (call)
             {
                 while (true)
@@ -159,7 +190,7 @@ namespace nkv.MicroService.API.Voice
                     bool more;
                     try { more = await call.ResponseStream.MoveNext(ct); }
                     catch (RpcException ex) when (ex.StatusCode == StatusCode.Cancelled) { yield break; }
-                    catch (RpcException ex) { throw new SpeechException("The voice service failed: " + ex.Status.Detail, ex); }
+                    catch (RpcException ex) { throw new SpeechException("The voice service failed: " + Reason(ex), ex); }
                     if (!more) yield break;
                     var audio = call.ResponseStream.Current.Audio;
                     if (audio != null && audio.Length > 0) yield return audio.ToByteArray();
@@ -223,6 +254,7 @@ namespace nkv.MicroService.API.Voice
             }
 
             public void Push(byte[] pcm16) => _audio.Writer.TryWrite(pcm16);
+            static readonly byte[] Silence = new byte[MicSampleRate / 10 * 2]; // 100 ms
 
             async Task Run(Action<string> onPartial, Action<string> onFinal, Action<string> onError, CancellationToken ct)
             {
@@ -238,7 +270,7 @@ namespace nkv.MicroService.API.Voice
                     catch (RpcException ex) when (ex.StatusCode == StatusCode.Cancelled && ct.IsCancellationRequested) { return; }
                     catch (Exception ex)
                     {
-                        if (++failures >= 3) { onError?.Invoke("Speech recognition stopped: " + (ex is RpcException r ? r.Status.Detail : ex.Message)); return; }
+                        if (++failures >= 3) { onError?.Invoke("Speech recognition stopped: " + (ex is RpcException r ? Reason(r) : ex.Message)); return; }
                         try { await Task.Delay(500 * failures, ct); } catch (OperationCanceledException) { return; }
                     }
                 }
@@ -247,7 +279,8 @@ namespace nkv.MicroService.API.Voice
             async Task OneStream(Action<string> onPartial, Action<string> onFinal, CancellationToken ct)
             {
                 if (_sp._s.Mode == "relay") { await RelayStream(onPartial, onFinal, ct); return; }
-                var client = new RivaSpeechRecognition.RivaSpeechRecognitionClient(_sp.Channel());
+                using var channel = NewChannel(_sp.Address());
+                var client = new RivaSpeechRecognition.RivaSpeechRecognitionClient(channel);
                 using var streamCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
                 using var call = client.StreamingRecognize(_sp._s.Headers(_sp._s.AsrFunctionId), cancellationToken: streamCts.Token);
                 await call.RequestStream.WriteAsync(new StreamingRecognizeRequest
@@ -268,9 +301,22 @@ namespace nkv.MicroService.API.Voice
                     var until = DateTime.UtcNow.AddMinutes(4);
                     try
                     {
-                        while (DateTime.UtcNow < until && await _audio.Reader.WaitToReadAsync(streamCts.Token))
+                        while (DateTime.UtcNow < until)
+                        {
+                            // no microphone audio for a second (muted, paused): send silence, or the recogniser ends the stream as idle
+                            using var wait = CancellationTokenSource.CreateLinkedTokenSource(streamCts.Token);
+                            wait.CancelAfter(TimeSpan.FromSeconds(1));
+                            bool more;
+                            try { more = await _audio.Reader.WaitToReadAsync(wait.Token); }
+                            catch (OperationCanceledException) when (!streamCts.IsCancellationRequested)
+                            {
+                                await call.RequestStream.WriteAsync(new StreamingRecognizeRequest { AudioContent = ByteString.CopyFrom(Silence) }, streamCts.Token);
+                                continue;
+                            }
+                            if (!more) break;
                             while (_audio.Reader.TryRead(out var chunk))
                                 await call.RequestStream.WriteAsync(new StreamingRecognizeRequest { AudioContent = ByteString.CopyFrom(chunk) }, streamCts.Token);
+                        }
                         await call.RequestStream.CompleteAsync();
                     }
                     catch (OperationCanceledException) { }

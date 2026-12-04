@@ -25,6 +25,11 @@ Browser (mic + speaker) ⇄ WebSocket ⇄ app API ── speech-to-text, streami
   can be edited at any time. Changing an earlier answer removes answers to questions that no longer apply.
 - **Without a speech service**, the screen uses the browser's own speech recognition and voice. **Without an AI key**, spoken
   and typed answers are matched to the question directly, with no follow-up questions.
+- **Echo and getting stuck.** Anything heard that is just the interviewer's own words (browser listening has no echo
+  cancellation for the interviewer's voice) is ignored. After two answers it can't understand for the same question, the
+  interviewer stops asking again aloud and the screen asks the person to tap or type instead.
+- **Languages.** The interviewer's own lines (greeting, acknowledgements, "Is it A, B or C?", the answer checks) are in
+  English, French, Spanish, Portuguese or German following the questionnaire's `language`; the AI's replies follow it too.
 - **Handoff.** If someone is in distress, describes an emergency or asks for a person, the interview stops, the session is
   flagged **Asked for a person** and they're told the team will follow up (and to contact emergency services if it's urgent).
 
@@ -70,7 +75,8 @@ up), the interview switches to the browser's speech and carries on. The browser'
 `Voice/SpeechRelay.cs` is the relay; any app can serve it to others behind its own access checks.
 
 Keys are secret settings: never put them in files or chat. NVIDIA's hosted endpoints are a free trial service for evaluation.
-For production, use a paid NVIDIA plan or a self-hosted Riva. `nemotron-asr-streaming` is English only. To check a key, run
+For production, use a paid NVIDIA plan or a self-hosted Riva. NVIDIA's hosted gateway ties each connection to the
+first model used on it, so the voice keeps its own connection and every speech-to-text stream opens a new one. `nemotron-asr-streaming` is English only. To check a key, run
 the speech test script (`scripts/test-nvidia-voice.sh`).
 
 Expect about 1-1.5 seconds from the end of someone's sentence to the start of the reply: end-of-speech detection, one AI call,
