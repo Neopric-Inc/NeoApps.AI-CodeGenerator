@@ -14,8 +14,11 @@ using UglyToad.PdfPig.Writer;
 namespace nkv.MicroService.API.Ai
 {
     /// <summary>
-    /// Reads scanned PDFs, photos and images with Claude (vision / PDF input). Images are re-oriented from EXIF, converted
-    /// (BMP, WebP, TIFF pages) and downscaled to stay within the API limits; long PDFs are sent in small page batches.
+    /// Reads scanned PDFs, photos and images with Claude (vision / PDF input) or an OpenAI-compatible vision model. Images are
+    /// re-oriented from EXIF, converted (BMP, WebP, TIFF pages) and downscaled to stay within the API limits; long PDFs are sent
+    /// to Claude in small page batches. For OpenAI-compatible endpoints each PDF page is rendered to an image (any scanner
+    /// encoding: JBIG2, CCITT, JPEG 2000...), and with a size budget (NVIDIA's hosted API takes images up to ~180 KB inline)
+    /// pages are sent in grayscale at the best quality that fits.
     /// </summary>
     public sealed class DocumentOcr
     {
@@ -32,12 +35,16 @@ namespace nkv.MicroService.API.Ai
         private readonly CancellationToken _ct;
 
         private readonly bool _imagesOnly;
+        private readonly int _maxImageBytes;
+        private const int MaxPdfPages = 300;
 
         /// <param name="imagesOnly">OpenAI-compatible endpoints can't take PDFs: send each page's scanned image instead.</param>
-        public DocumentOcr(ClaudeClient claude, string model, CancellationToken ct, bool imagesOnly = false)
+        /// <param name="maxImageBytes">Largest JPEG the endpoint accepts inline (0 = no limit beyond the 2000 px edge).</param>
+        public DocumentOcr(ClaudeClient claude, string model, CancellationToken ct, bool imagesOnly = false, int maxImageBytes = 0)
         {
             _claude = claude;
             _imagesOnly = imagesOnly;
+            _maxImageBytes = maxImageBytes;
             _model = model;
             _ct = ct;
         }
@@ -69,8 +76,27 @@ namespace nkv.MicroService.API.Ai
             return pages;
         }
 
-        /// <summary>Scanned PDFs hold one picture per page: extract it and read it as an image (no PDF rendering needed).</summary>
+        /// <summary>Renders each PDF page to an image and reads it (works for every scanner encoding). Falls back to the page's
+        /// embedded pictures if the PDF can't be rendered.</summary>
         private List<string> PdfAsImages(byte[] bytes)
+        {
+            int count;
+            try { count = PDFtoImage.Conversion.GetPageCount(bytes); }
+            catch (Exception) { return PdfEmbeddedImages(bytes); }
+            if (count > MaxPdfPages) throw new AiException($"This PDF has {count} pages; scanned PDFs up to {MaxPdfPages} pages can be read. Split it and upload the parts.");
+            var pages = new List<string>();
+            for (var p = 0; p < count; p++)
+            {
+                _ct.ThrowIfCancellationRequested();
+                using var bmp = PDFtoImage.Conversion.ToImage(bytes, page: p, options: new PDFtoImage.RenderOptions(Dpi: 200, WithAnnotations: true));
+                var text = AskImage(Encode(bmp, _maxImageBytes));
+                pages.Add(text.Length > 0 ? text : "[illegible]");
+            }
+            return pages;
+        }
+
+        /// <summary>Fallback: the largest pictures embedded in each page (no rendering).</summary>
+        private List<string> PdfEmbeddedImages(byte[] bytes)
         {
             var pages = new List<string>();
             using var doc = PdfDocument.Open(bytes);
@@ -80,31 +106,28 @@ namespace nkv.MicroService.API.Ai
                 foreach (var img in page.GetImages().OrderByDescending(i => i.WidthInSamples * i.HeightInSamples).Take(3))
                 {
                     byte[] jpeg = null;
-                    try { jpeg = img.TryGetPng(out var png) ? ToJpeg(png) : ToJpeg(img.RawBytes.ToArray()); }
+                    try { jpeg = img.TryGetPng(out var png) ? Jpeg(png) : Jpeg(img.RawBytes.ToArray()); }
                     catch (AiException) { }
                     if (jpeg == null) continue;
-                    text.Add(Ask(new JsonObject
-                    {
-                        ["type"] = "image",
-                        ["source"] = new JsonObject { ["type"] = "base64", ["media_type"] = "image/jpeg", ["data"] = Convert.ToBase64String(jpeg) },
-                    }, null));
+                    text.Add(AskImage(jpeg));
                 }
                 pages.Add(text.Count > 0 ? string.Join("\n", text) : "[illegible]");
             }
             return pages;
         }
 
+        private string AskImage(byte[] jpeg) => Ask(new JsonObject
+        {
+            ["type"] = "image",
+            ["source"] = new JsonObject { ["type"] = "base64", ["media_type"] = "image/jpeg", ["data"] = Convert.ToBase64String(jpeg) },
+        }, null);
+
+        private byte[] Jpeg(byte[] bytes) => ToJpeg(bytes, _maxImageBytes);
+
         private List<string> Image(byte[] bytes, string ext)
         {
-            var images = ext.ToLowerInvariant() is ".tif" or ".tiff" ? TiffPages(bytes) : new List<byte[]> { ToJpeg(bytes) };
-            var pages = new List<string>();
-            foreach (var jpeg in images)
-                pages.Add(Ask(new JsonObject
-                {
-                    ["type"] = "image",
-                    ["source"] = new JsonObject { ["type"] = "base64", ["media_type"] = "image/jpeg", ["data"] = Convert.ToBase64String(jpeg) },
-                }, null));
-            return pages;
+            var images = ext.ToLowerInvariant() is ".tif" or ".tiff" ? TiffPages(bytes, _maxImageBytes) : new List<byte[]> { Jpeg(bytes) };
+            return images.Select(AskImage).ToList();
         }
 
         private string Ask(JsonObject block, string extra)
@@ -125,23 +148,43 @@ namespace nkv.MicroService.API.Ai
         // ------------------------------------------------------------------ image handling
 
         /// <summary>Decodes any image Skia supports, applies EXIF orientation, downsizes and re-encodes as JPEG.</summary>
-        public static byte[] ToJpeg(byte[] bytes)
+        public static byte[] ToJpeg(byte[] bytes, int maxBytes = 0)
         {
             using var codec = SKCodec.Create(new MemoryStream(bytes))
                 ?? throw new AiException("This image format can't be read here. Please upload it as JPG, PNG or PDF (iPhone HEIC photos: Settings > Camera > Formats > Most Compatible).");
             using var raw = SKBitmap.Decode(codec) ?? throw new AiException("The image couldn't be decoded.");
             using var oriented = Orient(raw, codec.EncodedOrigin);
-            return Encode(oriented);
+            return Encode(oriented, maxBytes);
         }
 
-        private static byte[] Encode(SKBitmap bmp)
+        /// <summary>JPEG at up to 2000 px. With a byte budget: grayscale, then lower quality, then a smaller edge until it fits
+        /// (text stays readable down to ~1000 px for a letter page).</summary>
+        public static byte[] Encode(SKBitmap bmp, int maxBytes = 0)
         {
-            var scale = Math.Min(1.0, (double)MaxEdge / Math.Max(bmp.Width, bmp.Height));
-            using var resized = scale < 1
-                ? bmp.Resize(new SKImageInfo(Math.Max(1, (int)(bmp.Width * scale)), Math.Max(1, (int)(bmp.Height * scale))), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear))
-                : null;
-            using var img = SKImage.FromBitmap(resized ?? bmp);
-            using var data = img.Encode(SKEncodedImageFormat.Jpeg, 85);
+            if (maxBytes <= 0) return EncodeAt(bmp, MaxEdge, 85, false);
+            byte[] last = null;
+            foreach (var edge in new[] { MaxEdge, 1700, 1400, 1200, 1000, 800 })
+                foreach (var quality in new[] { 80, 65, 50, 40 })
+                {
+                    last = EncodeAt(bmp, edge, quality, true);
+                    if (last.Length <= maxBytes) return last;
+                }
+            return last;
+        }
+
+        private static byte[] EncodeAt(SKBitmap bmp, int maxEdge, int quality, bool gray)
+        {
+            var scale = Math.Min(1.0, (double)maxEdge / Math.Max(bmp.Width, bmp.Height));
+            var w = Math.Max(1, (int)(bmp.Width * scale)); var h = Math.Max(1, (int)(bmp.Height * scale));
+            using var surface = SKSurface.Create(new SKImageInfo(w, h, SKColorType.Rgba8888, SKAlphaType.Premul));
+            surface.Canvas.Clear(SKColors.White); // transparent PNGs become white, not black
+            using var paint = new SKPaint();
+            if (gray) paint.ColorFilter = SKColorFilter.CreateColorMatrix(new float[] {
+                0.299f, 0.587f, 0.114f, 0, 0,  0.299f, 0.587f, 0.114f, 0, 0,  0.299f, 0.587f, 0.114f, 0, 0,  0, 0, 0, 1, 0 });
+            using var src = SKImage.FromBitmap(bmp);
+            surface.Canvas.DrawImage(src, new SKRect(0, 0, w, h), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear), paint);
+            using var img = surface.Snapshot();
+            using var data = img.Encode(SKEncodedImageFormat.Jpeg, quality);
             return data.ToArray();
         }
 
@@ -160,7 +203,7 @@ namespace nkv.MicroService.API.Ai
         }
 
         /// <summary>Every page of a (multi-page) TIFF scan as JPEG.</summary>
-        private static List<byte[]> TiffPages(byte[] bytes)
+        private static List<byte[]> TiffPages(byte[] bytes, int maxBytes)
         {
             var result = new List<byte[]>();
             using var tif = Tiff.ClientOpen("upload", "r", new MemoryStream(bytes), new TiffStream()) ?? throw new AiException("Not a valid TIFF file.");
@@ -173,7 +216,7 @@ namespace nkv.MicroService.API.Ai
                 if (!tif.ReadRGBAImageOriented(w, h, raster, Orientation.TOPLEFT)) continue;
                 using var bmp = new SKBitmap(new SKImageInfo(w, h, SKColorType.Rgba8888, SKAlphaType.Unpremul));
                 Marshal.Copy(raster, 0, bmp.GetPixels(), raster.Length);
-                result.Add(Encode(bmp));
+                result.Add(Encode(bmp, maxBytes));
             } while (result.Count < 60 && tif.ReadDirectory());
             return result;
         }
