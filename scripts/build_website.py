@@ -1434,7 +1434,7 @@ con = section(None, "Connector", "The NeoApps Cloud connector",
 """)
 page("connector.html", "Connector · NeoApps.AI", "Use NeoApps Cloud from Claude or ChatGPT: what the connector does, what data it shares, and how to get help.", con)
 
-priv = section(None, "Privacy", "Privacy policy", f"Last updated {UPDATED}. This policy covers NeoApps Cloud (cloud.neoapps.ai), the NeoApps connector for AI assistants, and this website. NeoApps is run by Neopric Inc. (“we”).",
+priv = section(None, "Privacy", "Privacy policy", "Last updated 4 December 2026. This policy covers NeoApps Cloud (cloud.neoapps.ai), the NeoApps connector for AI assistants, and this website. NeoApps is run by Neopric Inc. (“we”).",
     "", first=True) \
 + section("collect", "", "What we collect", None,
     """        <ul class="plain-list">
@@ -1453,7 +1453,7 @@ priv = section(None, "Privacy", "Privacy policy", f"Last updated {UPDATED}. This
     """        <ul class="plain-list">
           <li>To build, host, back up and bill your apps, and to keep the service secure.</li>
           <li>To email you about your account (sign-in help, billing, service changes).</li>
-          <li>We don't sell personal data and don't use your app data to train AI models.</li>
+          <li>We don't sell personal data and don't use your app data to train AI models. (If an app owner turns on demo AI, see NVIDIA below.)</li>
         </ul>
 """, white=True) \
 + section("access", "", "Who can access app data", None,
@@ -1464,6 +1464,7 @@ priv = section(None, "Privacy", "Privacy policy", f"Last updated {UPDATED}. This
           <li><strong>Microsoft Azure:</strong> hosting, databases, storage and email delivery, in the region you choose.</li>
           <li><strong>Stripe:</strong> payments. For apps that take card payments, the app owner's business, ID and bank details are entered in Stripe's own form and go to Stripe, not to us; we keep only their Stripe account id and whether it can take payments, and we keep 1% of each card payment.</li>
           <li><strong>AI providers you choose:</strong> only when you turn on AI in an app with your own key; the app sends the data its AI features need to that provider.</li>
+          <li><strong>NVIDIA (demo AI only):</strong> if an app owner turns on NeoApps demo AI instead of adding their own key, the questions and files people send to that app's AI go to NVIDIA's free trial service, which may use them to improve its products. The owner agrees to this first, and the app shows a notice to everyone using its AI. Demo AI isn't meant for confidential or personal information; adding your own key replaces it.</li>
           <li>When the law requires it.</li>
         </ul>
 """, white=True) \
