@@ -55,10 +55,15 @@ permissions, validations, numbering and audit apply. `"voice": false` in ui.conf
 
 ## Speech settings (API environment)
 
+Two providers: **Azure Speech** (Azure AI Foundry) when `SPEECH_KEY` is set, otherwise **NVIDIA**.
+
 | Variable | Default | |
 |---|---|---|
+| `SPEECH_KEY` + `SPEECH_REGION` | | Azure Speech: a Speech (or Foundry) resource's key and region, e.g. `eastus`. Used first when set |
+| `SPEECH_ENDPOINT` | | the resource's own endpoint (`https://NAME.cognitiveservices.azure.com`) instead of the region |
+| `AZURE_VOICE` | `en-US-AvaMultilingualNeural` | Azure voice; the multilingual default also speaks French, Spanish and others. An HD voice: `en-US-Ava:DragonHDLatestNeural` |
 | `NVIDIA_API_KEY` | the AI key when the AI runs on NVIDIA's API | key for NVIDIA's hosted speech (build.nvidia.com) |
-| `VOICE_SPEECH` | `nvidia` | `off` = use the browser's speech |
+| `VOICE_SPEECH` | Azure when its key is set, else `nvidia` | `azure`, `nvidia`, or `off` (the browser's speech) |
 | `VOICE_SPEECH_SERVER` | `https://grpc.nvcf.nvidia.com` | a self-hosted Riva/NIM: `http://host:50051` (no key needed) |
 | `VOICE_ASR_FUNCTION_ID` | nemotron-asr-streaming | hosted speech-to-text model |
 | `VOICE_TTS_FUNCTION_ID` | magpie-tts-multilingual | hosted voice model |
@@ -78,6 +83,12 @@ Keys are secret settings: never put them in files or chat. NVIDIA's hosted endpo
 For production, use a paid NVIDIA plan or a self-hosted Riva. NVIDIA's hosted gateway ties each connection to the
 first model used on it, so the voice keeps its own connection and every speech-to-text stream opens a new one. `nemotron-asr-streaming` is English only. To check a key, run
 the speech test script (`scripts/test-nvidia-voice.sh`).
+
+**Azure Speech** listens in every language it supports (the interview's `language`), so French or Spanish interviews also
+listen on the server. Create a Speech resource (free tier F0: 5 hours of listening and 0.5M characters of voice a month), then set
+`SPEECH_KEY` and `SPEECH_REGION` as secret settings. Use it when NVIDIA's hosted service isn't reachable from where the app runs:
+NVIDIA's gateway refuses connections from some cloud hosts (Admin > Interviews > Test voice service shows it as every call
+failing in a fraction of a second). Questionnaire voices written for NVIDIA fall back to `AZURE_VOICE`.
 
 Expect about 1-1.5 seconds from the end of someone's sentence to the start of the reply: end-of-speech detection, one AI call,
 and the first audio of the voice, which streams while the rest is made.

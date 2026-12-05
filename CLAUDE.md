@@ -81,8 +81,8 @@ Work in the app's planning folder `workspace/<App>/` (git-ignored): `requirement
    the person can interrupt), tapping options or typing, with live answers, branching ("only ask if"), required questions,
    review and an optional record created on submit. Put the questionnaires in ui.config.json `"voice": {"questionnaires": [...]}`
    (they appear in the app by themselves; example `samples/voice-intake`, 40 questions with branching); admins can also edit them in
-   Admin > Interviews; members take them from Interviews. Speech runs on NVIDIA (`NVIDIA_API_KEY`, the AI key when the AI is on
-   NVIDIA's API, or NeoApps Cloud's relay for demo-AI apps), otherwise in the browser. A questionnaire can set `"language"`.
+   Admin > Interviews; members take them from Interviews. Speech runs on Azure Speech (`SPEECH_KEY` + `SPEECH_REGION`, used first when set) or NVIDIA (`NVIDIA_API_KEY`, the AI key when the AI is on
+   NVIDIA's API, or NeoApps Cloud's relay for demo-AI apps), otherwise in the browser. Admin > Interviews > Test voice service checks it from the server. A questionnaire can set `"language"`.
    So a voice intake, screening or survey needs no tables, custom screen or code. `"voice": false` turns it off. Details: `docs/VOICE.md`.
    **Team chat and calls (built in):** `"chat": true` in ui.config.json gives members WhatsApp-style direct and group chat
    (read receipts, typing, online, bell notifications) and voice/video calls of up to 4 people (WebRTC between browsers;

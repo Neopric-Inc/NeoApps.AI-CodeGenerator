@@ -55,6 +55,7 @@ namespace nkv.MicroService.API.Voice
             var report = new JsonObject
             {
                 ["mode"] = s.Mode ?? "browser",
+                ["provider"] = s.Provider,
                 ["server"] = s.Server,
                 ["keySource"] = s.KeySource,
                 ["keyPresent"] = !string.IsNullOrWhiteSpace(key),
@@ -66,6 +67,44 @@ namespace nkv.MicroService.API.Voice
             };
             var address = sp.Address();
             byte[] audio = null;
+
+            if (s.Provider == "azure")
+            {
+                report["server"] = !string.IsNullOrWhiteSpace(s.AzureEndpoint) ? s.AzureEndpoint : $"Azure Speech ({s.AzureRegion})";
+                report["keySource"] = "SPEECH_KEY";
+                report["keyPresent"] = !string.IsNullOrWhiteSpace(s.AzureKey);
+                report["keyEnding"] = s.AzureKey is { Length: > 8 } ak ? ak[^4..] : null;
+                report["keyLooksLikeNvidia"] = null;
+                report["voice"] = s.AzureVoice;
+                steps.Add(await Step("azure-key", "Azure Speech accepts the key (lists the voices)", async () =>
+                {
+                    using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+                    using var req = new HttpRequestMessage(HttpMethod.Get, AzureSpeech.VoicesUrl(s));
+                    req.Headers.TryAddWithoutValidation("Ocp-Apim-Subscription-Key", s.AzureKey);
+                    using var res = await http.SendAsync(req, ct);
+                    var body = await res.Content.ReadAsStringAsync(ct);
+                    if (!res.IsSuccessStatusCode) throw new Exception($"Azure answered {(int)res.StatusCode} {AzureSpeech.Explain((int)res.StatusCode)}");
+                    var voices = JsonNode.Parse(body) as JsonArray;
+                    var has = voices?.Any(v => v?["ShortName"]?.GetValue<string>() == s.AzureVoice) == true;
+                    return $"{voices?.Count ?? 0} voices; {s.AzureVoice} {(has ? "is available" : "is NOT offered in this region: set AZURE_VOICE")}";
+                }));
+                steps.Add(await Step("azure-voice", "Voice (text-to-speech)", async () =>
+                {
+                    var buf = new System.IO.MemoryStream();
+                    await foreach (var chunk in AzureSpeech.Synthesize(s, Phrase, s.AzureVoice, s.Language, 16000, ct)) buf.Write(chunk);
+                    audio = buf.ToArray();
+                    return $"{audio.Length / 1024} KB of audio";
+                }));
+                steps.Add(await Step("azure-listen", "Speech-to-text (streaming)", async () =>
+                {
+                    var heard = await AzureSpeech.RecognizeOnce(s, s.Language, audio ?? new byte[32000], ct);
+                    return string.IsNullOrEmpty(heard) ? "connected; nothing recognised (no voice audio to send)" : $"heard \"{heard}\"";
+                }));
+                report["verdict"] = steps.All(x => x?["ok"]?.GetValue<bool>() == true)
+                    ? "Azure Speech works from this server: interviews use its voice and listening."
+                    : "Azure Speech didn't work from this server: see the failed step (key, region, voice or the resource's limits).";
+                return report;
+            }
 
             // 1. can this server reach NVIDIA's gateway over HTTP/2 at all?
             steps.Add(await Step("reach", "Open an HTTP/2 connection to the speech server", async () =>
