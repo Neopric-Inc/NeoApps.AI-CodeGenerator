@@ -36,25 +36,30 @@ namespace nkv.MicroService.API.Voice
     {
         readonly IConfiguration _config;
         readonly Ai.AiSettings _ai;
-        readonly string _fixedKey, _fixedServer;
+        readonly string _fixedKey, _fixedServer, _fixedAzureKey, _fixedAzureRegion, _fixedAzureEndpoint;
         public SpeechSettings(IConfiguration config, Ai.AiSettings ai) { _config = config; _ai = ai; }
         /// <summary>Settings with a given key and no app configuration (the NeoApps Cloud speech relay uses this).</summary>
         public SpeechSettings(string apiKey, string server = null) { _fixedKey = apiKey ?? ""; _fixedServer = server; }
+        SpeechSettings(string azureKey, string azureRegion, string azureEndpoint)
+        { _fixedKey = ""; _fixedAzureKey = Clean(azureKey); _fixedAzureRegion = azureRegion?.Trim().ToLowerInvariant(); _fixedAzureEndpoint = azureEndpoint?.Trim().TrimEnd('/'); }
+        /// <summary>Azure Speech with a given key and region (or endpoint) and no app configuration (the NeoApps Cloud speech relay uses this).</summary>
+        public static SpeechSettings ForAzure(string key, string region, string endpoint = null) => new(key, region, endpoint);
 
         static string Env(string k) => Environment.GetEnvironmentVariable(k) is { Length: > 0 } v ? v : null;
         string Get(string env, string key, string fallback) =>
             _fixedKey != null ? fallback : Env(env) ?? (_config[key] is { Length: > 0 } v ? v : fallback);
 
         // ---- Azure Speech
-        public string AzureKey => _fixedKey != null ? null : Clean(Env("SPEECH_KEY") ?? _config["Voice:AzureKey"]);
-        public string AzureRegion => _fixedKey != null ? null : (Env("SPEECH_REGION") ?? _config["Voice:AzureRegion"])?.Trim().ToLowerInvariant();
-        public string AzureEndpoint => _fixedKey != null ? null : (Env("SPEECH_ENDPOINT") ?? _config["Voice:AzureEndpoint"])?.Trim().TrimEnd('/');
+        public string AzureKey => _fixedAzureKey ?? (_fixedKey != null ? null : Clean(Env("SPEECH_KEY") ?? _config["Voice:AzureKey"]));
+        public string AzureRegion => _fixedAzureRegion ?? (_fixedKey != null ? null : (Env("SPEECH_REGION") ?? _config["Voice:AzureRegion"])?.Trim().ToLowerInvariant());
+        public string AzureEndpoint => _fixedAzureKey != null ? _fixedAzureEndpoint : _fixedKey != null ? null : (Env("SPEECH_ENDPOINT") ?? _config["Voice:AzureEndpoint"])?.Trim().TrimEnd('/');
         bool AzureConfigured => !string.IsNullOrWhiteSpace(AzureKey) && (!string.IsNullOrWhiteSpace(AzureRegion) || !string.IsNullOrWhiteSpace(AzureEndpoint));
         /// <summary>"azure" or "nvidia": Azure when its key is set (unless VOICE_SPEECH=nvidia), otherwise NVIDIA.</summary>
         public string Provider
         {
             get
             {
+                if (_fixedAzureKey != null) return "azure";
                 var mode = _fixedKey != null ? "nvidia" : Get("VOICE_SPEECH", "Voice:Speech", "").ToLowerInvariant();
                 if (mode == "azure") return "azure";
                 if (mode == "nvidia") return "nvidia";
@@ -87,22 +92,32 @@ namespace nkv.MicroService.API.Voice
             {
                 if (_fixedKey != null) return null;
                 if (Env("VOICE_RELAY_URL") is { } u) return u.TrimEnd('/');
-                var b = _ai?.IsOpenAi == true ? _ai.BaseUrl : null;
-                return b != null && b.EndsWith("/cloud/ai-demo/v1", StringComparison.OrdinalIgnoreCase) ? b[..^"/ai-demo/v1".Length] + "/speech-demo" : null;
+                if (DemoAi) return _ai.BaseUrl[..^"/ai-demo/v1".Length] + "/speech-demo";
+                // every NeoApps Cloud app has the platform's notification relay: the speech relay sits next to it
+                var n = _config?["Notifications:Relay:Url"];
+                return n != null && n.EndsWith("/cloud/relay/notify", StringComparison.OrdinalIgnoreCase) ? n[..^"/relay/notify".Length] + "/speech-demo" : null;
             }
         }
-        public string RelayToken => Env("VOICE_RELAY_TOKEN") ?? (_ai?.IsOpenAi == true ? _ai.ApiKey : null);
+        bool DemoAi => _ai?.IsOpenAi == true && _ai.BaseUrl?.EndsWith("/cloud/ai-demo/v1", StringComparison.OrdinalIgnoreCase) == true;
+        /// <summary>The app's pass for the relay: VOICE_RELAY_TOKEN, the demo AI token, or the app's notification relay pass
+        /// (never the owner's own AI key).</summary>
+        public string RelayToken => _fixedKey != null ? null : Env("VOICE_RELAY_TOKEN") ?? (DemoAi ? _ai.ApiKey : null)
+            ?? (_config?["Notifications:Relay:Token"] is { Length: > 0 } t ? t : null);
         /// <summary>"direct" (NVIDIA or a self-hosted Riva), "relay" (NeoApps Cloud), or null (the browser does the speech).</summary>
         public string Mode
         {
             get
             {
-                var mode = Get("VOICE_SPEECH", "Voice:Speech", "nvidia").ToLowerInvariant();
+                var mode = _fixedKey != null ? "" : (Env("VOICE_SPEECH") ?? _config?["Voice:Speech"] ?? "").Trim().ToLowerInvariant();
                 if (mode is "off" or "browser" or "none") return null;
-                if (Provider == "azure") return AzureConfigured ? "direct" : null;
-                if (mode != "nvidia" && mode != "") return null;
-                if (!Hosted || !string.IsNullOrWhiteSpace(ApiKey) && !(RelayUrl != null && ApiKey == RelayToken)) return "direct";
-                return RelayUrl != null && !string.IsNullOrWhiteSpace(RelayToken) ? "relay" : null;
+                if (Provider == "azure") return AzureConfigured ? "direct" : null;           // the app's own Azure Speech
+                if (!Hosted) return "direct";                                               // a self-hosted Riva
+                var relay = RelayUrl != null && !string.IsNullOrWhiteSpace(RelayToken);
+                // on NeoApps Cloud the platform provides speech (NVIDIA's hosted service refuses connections from some cloud
+                // hosts); VOICE_SPEECH=nvidia uses the app's own NVIDIA key instead
+                if (relay && mode != "nvidia") return "relay";
+                if (!string.IsNullOrWhiteSpace(ApiKey)) return "direct";
+                return relay ? "relay" : null;
             }
         }
         public string Server => _fixedServer ?? Get("VOICE_SPEECH_SERVER", "Voice:Server", "https://grpc.nvcf.nvidia.com");
@@ -113,7 +128,7 @@ namespace nkv.MicroService.API.Voice
         public string DefaultVoice => Provider == "azure" ? AzureVoice : Get("VOICE_NAME", "Voice:Voice", "Magpie-Multilingual.EN-US.Aria");
         /// <summary>Languages the server's streaming speech-to-text understands (VOICE_ASR_LANGUAGES, default English);
         /// interviews in other languages listen with the browser.</summary>
-        public bool CanRecognize(string language) => Provider == "azure" ||
+        public bool CanRecognize(string language) => Provider == "azure" || Mode == "relay" ||
             (Get("VOICE_ASR_LANGUAGES", "Voice:AsrLanguages", "en")).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Any(l => (language ?? Language).StartsWith(l, StringComparison.OrdinalIgnoreCase));
         /// <summary>A voice for the language: the questionnaire's voice, or the default when it speaks that language.</summary>
@@ -224,7 +239,7 @@ namespace nkv.MicroService.API.Voice
             }
             if (_s.Provider == "azure")
             {
-                await foreach (var chunk in AzureSpeech.Synthesize(_s, text, voice, language ?? _s.Language, VoiceSampleRate, ct)) yield return chunk;
+                await foreach (var chunk in AzureSpeech.Synthesize(_s, text, _s.VoiceFor(voice, language), language ?? _s.Language, VoiceSampleRate, ct)) yield return chunk;
                 yield break;
             }
             SpeechException first = null;
@@ -355,6 +370,10 @@ namespace nkv.MicroService.API.Voice
             }
 
             public void Push(byte[] pcm16) => _audio.Writer.TryWrite(pcm16);
+            long _sentBytes;
+            /// <summary>Seconds of audio sent to the speech service (what it bills).</summary>
+            public double SentSeconds => Interlocked.Read(ref _sentBytes) / (2.0 * MicSampleRate);
+            void Sent(int bytes) => Interlocked.Add(ref _sentBytes, bytes);
             static readonly byte[] Silence = new byte[MicSampleRate / 10 * 2]; // 100 ms
 
             async Task Run(Action<string> onPartial, Action<string> onFinal, Action<string> onError, CancellationToken ct)
@@ -385,7 +404,7 @@ namespace nkv.MicroService.API.Voice
             async Task OneStream(Action<string> onPartial, Action<string> onFinal, CancellationToken ct, bool plain = false)
             {
                 if (_sp._s.Mode == "relay") { await RelayStream(onPartial, onFinal, ct); return; }
-                if (_sp._s.Provider == "azure") { await AzureSpeech.Recognize(_sp._s, _language, _audio.Reader, onPartial, onFinal, ct); return; }
+                if (_sp._s.Provider == "azure") { await AzureSpeech.Recognize(_sp._s, _language, _audio.Reader, onPartial, onFinal, ct, Sent); return; }
                 using var channel = NewChannel(_sp.Address(), plain);
                 var client = new RivaSpeechRecognition.RivaSpeechRecognitionClient(channel);
                 using var streamCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -422,7 +441,10 @@ namespace nkv.MicroService.API.Voice
                             }
                             if (!more) break;
                             while (_audio.Reader.TryRead(out var chunk))
+                            {
                                 await call.RequestStream.WriteAsync(new StreamingRecognizeRequest { AudioContent = ByteString.CopyFrom(chunk) }, streamCts.Token);
+                                Sent(chunk.Length);
+                            }
                         }
                         await call.RequestStream.CompleteAsync();
                     }

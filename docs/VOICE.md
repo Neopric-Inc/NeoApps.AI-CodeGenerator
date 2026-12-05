@@ -73,8 +73,13 @@ Two providers: **Azure Speech** (Azure AI Foundry) when `SPEECH_KEY` is set, oth
 | `VOICE_NAME` | `Magpie-Multilingual.EN-US.Aria` | default voice; per questionnaire in the editor (e.g. `...Aria.Calm`) |
 | `AI_VOICE_MODEL` | the assistant's model | model that interprets answers; a fast one keeps replies quick |
 
-**On NeoApps Cloud** an app on the demo AI uses the platform's speech relay automatically: real voices, and no key in the app.
-With the owner's own NVIDIA key, the app uses it directly. If speech fails (for example, the daily demo allowance is used
+**On NeoApps Cloud** every app uses the platform's speech (Azure Speech) automatically: real voices, no key and no setup.
+It signs in to the platform's speech relay with the app's own pass (the one it already has for notification emails), so no
+speech key ever reaches the app. An app's own `SPEECH_KEY` + `SPEECH_REGION` take its speech off the platform;
+`VOICE_SPEECH=nvidia` uses the app's own NVIDIA key instead. Each account gets a monthly allowance of platform speech (set by the platform; 120 minutes by default),
+after which interviews carry on with the browser's speech until next month or until the owner adds their own Azure key.
+To keep costs down, listening sends Azure only the stretches where someone is talking (with a short lead-in and tail), so
+quiet time while the interviewer talks or the person thinks isn't billed; talking over the interviewer still works. If speech fails (for example, the daily demo allowance is used
 up), the interview switches to the browser's speech and carries on. The browser's speech picks its most natural voice
 (Edge "Natural", Apple "Premium" or "Enhanced", Google online voices). Chrome's speech-to-text sends audio to Google.
 `Voice/SpeechRelay.cs` is the relay; any app can serve it to others behind its own access checks.

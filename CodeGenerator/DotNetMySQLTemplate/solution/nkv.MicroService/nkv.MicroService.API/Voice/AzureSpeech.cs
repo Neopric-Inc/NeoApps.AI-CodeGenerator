@@ -102,7 +102,7 @@ namespace nkv.MicroService.API.Voice
         /// <summary>Listens to 16 kHz 16-bit mono PCM from <paramref name="audio"/> until cancelled or 4 minutes pass (then the
         /// caller opens a new session). Partial and final transcripts arrive on the callbacks; a service error throws.</summary>
         public static async Task Recognize(SpeechSettings s, string language, ChannelReader<byte[]> audio,
-            Action<string> onPartial, Action<string> onFinal, CancellationToken ct)
+            Action<string> onPartial, Action<string> onFinal, CancellationToken ct, Action<int> onSent = null)
         {
             using var push = AudioInputStream.CreatePushStream(AudioStreamFormat.GetWaveFormatPCM((uint)NvidiaSpeech.MicSampleRate, 16, 1));
             using var input = AudioConfig.FromStreamInput(push);
@@ -122,6 +122,7 @@ namespace nkv.MicroService.API.Voice
             };
             await rec.StartContinuousRecognitionAsync();
             var until = DateTime.UtcNow.AddMinutes(4);
+            var gate = new SilenceGate(b => { push.Write(b); onSent?.Invoke(b.Length); });
             try
             {
                 while (DateTime.UtcNow < until && !ct.IsCancellationRequested && !failed.Task.IsCompleted)
@@ -129,8 +130,8 @@ namespace nkv.MicroService.API.Voice
                     using var wait = CancellationTokenSource.CreateLinkedTokenSource(ct);
                     wait.CancelAfter(TimeSpan.FromSeconds(1));
                     try { if (!await audio.WaitToReadAsync(wait.Token)) break; }
-                    catch (OperationCanceledException) when (!ct.IsCancellationRequested) { continue; }
-                    while (audio.TryRead(out var chunk)) push.Write(chunk);
+                    catch (OperationCanceledException) when (!ct.IsCancellationRequested) { gate.Idle(); continue; }
+                    while (audio.TryRead(out var chunk)) gate.Feed(chunk);
                 }
             }
             catch (OperationCanceledException) { }
@@ -141,6 +142,54 @@ namespace nkv.MicroService.API.Voice
             }
             if (failed.Task.IsCompleted && failed.Task.Result is { } error) throw new SpeechException("Speech recognition stopped: " + error);
             ct.ThrowIfCancellationRequested();
+        }
+
+        /// <summary>
+        /// Sends only the stretches where someone is talking: speech is billed by the second of audio sent, and an interview
+        /// is mostly the interviewer talking or the person thinking. Keeps 400 ms before speech (so the first word isn't cut)
+        /// and 1.5 s after it (so the recogniser hears the sentence end), and a 100 ms keep-alive every 5 s of quiet. Talking
+        /// over the interviewer still gets through, so interrupting works.
+        /// </summary>
+        internal sealed class SilenceGate
+        {
+            const double Threshold = 300;                  // RMS of 16-bit samples (about -40 dBFS); speech is usually 1000+
+            const int PreRollBytes = 16000 * 2 * 400 / 1000;
+            static readonly TimeSpan Hangover = TimeSpan.FromMilliseconds(1500), KeepAlive = TimeSpan.FromSeconds(5);
+            static readonly byte[] Quiet = new byte[16000 * 2 / 10];
+            readonly Action<byte[]> _send;
+            readonly Queue<byte[]> _pre = new();
+            int _preBytes;
+            DateTime _lastVoice = DateTime.MinValue, _lastSent = DateTime.UtcNow;
+            public SilenceGate(Action<byte[]> send) { _send = send; }
+
+            internal static double Rms(byte[] pcm)
+            {
+                double sum = 0; var n = pcm.Length / 2;
+                for (var i = 0; i < n; i++) { var v = (short)(pcm[2 * i] | pcm[2 * i + 1] << 8); sum += (double)v * v; }
+                return n == 0 ? 0 : Math.Sqrt(sum / n);
+            }
+
+            public void Feed(byte[] chunk)
+            {
+                var now = DateTime.UtcNow;
+                if (Rms(chunk) >= Threshold) _lastVoice = now;
+                if (now - _lastVoice < Hangover)
+                {
+                    while (_pre.Count > 0) _send(_pre.Dequeue());
+                    _preBytes = 0;
+                    _send(chunk); _lastSent = now;
+                    return;
+                }
+                _pre.Enqueue(chunk); _preBytes += chunk.Length;
+                while (_preBytes > PreRollBytes && _pre.Count > 1) _preBytes -= _pre.Dequeue().Length;
+                Idle();
+            }
+
+            public void Idle()
+            {
+                if (DateTime.UtcNow - _lastSent < KeepAlive) return;
+                _send(Quiet); _lastSent = DateTime.UtcNow;
+            }
         }
 
         /// <summary>For the speech check: recognises a whole 16 kHz recording and returns what was heard.</summary>
