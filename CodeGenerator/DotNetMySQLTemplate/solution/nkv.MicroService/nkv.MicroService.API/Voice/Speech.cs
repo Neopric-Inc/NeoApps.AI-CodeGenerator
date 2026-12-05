@@ -21,8 +21,11 @@ using Nvidia.Riva.Tts;
 namespace nkv.MicroService.API.Voice
 {
     /// <summary>
-    /// Speech for voice interviews: streaming speech-to-text and text-to-speech on NVIDIA Riva (hosted on build.nvidia.com,
-    /// or a self-hosted Riva/NIM). The key stays on the server.
+    /// Speech for voice interviews: streaming speech-to-text and text-to-speech on Azure Speech (Azure AI Foundry) or NVIDIA
+    /// Riva (hosted on build.nvidia.com, or a self-hosted Riva/NIM). Keys stay on the server.
+    ///   SPEECH_KEY + SPEECH_REGION  Azure Speech (a Speech or Foundry resource's key and region, e.g. eastus); used when set
+    ///   SPEECH_ENDPOINT           optional, the resource's own endpoint (https://NAME.cognitiveservices.azure.com/) instead of the region
+    ///   AZURE_VOICE               Azure voice (default en-US-AvaMultilingualNeural, which also speaks other languages)
     ///   NVIDIA_API_KEY            key for NVIDIA's hosted speech (falls back to the AI key when the AI runs on NVIDIA's API)
     ///   VOICE_SPEECH              "nvidia" (default when a key is available) or "off" (the screen then uses the browser's speech)
     ///   VOICE_SPEECH_SERVER       default https://grpc.nvcf.nvidia.com; http://host:50051 for a self-hosted Riva without TLS
@@ -41,6 +44,24 @@ namespace nkv.MicroService.API.Voice
         static string Env(string k) => Environment.GetEnvironmentVariable(k) is { Length: > 0 } v ? v : null;
         string Get(string env, string key, string fallback) =>
             _fixedKey != null ? fallback : Env(env) ?? (_config[key] is { Length: > 0 } v ? v : fallback);
+
+        // ---- Azure Speech
+        public string AzureKey => _fixedKey != null ? null : Clean(Env("SPEECH_KEY") ?? _config["Voice:AzureKey"]);
+        public string AzureRegion => _fixedKey != null ? null : (Env("SPEECH_REGION") ?? _config["Voice:AzureRegion"])?.Trim().ToLowerInvariant();
+        public string AzureEndpoint => _fixedKey != null ? null : (Env("SPEECH_ENDPOINT") ?? _config["Voice:AzureEndpoint"])?.Trim().TrimEnd('/');
+        bool AzureConfigured => !string.IsNullOrWhiteSpace(AzureKey) && (!string.IsNullOrWhiteSpace(AzureRegion) || !string.IsNullOrWhiteSpace(AzureEndpoint));
+        /// <summary>"azure" or "nvidia": Azure when its key is set (unless VOICE_SPEECH=nvidia), otherwise NVIDIA.</summary>
+        public string Provider
+        {
+            get
+            {
+                var mode = _fixedKey != null ? "nvidia" : Get("VOICE_SPEECH", "Voice:Speech", "").ToLowerInvariant();
+                if (mode == "azure") return "azure";
+                if (mode == "nvidia") return "nvidia";
+                return AzureConfigured ? "azure" : "nvidia";
+            }
+        }
+        public string AzureVoice => Get("AZURE_VOICE", "Voice:AzureVoice", "en-US-AvaMultilingualNeural");
 
         public string ApiKey => Clean(_fixedKey is { Length: > 0 } ? _fixedKey : _fixedKey != null ? null : Env("NVIDIA_API_KEY") ?? _config["Voice:ApiKey"] ?? (_ai.IsOpenAi && _ai.IsNvidiaHosted ? _ai.ApiKey : null));
         /// <summary>Where the key comes from (for the speech check; never the key itself).</summary>
@@ -77,7 +98,9 @@ namespace nkv.MicroService.API.Voice
             get
             {
                 var mode = Get("VOICE_SPEECH", "Voice:Speech", "nvidia").ToLowerInvariant();
-                if (mode != "nvidia") return null;
+                if (mode is "off" or "browser" or "none") return null;
+                if (Provider == "azure") return AzureConfigured ? "direct" : null;
+                if (mode != "nvidia" && mode != "") return null;
                 if (!Hosted || !string.IsNullOrWhiteSpace(ApiKey) && !(RelayUrl != null && ApiKey == RelayToken)) return "direct";
                 return RelayUrl != null && !string.IsNullOrWhiteSpace(RelayToken) ? "relay" : null;
             }
@@ -87,15 +110,19 @@ namespace nkv.MicroService.API.Voice
         public string AsrFunctionId => Get("VOICE_ASR_FUNCTION_ID", "Voice:AsrFunctionId", "bb0837de-8c7b-481f-9ec8-ef5663e9c1fa");
         public string TtsFunctionId => Get("VOICE_TTS_FUNCTION_ID", "Voice:TtsFunctionId", "877104f7-e885-42b9-8de8-f6e4c6303969");
         public string Language => Get("VOICE_LANGUAGE", "Voice:Language", "en-US");
-        public string DefaultVoice => Get("VOICE_NAME", "Voice:Voice", "Magpie-Multilingual.EN-US.Aria");
+        public string DefaultVoice => Provider == "azure" ? AzureVoice : Get("VOICE_NAME", "Voice:Voice", "Magpie-Multilingual.EN-US.Aria");
         /// <summary>Languages the server's streaming speech-to-text understands (VOICE_ASR_LANGUAGES, default English);
         /// interviews in other languages listen with the browser.</summary>
-        public bool CanRecognize(string language) =>
+        public bool CanRecognize(string language) => Provider == "azure" ||
             (Get("VOICE_ASR_LANGUAGES", "Voice:AsrLanguages", "en")).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
                 .Any(l => (language ?? Language).StartsWith(l, StringComparison.OrdinalIgnoreCase));
         /// <summary>A voice for the language: the questionnaire's voice, or the default when it speaks that language.</summary>
         public string VoiceFor(string voice, string language)
         {
+            if (Provider == "azure")
+                // Azure voice names look like en-US-AvaMultilingualNeural; a voice written for NVIDIA falls back to the default,
+                // and the multilingual default also speaks the interview's language
+                return !string.IsNullOrWhiteSpace(voice) && voice.Contains("Neural", StringComparison.Ordinal) ? voice : AzureVoice;
             if (!string.IsNullOrWhiteSpace(voice)) return voice;
             if (string.IsNullOrWhiteSpace(language) || language.StartsWith("en", StringComparison.OrdinalIgnoreCase)) return DefaultVoice;
             return null; // the voice service picks its own voice for the language
@@ -193,6 +220,11 @@ namespace nkv.MicroService.API.Voice
             if (_s.Mode == "relay")
             {
                 await foreach (var chunk in RelaySynthesize(text, voice, language, ct)) yield return chunk;
+                yield break;
+            }
+            if (_s.Provider == "azure")
+            {
+                await foreach (var chunk in AzureSpeech.Synthesize(_s, text, voice, language ?? _s.Language, VoiceSampleRate, ct)) yield return chunk;
                 yield break;
             }
             SpeechException first = null;
@@ -353,6 +385,7 @@ namespace nkv.MicroService.API.Voice
             async Task OneStream(Action<string> onPartial, Action<string> onFinal, CancellationToken ct, bool plain = false)
             {
                 if (_sp._s.Mode == "relay") { await RelayStream(onPartial, onFinal, ct); return; }
+                if (_sp._s.Provider == "azure") { await AzureSpeech.Recognize(_sp._s, _language, _audio.Reader, onPartial, onFinal, ct); return; }
                 using var channel = NewChannel(_sp.Address(), plain);
                 var client = new RivaSpeechRecognition.RivaSpeechRecognitionClient(channel);
                 using var streamCts = CancellationTokenSource.CreateLinkedTokenSource(ct);

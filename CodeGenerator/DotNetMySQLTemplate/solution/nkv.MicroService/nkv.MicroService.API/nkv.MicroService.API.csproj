@@ -21,6 +21,7 @@
     <!-- voice interviews: NVIDIA Riva speech over gRPC (Voice/Riva holds the generated client) -->
     <PackageReference Include="Google.Protobuf" Version="3.33.2" />
     <PackageReference Include="Grpc.Net.Client" Version="2.71.0" />
+    <PackageReference Include="Microsoft.CognitiveServices.Speech" Version="1.53.1" />
   </ItemGroup>
 
   <ItemGroup>
