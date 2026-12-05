@@ -82,6 +82,18 @@ the speech test script (`scripts/test-nvidia-voice.sh`).
 Expect about 1-1.5 seconds from the end of someone's sentence to the start of the reply: end-of-speech detection, one AI call,
 and the first audio of the voice, which streams while the rest is made.
 
+## When speech doesn't work
+
+**Admin > Interviews > Test voice service** runs every speech call from the app's own server and reports each step (`GET /v1/api/Voice/speech-check`, admins). It shows:
+
+- **Mode**: `direct` (the app's own NVIDIA key), `relay` (NeoApps Cloud's relay, for apps on the demo AI) or `browser`. `relay` with "Key: none" means `NVIDIA_API_KEY` isn't set in the running app.
+- Whether the server can open an HTTP/2 connection to NVIDIA at all (network or firewall).
+- Voice and speech-to-text, each tried two ways: streaming on the tuned connection the app uses first, and the fallbacks (a one-shot voice call and a plain connection, like NVIDIA's Python sample).
+- The relay's voice and speech-to-text, when the app uses it.
+- A plain-language verdict, and **Copy report** to send it to support. The key is never shown, only its last 4 characters.
+
+The app falls back by itself: when the streaming voice fails before any audio, it uses the one-shot call on a plain connection; when speech-to-text fails, it retries on a plain connection. Once a fallback works, the app keeps using it until it restarts.
+
 ## Privacy
 
 Audio goes to the speech service and is not stored. The app keeps the transcript and the answers. The greeting should say

@@ -85,6 +85,16 @@ namespace nkv.MicroService.API.Controllers
             });
         }
 
+        /// <summary>Admin > Interviews > Test voice service: runs the speech calls from where the app runs and reports each step.</summary>
+        [Authorize, HttpGet, Route(Route + "/speech-check")]
+        public async Task<ActionResult> SpeechCheck()
+        {
+            if (!IsAdmin) return Problem("Only admins can test the voice service.", 403);
+            var report = await Voice.SpeechCheck.RunAsync(_speech, HttpContext.RequestAborted);
+            _log.LogInformation("Voice speech check: {Report}", report.ToJsonString());
+            return Ok(report);
+        }
+
         [Authorize, HttpGet, Route(Route + "/questionnaires")]
         public ActionResult Questionnaires()
         {
@@ -380,6 +390,10 @@ namespace nkv.MicroService.API.Controllers
             readonly Dictionary<int, int> _misses = new();   // times in a row a question's answer wasn't understood
             CancellationTokenSource _speakCts;
             volatile bool _speaking, _ttsFailed;
+            // the voice can arrive faster than it plays (always, for a one-shot reply): it is still "speaking" until the
+            // browser has played what was sent, so talking over it stops it
+            long _playUntilTicks;
+            bool Speaking => _speaking || DateTime.UtcNow.Ticks < Interlocked.Read(ref _playUntilTicks);
             Dictionary<int, Answer> _answers = new();
             int? _focus;      // an earlier question the person asked to change
             bool _paused, _ended, _started;
@@ -419,7 +433,7 @@ namespace nkv.MicroService.API.Controllers
                         partial =>
                         {
                             if (IsEcho(partial, 2)) return; // the interviewer's own voice
-                            if (_speaking && partial.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length >= 2) Barge();
+                            if (Speaking && partial.Split(' ', StringSplitOptions.RemoveEmptyEntries).Length >= 2) Barge();
                             _ = Send(new JsonObject { ["t"] = "heard", ["text"] = partial, ["final"] = false });
                         },
                         final =>
@@ -522,8 +536,9 @@ namespace nkv.MicroService.API.Controllers
             void Barge()
             {
                 while (_sayQueue.Reader.TryRead(out _)) { }
-                if (_speaking || _speakCts != null)
+                if (Speaking || _speakCts != null)
                 {
+                    Interlocked.Exchange(ref _playUntilTicks, 0);
                     _speakCts?.Cancel();
                     _ = Send(new JsonObject { ["t"] = "stop-audio" });
                 }
@@ -543,8 +558,15 @@ namespace nkv.MicroService.API.Controllers
                         try
                         {
                             await Send(new JsonObject { ["t"] = "audio-start" });
+                            // the browser plays replies one after another: this one starts when the previous one has finished
+                            var queued = new DateTime(Interlocked.Read(ref _playUntilTicks), DateTimeKind.Utc);
+                            var playStart = queued > DateTime.UtcNow ? queued : DateTime.UtcNow; long bytes = 0;
                             await foreach (var chunk in _ctl._speech.Synthesize(text, _ctl._speech.Settings.VoiceFor(_qn.VoiceName, _language), speak.Token, _language))
+                            {
                                 await _sock.SendRaw(chunk, WebSocketMessageType.Binary);
+                                bytes += chunk.Length;
+                                Interlocked.Exchange(ref _playUntilTicks, playStart.AddSeconds(bytes / (2.0 * NvidiaSpeech.VoiceSampleRate)).Ticks);
+                            }
                         }
                         catch (OperationCanceledException) { }
                         catch (SpeechException ex)
