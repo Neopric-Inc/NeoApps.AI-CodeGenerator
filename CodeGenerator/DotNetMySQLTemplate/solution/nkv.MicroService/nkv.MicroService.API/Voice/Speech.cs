@@ -42,7 +42,18 @@ namespace nkv.MicroService.API.Voice
         string Get(string env, string key, string fallback) =>
             _fixedKey != null ? fallback : Env(env) ?? (_config[key] is { Length: > 0 } v ? v : fallback);
 
-        public string ApiKey => _fixedKey is { Length: > 0 } ? _fixedKey : _fixedKey != null ? null : Env("NVIDIA_API_KEY") ?? _config["Voice:ApiKey"] ?? (_ai.IsOpenAi && _ai.IsNvidiaHosted ? _ai.ApiKey : null);
+        public string ApiKey => Clean(_fixedKey is { Length: > 0 } ? _fixedKey : _fixedKey != null ? null : Env("NVIDIA_API_KEY") ?? _config["Voice:ApiKey"] ?? (_ai.IsOpenAi && _ai.IsNvidiaHosted ? _ai.ApiKey : null));
+        /// <summary>Where the key comes from (for the speech check; never the key itself).</summary>
+        public string KeySource => _fixedKey != null ? "relay" : Env("NVIDIA_API_KEY") != null ? "NVIDIA_API_KEY" : _config["Voice:ApiKey"] is { Length: > 0 } ? "Voice:ApiKey"
+            : _ai.IsOpenAi && _ai.IsNvidiaHosted && !string.IsNullOrWhiteSpace(_ai.ApiKey) ? "the AI key (NVIDIA)" : null;
+        /// <summary>A key as pasted: surrounding spaces, quotes and a leading "Bearer " are dropped.</summary>
+        internal static string Clean(string key)
+        {
+            if (string.IsNullOrWhiteSpace(key)) return null;
+            key = key.Trim().Trim('"', '\'', ' ');
+            if (key.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase)) key = key[7..].Trim();
+            return key.Length == 0 ? null : key;
+        }
 
         /// <summary>
         /// NeoApps Cloud speech relay: an app on the platform's demo AI has no NVIDIA key of its own, so speech goes through
@@ -116,6 +127,7 @@ namespace nkv.MicroService.API.Voice
 
         GrpcChannel _ttsChannel;
         string _ttsFor;
+        bool _ttsPlain;
         readonly object _lock = new();
 
         static NvidiaSpeech()
@@ -124,9 +136,22 @@ namespace nkv.MicroService.API.Voice
             AppContext.SetSwitch("System.Net.SocketsHttpHandler.Http2FlowControl.DisableDynamicWindowSizing", true);
         }
 
-        string Address() => _s.Server.Contains("://") ? _s.Server : "https://" + _s.Server.Replace(":443", "");
+        internal string Address() => _s.Server.Contains("://") ? _s.Server : "https://" + _s.Server.Replace(":443", "");
 
-        static GrpcChannel NewChannel(string address) => GrpcChannel.ForAddress(address, new GrpcChannelOptions
+        /// <summary>Set once a plain connection worked after the tuned one failed: every call then uses plain connections.</summary>
+        internal static volatile bool PreferPlain;
+        /// <summary>Set once the one-shot voice call worked after the streaming one failed.</summary>
+        internal static volatile bool PreferUnaryVoice;
+
+        /// <summary>A connection with the .NET library's defaults (no keep-alive pings, one HTTP/2 connection).</summary>
+        static GrpcChannel PlainChannel(string address) => GrpcChannel.ForAddress(address, new GrpcChannelOptions
+        {
+            MaxReceiveMessageSize = 16 * 1024 * 1024,
+            HttpHandler = new System.Net.Http.SocketsHttpHandler { ConnectTimeout = TimeSpan.FromSeconds(10) },
+            DisposeHttpClient = true,
+        });
+
+        static GrpcChannel NewChannel(string address, bool plain = false) => plain || PreferPlain ? PlainChannel(address) : GrpcChannel.ForAddress(address, new GrpcChannelOptions
         {
             MaxReceiveMessageSize = 16 * 1024 * 1024,
             HttpHandler = new System.Net.Http.SocketsHttpHandler
@@ -147,7 +172,8 @@ namespace nkv.MicroService.API.Voice
             lock (_lock)
             {
                 var address = Address();
-                if (_ttsChannel == null || _ttsFor != address) { _ttsChannel?.Dispose(); _ttsChannel = NewChannel(address); _ttsFor = address; }
+                if (_ttsChannel == null || _ttsFor != address || _ttsPlain != PreferPlain)
+                { _ttsChannel?.Dispose(); _ttsChannel = NewChannel(address); _ttsFor = address; _ttsPlain = PreferPlain; }
                 return _ttsChannel;
             }
         }
@@ -169,12 +195,55 @@ namespace nkv.MicroService.API.Voice
                 await foreach (var chunk in RelaySynthesize(text, voice, language, ct)) yield return chunk;
                 yield break;
             }
-            var client = new RivaSpeechSynthesis.RivaSpeechSynthesisClient(TtsChannel());
-            var req = new SynthesizeSpeechRequest
+            SpeechException first = null;
+            if (!PreferUnaryVoice)
             {
-                Text = text, LanguageCode = language ?? _s.Language, Encoding = AudioEncoding.LinearPcm,
-                SampleRateHz = VoiceSampleRate, VoiceName = voice ?? "",
-            };
+                var gotAudio = false;
+                var e = StreamVoice(text, voice, language, ct).GetAsyncEnumerator(ct);
+                try
+                {
+                    while (true)
+                    {
+                        bool more;
+                        try { more = await e.MoveNextAsync(); }
+                        catch (SpeechException ex) when (!gotAudio && !ct.IsCancellationRequested) { first = ex; break; }
+                        if (!more) yield break;
+                        gotAudio = true;
+                        yield return e.Current;
+                    }
+                }
+                finally { await e.DisposeAsync(); }
+            }
+            // the streaming call failed before any audio (or failed before): one-shot call on a plain connection
+            byte[] audio;
+            try { audio = await UnaryVoice(text, voice, language, plain: true, ct); }
+            catch (RpcException ex) when (ex.StatusCode != StatusCode.Cancelled)
+            {
+                throw new SpeechException((first?.Message ?? "The voice service failed.") + " Retried another way: " + Reason(ex), ex);
+            }
+            if (first != null) { PreferUnaryVoice = true; PreferPlain = true; }
+            for (var i = 0; i < audio.Length; i += 16384) yield return audio.AsSpan(i, Math.Min(16384, audio.Length - i)).ToArray();
+        }
+
+        SynthesizeSpeechRequest VoiceRequest(string text, string voice, string language) => new()
+        {
+            Text = text, LanguageCode = language ?? _s.Language, Encoding = AudioEncoding.LinearPcm,
+            SampleRateHz = VoiceSampleRate, VoiceName = voice ?? "",
+        };
+
+        /// <summary>The whole reply in one call (what NVIDIA's own Python sample uses).</summary>
+        internal async Task<byte[]> UnaryVoice(string text, string voice, string language, bool plain, CancellationToken ct)
+        {
+            using var channel = plain ? PlainChannel(Address()) : null;
+            var client = new RivaSpeechSynthesis.RivaSpeechSynthesisClient(channel ?? TtsChannel());
+            var res = await client.SynthesizeAsync(VoiceRequest(text, voice, language), _s.Headers(_s.TtsFunctionId), DateTime.UtcNow.AddSeconds(60), ct);
+            return res.Audio.ToByteArray();
+        }
+
+        async IAsyncEnumerable<byte[]> StreamVoice(string text, string voice, string language, [EnumeratorCancellation] CancellationToken ct)
+        {
+            var client = new RivaSpeechSynthesis.RivaSpeechSynthesisClient(TtsChannel());
+            var req = VoiceRequest(text, voice, language);
             AsyncDuplexStreamingCall<SynthesizeSpeechRequest, SynthesizeSpeechResponse> call;
             try
             {
@@ -263,23 +332,28 @@ namespace nkv.MicroService.API.Voice
                 {
                     try
                     {
-                        await OneStream(onPartial, onFinal, ct);
+                        await OneStream(onPartial, onFinal, ct, plain: failures > 0);
                         failures = 0; // closed normally (time limit): reopen
                     }
                     catch (OperationCanceledException) { return; }
                     catch (RpcException ex) when (ex.StatusCode == StatusCode.Cancelled && ct.IsCancellationRequested) { return; }
                     catch (Exception ex)
                     {
-                        if (++failures >= 3) { onError?.Invoke("Speech recognition stopped: " + (ex is RpcException r ? Reason(r) : ex.Message)); return; }
+                        if (++failures >= 3)
+                        {
+                            var why = ex is RpcException r ? Reason(r) : ex.Message;
+                            onError?.Invoke(why.StartsWith("Speech recognition stopped", StringComparison.Ordinal) ? why : "Speech recognition stopped: " + why);
+                            return;
+                        }
                         try { await Task.Delay(500 * failures, ct); } catch (OperationCanceledException) { return; }
                     }
                 }
             }
 
-            async Task OneStream(Action<string> onPartial, Action<string> onFinal, CancellationToken ct)
+            async Task OneStream(Action<string> onPartial, Action<string> onFinal, CancellationToken ct, bool plain = false)
             {
                 if (_sp._s.Mode == "relay") { await RelayStream(onPartial, onFinal, ct); return; }
-                using var channel = NewChannel(_sp.Address());
+                using var channel = NewChannel(_sp.Address(), plain);
                 var client = new RivaSpeechRecognition.RivaSpeechRecognitionClient(channel);
                 using var streamCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
                 using var call = client.StreamingRecognize(_sp._s.Headers(_sp._s.AsrFunctionId), cancellationToken: streamCts.Token);
@@ -326,12 +400,15 @@ namespace nkv.MicroService.API.Voice
                 try
                 {
                     while (await call.ResponseStream.MoveNext(ct))
+                    {
+                        if (plain && !PreferPlain) PreferPlain = true; // the plain connection works here: use it from now on
                         foreach (var r in call.ResponseStream.Current.Results)
                         {
                             var text = r.Alternatives.Count > 0 ? r.Alternatives[0].Transcript?.Trim() : null;
                             if (string.IsNullOrEmpty(text)) continue;
                             if (r.IsFinal) onFinal(text); else onPartial(text);
                         }
+                    }
                 }
                 finally { streamCts.Cancel(); try { await writer; } catch { } }
             }

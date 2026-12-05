@@ -1,8 +1,9 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import {
-  Alert, Box, Button, Chip, LinearProgress, Paper, Stack, Tab, Table, TableBody, TableCell, TableHead, TableRow, Tabs, TextField, Typography,
+  Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, LinearProgress, Paper, Stack, Tab, Table, TableBody, TableCell, TableHead, TableRow, Tabs, TextField, Typography,
 } from "@mui/material";
+import { api } from "../api";
 import { t } from "../i18n";
 import {
   deleteQuestionnaire, getSession, listQuestionnaires, listSessions, reviewSession, STATUS_COLOR, STATUS_LABEL, voiceSocketUrl, voiceStatus,
@@ -12,7 +13,64 @@ import {
 const when = (s?: string | null) => (s ? new Date(s).toLocaleString() : "");
 
 /** Admin > Interviews: questionnaires (design, publish) and the interviews people took (live, review). */
+interface CheckStep { step: string; what: string; ok: boolean; ms: number; result?: string; error?: string }
+interface SpeechCheckReport {
+  mode: string; server: string; keySource?: string | null; keyPresent: boolean; keyEnding?: string | null; keyLooksLikeNvidia: boolean;
+  relay?: string | null; asrFunctionId: string; ttsFunctionId: string; steps: CheckStep[]; verdict: string;
+}
+
+/** Admin > Interviews > Test voice service: the server runs each speech call from where the app runs and reports it. */
+const SpeechCheckDialog: React.FC<{ open: boolean; onClose: () => void }> = ({ open, onClose }) => {
+  const [report, setReport] = useState<SpeechCheckReport>();
+  const [error, setError] = useState<string>();
+  const [busy, setBusy] = useState(false);
+  const run = useCallback(() => {
+    setBusy(true); setReport(undefined); setError(undefined);
+    api<SpeechCheckReport>("GET", "Voice/speech-check").then(setReport).catch((e) => setError(e.message)).finally(() => setBusy(false));
+  }, []);
+  useEffect(() => { if (open) run(); }, [open, run]);
+  const copy = () => { if (report) navigator.clipboard?.writeText(JSON.stringify(report, null, 2)).catch(() => undefined); };
+  return (
+    <Dialog open={open} onClose={onClose} fullWidth maxWidth="md" data-neoapps="speech-check">
+      <DialogTitle>{t("Test voice service")}</DialogTitle>
+      <DialogContent>
+        {busy && <><LinearProgress sx={{ mb: 1 }} /><Typography color="text.secondary">{t("Calling the speech service from this app's server… (up to a minute)")}</Typography></>}
+        {error && <Alert severity="error">{error}</Alert>}
+        {report && (
+          <>
+            <Alert severity={report.steps.every((s) => s.ok) ? "success" : "warning"} sx={{ mb: 2 }} data-neoapps="speech-verdict">{report.verdict || t("All checks passed.")}</Alert>
+            <Typography variant="body2" sx={{ mb: 1 }}>
+              {t("Mode")}: <b>{report.mode}</b> · {t("Server")}: {report.server}
+              {report.relay ? ` · ${t("Relay")}: ${report.relay}` : ""} · {t("Key")}: {report.keyPresent ? `${report.keySource} (…${report.keyEnding || ""})` : t("none")}
+            </Typography>
+            <Table size="small">
+              <TableBody>
+                {report.steps.map((s) => (
+                  <TableRow key={s.step}>
+                    <TableCell sx={{ width: 28, color: s.ok ? "success.main" : "error.main", fontWeight: 700 }}>{s.ok ? "✓" : "✗"}</TableCell>
+                    <TableCell>
+                      <Typography variant="body2">{s.what}</Typography>
+                      <Typography variant="caption" color={s.ok ? "text.secondary" : "error"} sx={{ wordBreak: "break-word" }}>{s.ok ? s.result : s.error}</Typography>
+                    </TableCell>
+                    <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>{s.ms} ms</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </>
+        )}
+      </DialogContent>
+      <DialogActions>
+        {report && <Button onClick={copy}>{t("Copy report")}</Button>}
+        <Button onClick={run} disabled={busy}>{t("Run again")}</Button>
+        <Button variant="contained" onClick={onClose}>{t("Close")}</Button>
+      </DialogActions>
+    </Dialog>
+  );
+};
+
 export const VoiceAdmin: React.FC = () => {
+  const [checking, setChecking] = useState(false);
   const navigate = useNavigate();
   const [tab, setTab] = useState(0);
   const [status, setStatus] = useState<VoiceStatus>();
@@ -35,8 +93,10 @@ export const VoiceAdmin: React.FC = () => {
     <Box>
       <Stack direction="row" sx={{ alignItems: "center", mb: 1 }}>
         <Typography variant="h5" sx={{ flex: 1 }}>{t("Interviews")}</Typography>
+        <Button onClick={() => setChecking(true)} sx={{ mr: 1 }} data-neoapps="speech-check-button">{t("Test voice service")}</Button>
         <Button variant="contained" onClick={() => navigate("/admin/interviews/q/new")}>{t("New questionnaire")}</Button>
       </Stack>
+      <SpeechCheckDialog open={checking} onClose={() => setChecking(false)} />
       {status && (
         <Alert severity={status.ai ? "info" : "warning"} sx={{ mb: 2 }}>
           {status.ai ? t("The AI interviewer is on.") : t("No AI key is set: spoken and typed answers are matched to the question directly, without follow-up questions.")}{" "}
