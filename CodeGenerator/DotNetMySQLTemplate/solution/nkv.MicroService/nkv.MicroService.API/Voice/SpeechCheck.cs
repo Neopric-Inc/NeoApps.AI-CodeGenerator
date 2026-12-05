@@ -107,7 +107,7 @@ namespace nkv.MicroService.API.Voice
             }
 
             // 1. can this server reach NVIDIA's gateway over HTTP/2 at all?
-            steps.Add(await Step("reach", "Open an HTTP/2 connection to the speech server", async () =>
+            if (s.Mode == "direct") steps.Add(await Step("reach", "Open an HTTP/2 connection to the speech server", async () =>
             {
                 using var http = new HttpClient(new SocketsHttpHandler { ConnectTimeout = TimeSpan.FromSeconds(8) }) { Timeout = TimeSpan.FromSeconds(12) };
                 using var req = new HttpRequestMessage(HttpMethod.Get, address) { Version = new Version(2, 0), VersionPolicy = HttpVersionPolicy.RequestVersionExact };
@@ -116,7 +116,7 @@ namespace nkv.MicroService.API.Voice
             }));
 
             // 2. direct calls with the app's key (also when the app uses the relay, to see whether the key would work)
-            if (!string.IsNullOrWhiteSpace(key) || !address.Contains("nvcf.nvidia.com", StringComparison.OrdinalIgnoreCase))
+            if (s.Mode == "direct" && (!string.IsNullOrWhiteSpace(key) || !address.Contains("nvcf.nvidia.com", StringComparison.OrdinalIgnoreCase)))
             {
                 steps.Add(await Step("voice-streaming", "Voice, streaming call (what interviews use first)", async () =>
                 {
@@ -259,9 +259,7 @@ namespace nkv.MicroService.API.Voice
             var mode = r["mode"]?.GetValue<string>();
             var lines = new System.Collections.Generic.List<string>();
             if (mode == "relay")
-                lines.Add(r["keyPresent"]?.GetValue<bool>() == true
-                    ? "This app has an NVIDIA key but uses NeoApps Cloud's relay."
-                    : "This app isn't using an NVIDIA key of its own: NVIDIA_API_KEY isn't set in the running app, so speech goes through NeoApps Cloud's relay.");
+                lines.Add("Speech comes from NeoApps Cloud (the platform provides it; no key needed in this app). SPEECH_KEY + SPEECH_REGION would use the app's own Azure Speech.");
             if (mode == "browser") lines.Add("Server speech is off for this app (no NVIDIA key and no relay), so interviews use the browser's speech.");
             if (Ran("reach") && !Ok("reach")) lines.Add("This server can't open an HTTP/2 connection to NVIDIA's speech server: a network or firewall problem where the app runs.");
             if (Ran("voice-streaming"))
@@ -272,7 +270,7 @@ namespace nkv.MicroService.API.Voice
                 if (r["keyPresent"]?.GetValue<bool>() == true && r["keyLooksLikeNvidia"]?.GetValue<bool>() != true) lines.Add("The key doesn't start with \"nvapi-\": it may not be an NVIDIA key.");
             }
             if (Ran("relay-voice"))
-                lines.Add(Ok("relay-voice") && Ok("relay-listen") ? "NeoApps Cloud's relay works." : "NeoApps Cloud's relay fails to reach NVIDIA (a NeoApps platform problem, not this app's).");
+                lines.Add(Ok("relay-voice") && Ok("relay-listen") ? "NeoApps Cloud's relay works." : "NeoApps Cloud's speech isn't working right now (a NeoApps platform problem, not this app's); interviews use the browser's speech meanwhile.");
             return string.Join(" ", lines);
         }
     }
