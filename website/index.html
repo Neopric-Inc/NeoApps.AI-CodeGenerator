@@ -237,7 +237,7 @@
     @keyframes hubchip { 0% { opacity: 0; left: var(--l); top: var(--t); transform: translate(-50%,-50%) scale(.5) } 6% { opacity: 1; transform: translate(-50%,-50%) scale(1) } 28% { transform: translate(-50%, calc(-50% - 6px)) } 48% { left: var(--l); top: var(--t); opacity: 1; transform: translate(-50%,-50%) } 64%, 100% { left: 50%; top: 50%; opacity: 0; transform: translate(-50%,-50%) scale(.3) } }
     @keyframes hubline { 0%, 62% { opacity: 0; transform: translate(-50%, 8px) } 70%, 94% { opacity: 1; transform: translate(-50%, 0) } 100% { opacity: 0 } }
     @keyframes hubcore { 0%, 58%, 74%, 100% { box-shadow: 0 0 0 0 rgba(122,162,255,0) } 64% { box-shadow: 0 0 0 22px rgba(122,162,255,.18) } }
-    .wall { margin-top: 8px; perspective: 1400px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+    .wall { margin-top: 8px; overflow: hidden; padding: 6px 0 24px; perspective: 1400px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
     .wall-tilt { transform: rotateX(10deg); transform-origin: center top; }
     .wall-track { display: flex; gap: 18px; width: max-content; padding: 9px 0; animation: wallslide 62s linear infinite; }
     .wall-track.r2 { animation-duration: 74s; animation-direction: reverse; } .wall-track.r3 { animation-duration: 68s; }
@@ -273,8 +273,8 @@
 
     .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .why-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; margin-top: 8px; }
-    .wy { background: #121317; border: 1px solid #1f2125; border-radius: 18px; padding: 12px 12px 18px; display: flex; flex-direction: column; }
-    .wy-art { height: 168px; border-radius: 12px; padding: 16px; box-sizing: border-box; display: flex; }
+    .wy { min-width: 0; background: #121317; border: 1px solid #1f2125; border-radius: 18px; padding: 12px 12px 18px; display: flex; flex-direction: column; }
+    .wy-art { height: 168px; min-width: 0; overflow: hidden; border-radius: 12px; padding: 16px; box-sizing: border-box; display: flex; }
     .wy-art .mini { display: flex; flex-direction: column; justify-content: center; }
     .wy h3 { margin: 16px 6px 8px; font-size: 13px; font-weight: 500; color: var(--faint); letter-spacing: 0; }
     .wy .them { margin: 0 6px; color: var(--faint); font-size: 15px; text-decoration: line-through; text-decoration-color: rgba(138,143,152,.5); }
