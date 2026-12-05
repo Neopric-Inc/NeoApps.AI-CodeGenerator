@@ -1098,3 +1098,38 @@ def why_grid():
         f'<h3>{escape(label)}</h3><p class="them"><span class="sr-only">Others: </span>{escape(them)}</p><p class="us"><span class="sr-only">NeoApps: </span>{escape(us)}</p></article>'
         for label, c, art, them, us in WHY)
     return f'        <div class="why-grid">{cards}</div>\n'
+
+
+STEPS = [
+    ("1 · Connect", "b",
+     '<div class="lr"><span>Claude</span><span class="tog"></span></div><div class="lr"><span>ChatGPT</span><span class="tog d2"></span></div><div class="lbl" style="margin-top:8px">NeoApps connector</div>',
+     "Add NeoApps to your AI."),
+    ("2 · Describe", "p",
+     '<div class="bub me type"><span>Client portal for tax documents.</span></div><div class="bub ai pop" style="animation-delay:2.4s">Planned: 4 tables, 3 roles.</div>',
+     "Say what you need."),
+    ("3 · Publish", "g",
+     '<div class="lr"><span>Client portal</span><span class="pill ok pop" style="animation-delay:1s">Live</span></div><div class="field pop" style="animation-delay:1.6s">taxportal.neoapps.app</div>',
+     "Check it. Publish it."),
+]
+
+CSS += """
+    .steps-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    .wy .us.only { margin-top: 0; }
+    .mini .tog { width: 30px; height: 18px; border-radius: 9px; background: #d6d8dc; position: relative; animation: togbg 6s infinite; }
+    .mini .tog::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; animation: togknob 6s infinite; }
+    .mini .tog.d2, .mini .tog.d2::after { animation-delay: 1s; }
+    @keyframes togbg { 0%, 15% { background: #d6d8dc } 22%, 90% { background: #3b5bdb } 100% { background: #d6d8dc } }
+    @keyframes togknob { 0%, 15% { transform: none } 22%, 90% { transform: translateX(12px) } 100% { transform: none } }
+    .wy .mini .bub.ai { background: #eef1f6; color: #16171a; margin-left: 0; margin-top: 8px; }
+    .mini .type span { display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: bottom; animation: typing 6s steps(32) infinite; }
+    @keyframes typing { 0% { max-width: 0 } 35%, 100% { max-width: 32ch } }
+    @media (prefers-reduced-motion: reduce) { .mini .tog, .mini .tog::after, .mini .type span { animation: none } }
+"""
+
+
+def steps_grid():
+    cards = "".join(
+        f'<article class="wy"><div class="wy-art" style="background:{G[c]}" aria-hidden="true"><div class="mini">{art}</div></div>'
+        f'<h3>{escape(label)}</h3><p class="us only">{escape(line)}</p></article>'
+        for label, c, art, line in STEPS)
+    return f'        <div class="why-grid steps-grid">{cards}</div>\n'

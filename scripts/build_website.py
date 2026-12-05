@@ -482,7 +482,7 @@ home = """    <section class="hero">
       </div>
     </section>
 """ + "    <style>" + home_sections.CSS + "    </style>\n" + section("steps", "", "Three steps. That’s it.", None,
-    STEPS3 + '        <p style="margin-top:20px"><a class="text-link" href="how-it-works.html">See each step, and how to connect your assistant →</a></p>') \
+    home_sections.steps_grid() + '        <p style="margin-top:20px"><a class="text-link" href="how-it-works.html">How to connect your assistant →</a></p>') \
 + home_sections.hub_section() \
 + section("why", "", "Built to run your business.", None,
     home_sections.why_grid() + '\n        <p style="margin-top:20px"><a class="text-link" href="compare.html">Compare NeoApps with Lovable, Replit, Base44 and Bolt →</a></p>', white=True) \
