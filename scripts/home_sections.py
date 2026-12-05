@@ -854,7 +854,7 @@ DATA = json.loads(r"""{
 ],
 "K": {
 "voice": "<div style=\"display:flex;align-items:center;gap:8px\"><span class=\"dot\" style=\"background:#2f6b4f\"></span><b>Listening…</b><span class=\"lbl\" style=\"margin-left:auto\">3 of 12</span></div>\n<div style=\"margin-top:8px;font-weight:600\">What happened?</div><div style=\"margin-top:6px;background:#eef2ee;border-radius:8px;padding:6px 8px\">“A pipe burst in the kitchen on Tuesday.”</div><div class=\"lbl\" style=\"margin-top:6px\">Saved · Date: 2026-12-01</div>",
-"approve": "<div class=\"lbl\">EXP-2026-00418 · $1,240</div><div style=\"display:flex;justify-content:space-between;margin-top:10px\">\n<span class=\"step on\">✓</span><span class=\"line on\"></span><span class=\"step on\">✓</span><span class=\"line\"></span><span class=\"step cur\"></span><span class=\"line\"></span><span class=\"step\"></span></div>\n<div style=\"display:flex;justify-content:space-between;margin-top:4px\" class=\"lbl\"><span>Submit</span><span>Manager</span><span>Finance</span><span>Paid</span></div><div style=\"margin-top:8px;display:flex;gap:6px\"><span class=\"pill dark\">Approve</span><span class=\"pill\">Signed by Maya</span></div>",
+"approve": "<div class=\"lbl\">EXP-2026-00418 · $1,240</div><div style=\"display:flex;justify-content:space-between;margin-top:10px\">\n<span class=\"mstep on\">✓</span><span class=\"mline on\"></span><span class=\"mstep on\">✓</span><span class=\"mline\"></span><span class=\"mstep cur\"></span><span class=\"mline\"></span><span class=\"mstep\"></span></div>\n<div style=\"display:flex;justify-content:space-between;margin-top:4px\" class=\"lbl\"><span>Submit</span><span>Manager</span><span>Finance</span><span>Paid</span></div><div style=\"margin-top:8px;display:flex;gap:6px\"><span class=\"pill dark\">Approve</span><span class=\"pill\">Signed by Maya</span></div>",
 "map": "<div style=\"display:flex;justify-content:space-between\"><b>Building B · Floor 2</b><span style=\"color:#b23a4d;font-weight:600\">3 open</span></div>\n<div style=\"margin-top:8px;height:72px;border:2px solid #222;border-radius:4px;position:relative;display:grid;grid-template-columns:2fr 1fr 1fr\"><div style=\"border-right:2px solid #222\"></div><div style=\"border-right:2px solid #222\"></div><div></div>\n<span class=\"pin\" style=\"left:22%;top:40%\">1</span><span class=\"pin\" style=\"left:58%;top:30%\">2</span><span class=\"pin ok\" style=\"left:84%;top:58%\">✓</span></div>",
 "numbers": "<div class=\"lbl\">Invoices</div><div class=\"lr\"><b>INV-2026-00042</b><span class=\"pill ok\">Paid</span></div><div class=\"lr\"><b>INV-2026-00043</b><span class=\"pill\">Sent</span></div><div class=\"lr\"><b>INV-2026-00044</b><span class=\"pill warn\">Overdue</span></div>",
 "chat": "<div style=\"display:flex;justify-content:space-between;align-items:center\"><b># site-team</b><span class=\"pill dark\">Call · 4 in</span></div>\n<div style=\"margin-top:8px;background:#eef1f6;border-radius:10px;padding:6px 8px;width:80%\">Crane arrives 7 am.</div><div style=\"margin:6px 0 0 auto;background:#3b5bdb;color:#fff;border-radius:10px;padding:6px 8px;width:62%\">On it ✓✓</div><div class=\"lbl\" style=\"margin-top:6px\">Priya is typing…</div>",
@@ -882,7 +882,7 @@ CHIPS = [
     ("Database", "t", '<div class="lr"><b>claim</b><b>status</b></div><div class="lr"><span>CLM-041</span><span class="pill ok">Open</span></div><div class="lr"><span>CLM-042</span><span class="pill">Review</span></div>'),
     ("Custom API", "p", '<div class="code">GET /v1/api/Claims<br><span class="ok-t">200</span> · 24 rows<br>POST /v1/api/Claims<br><span class="ok-t">201</span> · created</div>'),
     ("Frontend", "b", '<div style="display:flex;gap:5px;height:58px"><div style="width:22%;background:#e3e6eb;border-radius:4px"></div><div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4px"><i></i><i></i><i></i><i></i></div></div>'),
-    ("Sign-in and roles", "g", '<div class="field">maya@harbor.co</div><div class="field">••••••••</div><div style="margin-top:5px"><span class="pill dark">Adjuster</span></div>'),
+    ("Sign-in and roles", "g", '<div class="field">maya@harbor.co</div><div style="margin-top:6px"><span class="pill dark">Adjuster</span> <span class="pill ok">Signed in</span></div>'),
     ("AI agents", "red", '<div class="lbl">Resume · Jordan Lee</div><div><span class="big">82</span><span class="lbl"> / 100</span></div><span class="pill dark">Approve</span>'),
     ("Voice agents", "g", '<div class="lbl">Listening…</div><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="lbl">“Pipe burst Tuesday.”</div>'),
     ("Chat and calls", "t", '<div class="bub">Crane at 7 am.</div><div class="bub me">On it ✓✓</div><span class="pill dark">4 in call</span>'),
@@ -892,13 +892,14 @@ CHIPS = [
 ]
 
 CSS = """
-    .hub { position: relative; height: 720px; margin-top: 8px; overflow: hidden; }
+    .hub { position: relative; height: 780px; margin-top: 8px; overflow: hidden; }
     .hub-core { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 120px; height: 120px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 700; font-size: 19px; letter-spacing: -.02em; z-index: 2; animation: hubcore 11s ease-out infinite; }
     .hub-chip { position: absolute; width: 176px; height: 124px; box-sizing: border-box; border-radius: 14px; padding: 9px; display: flex; flex-direction: column; gap: 7px; color: #fff; font-size: 13px; font-weight: 600; box-shadow: 0 10px 28px rgba(0,0,0,.4), inset 0 0 0 1px rgba(255,255,255,.08); animation: hubchip 11s cubic-bezier(.2,.7,.3,1.2) infinite both; }
     .hub-chip .mini { padding: 7px 8px; font-size: 10.5px; } .hub-chip .mini .lr { padding: 2px 0 } .hub-chip .mini .pill { font-size: 10px; padding: 1px 6px } .hub-chip .mini .big { font-size: 18px }
     .hub-chip .mini .code { font: 10px/1.5 ui-monospace, Menlo, monospace; color: #16171a } .hub-chip .mini i { display: block; background: #d7dbe2; border-radius: 3px }
     .hub-chip .mini .wave { display: flex; align-items: center; gap: 3px; height: 26px; margin: 3px 0 } .hub-chip .mini .wave i { flex: 1; background: #2f6b4f; border-radius: 2px; animation: wave 1s ease-in-out infinite alternate } .hub-chip .mini .wave i:nth-child(odd) { animation-delay: .3s } .hub-chip .mini .wave i:nth-child(3n) { animation-delay: .6s }
     .hub-chip .mini .bub { border-radius: 8px; padding: 3px 6px; margin-bottom: 3px; background: #eef1f6; width: 78% } .hub-chip .mini .bub.me { margin-left: auto; background: #3b5bdb; color: #fff; width: 55% }
+    @keyframes hubbob { 50% { transform: translateY(-4px) } }
     @keyframes wave { from { height: 20% } to { height: 100% } }
     .hub-chip.soon { width: auto; height: auto; padding: 10px 14px; background: none; border: 1px dashed #3a3e46; box-shadow: none; color: var(--faint); font-size: 13px; }
     .hub-chip.soon small { display: block; font: 500 10px/1.3 ui-monospace, Menlo, monospace; letter-spacing: .12em; margin-top: 2px; }
@@ -920,7 +921,7 @@ CSS = """
     .mini .pill, .fpanel .pill { display: inline-block; border: 1px solid #d6d8dc; border-radius: 999px; padding: 2px 8px; font-size: 11px; white-space: nowrap; }
     .mini .pill.dark, .fpanel .pill.dk { background: #16171a; color: #fff; border-color: #16171a } .mini .pill.ok, .fpanel .pill.ok { background: #e3f1e8; color: #1f5a3e; border-color: #cfe6d8 } .mini .pill.warn, .fpanel .pill.warn { background: #fbe7e3; color: #9b2c1f; border-color: #f3cfc8 }
     .mini .lr, .fpanel .lr { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; border-bottom: 1px solid #eceef0; }
-    .mini .step { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #c9ccd1; display: grid; place-items: center; font-size: 9px; flex: none } .mini .step.on { background: #1b2f72; border-color: #1b2f72; color: #fff } .mini .step.cur { border-color: #3b5bdb; box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 8px #3b5bdb } .mini .line { flex: 1; height: 2px; background: #d6d8dc; align-self: center; margin: 0 4px } .mini .line.on { background: #1b2f72 }
+    .mini .mstep { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #c9ccd1; display: grid; place-items: center; font-size: 9px; flex: none } .mini .mstep.on { background: #1b2f72; border-color: #1b2f72; color: #fff } .mini .mstep.cur { border-color: #3b5bdb; box-shadow: inset 0 0 0 3px #fff, inset 0 0 0 8px #3b5bdb } .mini .mline { flex: 1; height: 2px; background: #d6d8dc; align-self: center; margin: 0 4px } .mini .mline.on { background: #1b2f72 }
     .mini .pin { position: absolute; width: 16px; height: 16px; border-radius: 50%; background: #b23a4d; color: #fff; font-size: 9px; display: grid; place-items: center } .mini .pin.ok { background: #2f6b4f } .mini .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50% }
     .mini .field { border: 1px solid #d6d8dc; border-radius: 6px; padding: 4px 8px; margin-top: 5px; color: #6b7078 } .mini .bar { height: 6px; border-radius: 3px; background: #eceef0; margin-top: 3px } .mini .bar span { display: block; height: 6px; border-radius: 3px; background: #3b5bdb } .mini i { flex: 1; background: #d9b49c; border-radius: 3px 3px 0 0; display: block }
     .ftabs { margin: 0 auto; max-width: 820px; display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 20px; }
@@ -937,8 +938,9 @@ CSS = """
     .fpanel .lr { padding: 8px 0 } .fpanel .pill { font-size: 12px; padding: 2px 9px } .fpanel .head { color: #6b7078; font-size: 12px; margin-bottom: 4px } .fpanel .bigline { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px } .fpanel .bigline b { font-size: 34px; letter-spacing: -.02em } .fpanel .bigline span { color: #6b7078; font-size: 12px }
     .fpanel .bub { border-radius: 12px; padding: 8px 10px; margin-top: 8px; max-width: 84%; line-height: 1.4; background: #eef1f6; } .fpanel .bub.me { margin-left: auto; background: #3b5bdb; color: #fff; }
     .center-heading { text-align: center; margin: 0 auto 8px; max-width: 760px; } .center-heading p { color: var(--muted); font-size: 1.06rem; }
-    @media (max-width: 700px) { .hub { height: 560px } .hub-chip { width: auto; height: auto; font-size: 11px; padding: 7px 9px } .hub-chip .mini, .hub-chip.soon small { display: none } .hub-core { width: 84px; height: 84px; font-size: 14px } .fcard { width: 300px; height: 480px } .ftabs { gap: 10px } .ftab { font-size: 13px } }
+    @media (max-width: 700px) { .hub { height: auto; overflow: visible; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; padding: 8px 0 } .hub-core { position: relative; left: auto; top: auto; transform: none; width: 96px; height: 96px; font-size: 15px; margin: 0 calc(50% - 48px) 10px; animation: none } .hub-chip { position: relative; width: auto; height: auto; font-size: 12px; padding: 8px 11px; white-space: nowrap; animation: hubbob 6s ease-in-out infinite } .hub-chip .mini, .hub-chip.soon small { display: none } .hub-line { position: relative; left: auto; top: auto; transform: none; animation: none; opacity: 1; width: 100%; margin-top: 12px } .hub-core { width: 84px; height: 84px; font-size: 14px } .fcard { width: 300px; height: 480px } .ftabs { gap: 10px } .ftab { font-size: 13px } }
     @media (prefers-reduced-motion: reduce) { .hub-chip { animation: none; left: var(--l); top: var(--t); transform: translate(-50%,-50%) } .hub-line { animation: none; opacity: 1; transform: translateX(-50%) } .hub-core { animation: none } .hub-chip .mini .wave i { animation: none; height: 60% } .wall-track { animation: none } .ftrack { transition: none } .ftab.run .fbar span { animation: none; width: 100% } }
+    @media (max-width: 700px) and (prefers-reduced-motion: reduce) { .hub-chip { left: auto; top: auto; transform: none } .hub-line { transform: none } }
 """
 
 
@@ -947,7 +949,7 @@ def hub_section():
     chips = []
     for i, (name, colour, mini) in enumerate(CHIPS):
         a = math.radians(i * 30)
-        left, top = 50 + 38 * math.sin(a), 50 - 42 * math.cos(a)
+        left, top = 50 + 38 * math.sin(a), 50 - 39 * math.cos(a)
         pos = f"--l:{left:.1f}%;--t:{top:.1f}%;animation-delay:{i * .08:.2f}s"
         if colour is None:
             chips.append(f'          <div class="hub-chip soon" style="{pos}">{escape(name)}<small>SOON</small></div>')
