@@ -10,6 +10,8 @@ import re
 from html import escape
 from pathlib import Path
 
+import home_sections  # home page animations (hub, app wall, feature slider)
+
 ROOT = Path(__file__).resolve().parent.parent / "website"
 CLOUD_URL = "https://cloud.neoapps.ai/mcp"
 SIGNUP_URL = "https://cloud.neoapps.ai/signup"
@@ -479,37 +481,13 @@ home = """    <section class="hero">
         <script>if (matchMedia("(prefers-reduced-motion: reduce)").matches) { const v = document.getElementById("hero-video"); v.removeAttribute("autoplay"); v.pause(); }</script>
       </div>
     </section>
-""" + section("steps", "", "Three steps. That’s it.", None,
+""" + "    <style>" + home_sections.CSS + "    </style>\n" + section("steps", "", "Three steps. That’s it.", None,
     STEPS3 + '        <p style="margin-top:20px"><a class="text-link" href="how-it-works.html">See each step, and how to connect your assistant →</a></p>') \
++ home_sections.hub_section() \
 + section("why", "", "Built for real operations, not just prototypes", "What changes when the app runs your business, not a demo.",
     HOME_VS + '\n        <p style="margin-top:20px"><a class="text-link" href="compare.html">Compare NeoApps with Lovable, Replit, Base44 and Bolt →</a></p>', white=True) \
-+ section("examples", "", "Operational apps, ready to adapt", "Start from " + str(len(RECIPES)) + " ready-made recipes for client portals, field operations and live data teams.",
-    """        <div class="simple-grid">
-          <article><h3>Client portals</h3><p>Clients upload documents and track their case. Staff see only what their role allows.</p></article>
-          <article><h3>Inspections and compliance</h3><p>Checklists on a phone, with photos, timestamps and a sign-off.</p></article>
-          <article><h3>Invoice and document intake</h3><p>Drop in a bill or a form. An AI agent fills in the fields and waits for your approval.</p></article>
-          <article><h3>Bookings and dispatch</h3><p>Customers or crews book a slot. Managers see the schedule at a glance.</p></article>
-          <article><h3>Inventory and assets</h3><p>Stock and equipment, where each item is, with low-stock reminders.</p></article>
-          <article><h3>Live operations boards</h3><p>Status boards, maps and floor plans that update as your team works.</p></article>
-        </div>
-        <p style="margin-top:20px"><a class="text-link" href="recipes.html">Browse all """ + str(len(RECIPES)) + """ recipes →</a></p>""") \
-+ section("agents", "", "Add AI agents to your app", "Ask for an agent the same way you ask for a screen. It works inside your app, with the same rules as everyone else.",
-    """        <div class="simple-grid">
-          <article><h3>Reads documents for you</h3><p>Drop in an invoice, a resume or a form. The agent fills in the record.</p></article>
-          <article><h3>Answers questions</h3><p>“Which invoices are overdue?” Ask in plain words, get the answer from your own data.</p></article>
-          <article><h3>Works on a schedule</h3><p>A report every Monday, a reminder every evening, a check every 14 days.</p></article>
-          <article><h3>Waits for your OK</h3><p>The agent prepares the work. A person approves it before anything changes.</p></article>
-        </div>
-        <div class="say" style="max-width:640px;margin-top:20px">“Add an agent that reads each new invoice, fills in the vendor and amount, and waits for my approval.”</div>
-        <p class="fine" style="margin-top:12px">Agents use your own AI key, added on a NeoApps settings page, never in a chat.</p>""", white=True) \
-+ section("safe", "", "Safe by default", "You don’t have to set any of this up. It’s built in.",
-    """        <div class="simple-grid">
-          <article><h3>The right people see the right things</h3><p>Customers see only their own records. Staff see what their role allows.</p></article>
-          <article><h3>Nobody at NeoApps can read your data</h3><p>Each app keeps its own data and keys locked away, even from us.</p></article>
-          <article><h3>No passwords in chats</h3><p>Keys and passwords go on secure NeoApps pages, never into the conversation.</p></article>
-          <article><h3>Change it any time</h3><p>Ask for a new field or screen. Your data stays.</p></article>
-        </div>
-        <p style="margin-top:20px"><a class="text-link" href="security.html">How we keep it safe →</a> · <a class="text-link" href="about.html">Who builds NeoApps →</a></p>""") \
++ home_sections.wall_section() \
++ home_sections.features_section() \
 + section("price", "", "Free to start", None,
     """        <p style="font-size:1.1rem;max-width:640px">2 apps free, forever. No card. Need more apps? <a class="text-link" href="pricing.html">See plans</a>.</p>""", white=True) \
 + section("faq", "", "Questions", None, faq_html(HOME_FAQ)) + """
