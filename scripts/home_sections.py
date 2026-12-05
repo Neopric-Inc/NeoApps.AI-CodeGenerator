@@ -874,19 +874,34 @@ DATA = json.loads(r"""{
 }
 }""")
 
+G = {"g": "linear-gradient(135deg,#163d2e,#2f6b4f)", "b": "linear-gradient(135deg,#1b2f72,#3b5bdb)", "p": "linear-gradient(135deg,#3b1f57,#7b4fa0)",
+     "r": "linear-gradient(135deg,#6b2e14,#b5653a)", "t": "linear-gradient(135deg,#0f3d4a,#2a7f8f)", "red": "linear-gradient(135deg,#5e1726,#b23a4d)"}
+
+# (title, colour, mini screen); None = coming soon
 CHIPS = [
-    ("Database", "MYSQL · AZURE SQL", False), ("Custom API", ".NET 10", False), ("Frontend", "WEB · PHONE · DESKTOP", False),
-    ("Sign-in and roles", "SECURE BY DEFAULT", False), ("AI agents", "YOU APPROVE", False), ("Voice agents", "ASK OUT LOUD", False),
-    ("Chat and calls", "TEAM", False), ("Payments", "CARD · PICKUP", False), ("Messages", "EMAIL · SMS · WHATSAPP", False),
-    ("Connectors", "SOON", True), ("E-sign", "SOON", True), ("Bookings", "SOON", True),
+    ("Database", "t", '<div class="lr"><b>claim</b><b>status</b></div><div class="lr"><span>CLM-041</span><span class="pill ok">Open</span></div><div class="lr"><span>CLM-042</span><span class="pill">Review</span></div>'),
+    ("Custom API", "p", '<div class="code">GET /v1/api/Claims<br><span class="ok-t">200</span> · 24 rows<br>POST /v1/api/Claims<br><span class="ok-t">201</span> · created</div>'),
+    ("Frontend", "b", '<div style="display:flex;gap:5px;height:58px"><div style="width:22%;background:#e3e6eb;border-radius:4px"></div><div style="flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4px"><i></i><i></i><i></i><i></i></div></div>'),
+    ("Sign-in and roles", "g", '<div class="field">maya@harbor.co</div><div class="field">••••••••</div><div style="margin-top:5px"><span class="pill dark">Adjuster</span></div>'),
+    ("AI agents", "red", '<div class="lbl">Resume · Jordan Lee</div><div><span class="big">82</span><span class="lbl"> / 100</span></div><span class="pill dark">Approve</span>'),
+    ("Voice agents", "g", '<div class="lbl">Listening…</div><div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="lbl">“Pipe burst Tuesday.”</div>'),
+    ("Chat and calls", "t", '<div class="bub">Crane at 7 am.</div><div class="bub me">On it ✓✓</div><span class="pill dark">4 in call</span>'),
+    ("Payments", "r", '<div class="lr"><span>Cinnamon rolls</span><b>$24</b></div><div style="margin-top:6px"><span class="pill dark">Pay by card</span></div><div class="lbl" style="margin-top:4px">or at pickup</div>'),
+    ("Messages", "b", '<div class="lr"><span>WhatsApp</span><span class="pill ok">Delivered</span></div><div class="lr"><span>Email</span><span class="pill ok">Sent</span></div><div class="lr"><span>SMS</span><span class="pill">9 am</span></div>'),
+    ("Connectors", None, ""), ("E-sign", None, ""), ("Bookings", None, ""),
 ]
 
 CSS = """
-    .hub { position: relative; height: 640px; margin-top: 8px; overflow: hidden; }
+    .hub { position: relative; height: 720px; margin-top: 8px; overflow: hidden; }
     .hub-core { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); width: 120px; height: 120px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 700; font-size: 19px; letter-spacing: -.02em; z-index: 2; animation: hubcore 11s ease-out infinite; }
-    .hub-chip { position: absolute; border-radius: 14px; padding: 12px 16px; font-size: 15px; font-weight: 600; white-space: nowrap; background: #121317; border: 1px solid #2a2d33; animation: hubchip 11s cubic-bezier(.2,.7,.3,1.2) infinite both; }
-    .hub-chip small { display: block; font: 500 10px/1.3 ui-monospace, "JetBrains Mono", Menlo, monospace; letter-spacing: .12em; color: var(--faint); margin-top: 3px; }
-    .hub-chip.soon { background: none; border-style: dashed; border-color: #3a3e46; color: var(--faint); }
+    .hub-chip { position: absolute; width: 176px; height: 124px; box-sizing: border-box; border-radius: 14px; padding: 9px; display: flex; flex-direction: column; gap: 7px; color: #fff; font-size: 13px; font-weight: 600; box-shadow: 0 10px 28px rgba(0,0,0,.4), inset 0 0 0 1px rgba(255,255,255,.08); animation: hubchip 11s cubic-bezier(.2,.7,.3,1.2) infinite both; }
+    .hub-chip .mini { padding: 7px 8px; font-size: 10.5px; } .hub-chip .mini .lr { padding: 2px 0 } .hub-chip .mini .pill { font-size: 10px; padding: 1px 6px } .hub-chip .mini .big { font-size: 18px }
+    .hub-chip .mini .code { font: 10px/1.5 ui-monospace, Menlo, monospace; color: #16171a } .hub-chip .mini i { display: block; background: #d7dbe2; border-radius: 3px }
+    .hub-chip .mini .wave { display: flex; align-items: center; gap: 3px; height: 26px; margin: 3px 0 } .hub-chip .mini .wave i { flex: 1; background: #2f6b4f; border-radius: 2px; animation: wave 1s ease-in-out infinite alternate } .hub-chip .mini .wave i:nth-child(odd) { animation-delay: .3s } .hub-chip .mini .wave i:nth-child(3n) { animation-delay: .6s }
+    .hub-chip .mini .bub { border-radius: 8px; padding: 3px 6px; margin-bottom: 3px; background: #eef1f6; width: 78% } .hub-chip .mini .bub.me { margin-left: auto; background: #3b5bdb; color: #fff; width: 55% }
+    @keyframes wave { from { height: 20% } to { height: 100% } }
+    .hub-chip.soon { width: auto; height: auto; padding: 10px 14px; background: none; border: 1px dashed #3a3e46; box-shadow: none; color: var(--faint); font-size: 13px; }
+    .hub-chip.soon small { display: block; font: 500 10px/1.3 ui-monospace, Menlo, monospace; letter-spacing: .12em; margin-top: 2px; }
     .hub-line { position: absolute; left: 50%; top: calc(50% + 88px); transform: translateX(-50%); width: min(92%, 660px); box-sizing: border-box; background: #101114; border: 1px solid #1f2125; border-radius: 12px; padding: 14px 18px; font: 13px/1.7 ui-monospace, "JetBrains Mono", Menlo, monospace; color: #c7cbd1; z-index: 3; animation: hubline 11s ease-out infinite both; }
     .hub-line span { color: var(--faint); }
     @keyframes hubchip { 0% { opacity: 0; left: var(--l); top: var(--t); transform: translate(-50%,-50%) scale(.5) } 6% { opacity: 1; transform: translate(-50%,-50%) scale(1) } 28% { transform: translate(-50%, calc(-50% - 6px)) } 48% { left: var(--l); top: var(--t); opacity: 1; transform: translate(-50%,-50%) } 64%, 100% { left: 50%; top: 50%; opacity: 0; transform: translate(-50%,-50%) scale(.3) } }
@@ -922,21 +937,25 @@ CSS = """
     .fpanel .lr { padding: 8px 0 } .fpanel .pill { font-size: 12px; padding: 2px 9px } .fpanel .head { color: #6b7078; font-size: 12px; margin-bottom: 4px } .fpanel .bigline { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px } .fpanel .bigline b { font-size: 34px; letter-spacing: -.02em } .fpanel .bigline span { color: #6b7078; font-size: 12px }
     .fpanel .bub { border-radius: 12px; padding: 8px 10px; margin-top: 8px; max-width: 84%; line-height: 1.4; background: #eef1f6; } .fpanel .bub.me { margin-left: auto; background: #3b5bdb; color: #fff; }
     .center-heading { text-align: center; margin: 0 auto 8px; max-width: 760px; } .center-heading p { color: var(--muted); font-size: 1.06rem; }
-    @media (max-width: 700px) { .hub { height: 520px } .hub-chip { font-size: 11px; padding: 7px 9px } .hub-chip small { display: none } .hub-core { width: 84px; height: 84px; font-size: 14px } .fcard { width: 300px; height: 480px } .ftabs { gap: 10px } .ftab { font-size: 13px } }
-    @media (prefers-reduced-motion: reduce) { .hub-chip { animation: none; left: var(--l); top: var(--t); transform: translate(-50%,-50%) } .hub-line { animation: none; opacity: 1; transform: translateX(-50%) } .hub-core { animation: none } .wall-track { animation: none } .ftrack { transition: none } .ftab.run .fbar span { animation: none; width: 100% } }
+    @media (max-width: 700px) { .hub { height: 560px } .hub-chip { width: auto; height: auto; font-size: 11px; padding: 7px 9px } .hub-chip .mini, .hub-chip.soon small { display: none } .hub-core { width: 84px; height: 84px; font-size: 14px } .fcard { width: 300px; height: 480px } .ftabs { gap: 10px } .ftab { font-size: 13px } }
+    @media (prefers-reduced-motion: reduce) { .hub-chip { animation: none; left: var(--l); top: var(--t); transform: translate(-50%,-50%) } .hub-line { animation: none; opacity: 1; transform: translateX(-50%) } .hub-core { animation: none } .hub-chip .mini .wave i { animation: none; height: 60% } .wall-track { animation: none } .ftrack { transition: none } .ftab.run .fbar span { animation: none; width: 100% } }
 """
 
 
 def hub_section():
     import math
     chips = []
-    for i, (name, cap, soon) in enumerate(CHIPS):
+    for i, (name, colour, mini) in enumerate(CHIPS):
         a = math.radians(i * 30)
-        left, top = 50 + 38 * math.sin(a), 50 - 40 * math.cos(a)
-        chips.append(f'          <div class="hub-chip{" soon" if soon else ""}" style="--l:{left:.1f}%;--t:{top:.1f}%;animation-delay:{i * .08:.2f}s">{escape(name)}<small>{escape(cap)}</small></div>')
+        left, top = 50 + 38 * math.sin(a), 50 - 42 * math.cos(a)
+        pos = f"--l:{left:.1f}%;--t:{top:.1f}%;animation-delay:{i * .08:.2f}s"
+        if colour is None:
+            chips.append(f'          <div class="hub-chip soon" style="{pos}">{escape(name)}<small>SOON</small></div>')
+        else:
+            chips.append(f'          <div class="hub-chip" style="{pos};background:{G[colour]}">{escape(name)}<div class="mini">{mini}</div></div>')
     return f"""    <section class="section" id="everything">
       <div class="wrap">
-        <div class="center-heading"><h2>Many tools, logins and bills.</h2><p>Before, a business app meant stitching these together. NeoApps builds each app with all of it inside.</p></div>
+        <div class="center-heading"><h2>Many tools, logins and bills.</h2><p>NeoApps builds them all into one app.</p></div>
         <div class="hub" aria-label="NeoApps brings database, custom API, frontend, sign-in, AI agents, voice agents, chat, payments and messages into one app; connectors, e-sign and bookings are coming soon">
           <div class="hub-core" aria-hidden="true">neoapps</div>
 {chr(10).join(chips)}
@@ -954,9 +973,8 @@ def wall_section():
         cards = "".join(f'<div class="wcard" style="background:{c["bg"]}"><div class="ct">{escape(c["title"])}</div><div class="mini">{DATA["K"][c["k"]]}</div></div>' for c in row)
         # the row twice, so the slide loops without a gap; the copy is hidden from screen readers
         tracks.append(f'          <div class="wall-track r{i + 1}">{cards}<div style="display:contents" aria-hidden="true">{cards}</div></div>')
-    names = ", ".join(c["title"] for r in DATA["rows"] for c in r)
     return f"""    <section class="section" id="apps">
-      <div class="wrap"><div class="center-heading"><h2>Every team runs what it needs most.</h2><p>Real apps people build with NeoApps: {escape(names.lower())}.</p></div></div>
+      <div class="wrap"><div class="center-heading"><h2>Every team runs what it needs most.</h2></div></div>
       <div class="wall"><div class="wall-tilt">
 {chr(10).join(tracks)}
       </div></div>
