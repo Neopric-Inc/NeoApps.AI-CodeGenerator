@@ -370,6 +370,10 @@ namespace nkv.MicroService.API.Voice
             }
 
             public void Push(byte[] pcm16) => _audio.Writer.TryWrite(pcm16);
+            long _sentBytes;
+            /// <summary>Seconds of audio sent to the speech service (what it bills).</summary>
+            public double SentSeconds => Interlocked.Read(ref _sentBytes) / (2.0 * MicSampleRate);
+            void Sent(int bytes) => Interlocked.Add(ref _sentBytes, bytes);
             static readonly byte[] Silence = new byte[MicSampleRate / 10 * 2]; // 100 ms
 
             async Task Run(Action<string> onPartial, Action<string> onFinal, Action<string> onError, CancellationToken ct)
@@ -400,7 +404,7 @@ namespace nkv.MicroService.API.Voice
             async Task OneStream(Action<string> onPartial, Action<string> onFinal, CancellationToken ct, bool plain = false)
             {
                 if (_sp._s.Mode == "relay") { await RelayStream(onPartial, onFinal, ct); return; }
-                if (_sp._s.Provider == "azure") { await AzureSpeech.Recognize(_sp._s, _language, _audio.Reader, onPartial, onFinal, ct); return; }
+                if (_sp._s.Provider == "azure") { await AzureSpeech.Recognize(_sp._s, _language, _audio.Reader, onPartial, onFinal, ct, Sent); return; }
                 using var channel = NewChannel(_sp.Address(), plain);
                 var client = new RivaSpeechRecognition.RivaSpeechRecognitionClient(channel);
                 using var streamCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -437,7 +441,10 @@ namespace nkv.MicroService.API.Voice
                             }
                             if (!more) break;
                             while (_audio.Reader.TryRead(out var chunk))
+                            {
                                 await call.RequestStream.WriteAsync(new StreamingRecognizeRequest { AudioContent = ByteString.CopyFrom(chunk) }, streamCts.Token);
+                                Sent(chunk.Length);
+                            }
                         }
                         await call.RequestStream.CompleteAsync();
                     }

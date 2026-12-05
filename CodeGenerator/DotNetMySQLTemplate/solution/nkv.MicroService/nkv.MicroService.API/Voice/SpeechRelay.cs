@@ -19,13 +19,15 @@ namespace nkv.MicroService.API.Voice
     {
         const int MaxText = 1500;
 
-        public static async Task Tts(HttpContext http, NvidiaSpeech speech)
+        /// <summary>Speaks the posted text; returns the seconds of voice sent (for usage accounting).</summary>
+        public static async Task<double> Tts(HttpContext http, NvidiaSpeech speech)
         {
+            long bytes = 0;
             JsonObject body;
             try { body = await JsonSerializer.DeserializeAsync<JsonObject>(http.Request.Body, cancellationToken: http.RequestAborted); }
             catch (JsonException) { body = null; }
             var text = body?["text"]?.GetValue<string>()?.Trim();
-            if (string.IsNullOrEmpty(text) || text.Length > MaxText) { await Fail(http, 400, $"Send text of 1 to {MaxText} characters."); return; }
+            if (string.IsNullOrEmpty(text) || text.Length > MaxText) { await Fail(http, 400, $"Send text of 1 to {MaxText} characters."); return 0; }
             var voice = body["voice"]?.GetValue<string>();
             var language = body["language"]?.GetValue<string>();
             var started = false;
@@ -42,16 +44,19 @@ namespace nkv.MicroService.API.Voice
                     }
                     await http.Response.Body.WriteAsync(chunk, http.RequestAborted);
                     await http.Response.Body.FlushAsync(http.RequestAborted);
+                    bytes += chunk.Length;
                 }
                 if (!started) { http.Response.StatusCode = 200; http.Response.ContentType = "application/octet-stream"; }
             }
             catch (OperationCanceledException) { }
             catch (SpeechException ex) when (!started) { await Fail(http, 502, ex.Message); }
+            return bytes / (2.0 * NvidiaSpeech.VoiceSampleRate);
         }
 
-        public static async Task Asr(HttpContext http, NvidiaSpeech speech, string language)
+        /// <summary>Listens over a WebSocket; returns the seconds of audio sent to the speech service (for usage accounting).</summary>
+        public static async Task<double> Asr(HttpContext http, NvidiaSpeech speech, string language)
         {
-            if (!http.WebSockets.IsWebSocketRequest) { await Fail(http, 400, "Connect with a WebSocket."); return; }
+            if (!http.WebSockets.IsWebSocketRequest) { await Fail(http, 400, "Connect with a WebSocket."); return 0; }
             using var ws = await http.WebSockets.AcceptWebSocketAsync(new WebSocketAcceptContext { KeepAliveInterval = TimeSpan.FromSeconds(15) });
             var sendLock = new SemaphoreSlim(1, 1);
             async Task Send(object o)
@@ -77,7 +82,7 @@ namespace nkv.MicroService.API.Voice
                     do
                     {
                         r = await ws.ReceiveAsync(new ArraySegment<byte>(buf, count, buf.Length - count), cts.Token);
-                        if (r.MessageType == WebSocketMessageType.Close) return;
+                        if (r.MessageType == WebSocketMessageType.Close) return rec.SentSeconds;
                         count += r.Count;
                     } while (!r.EndOfMessage && count < buf.Length);
                     if (r.MessageType == WebSocketMessageType.Binary && count > 0) rec.Push(buf.AsSpan(0, count).ToArray());
@@ -88,6 +93,7 @@ namespace nkv.MicroService.API.Voice
             {
                 try { if (ws.State == WebSocketState.Open) await ws.CloseAsync(WebSocketCloseStatus.NormalClosure, null, CancellationToken.None); } catch { }
             }
+            return rec.SentSeconds;
         }
 
         static async Task Fail(HttpContext http, int status, string message)
