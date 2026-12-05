@@ -1036,3 +1036,65 @@ def features_section():
       </script>
     </section>
 """
+
+
+LOCK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>'
+
+# (label, colour, picture, others, neoapps)
+WHY = [
+    ("Where you build", "b",
+     '<div class="bub me">Build a claims app.</div><div class="cyc" style="margin-top:10px"><span>Claude</span><span>ChatGPT</span><span>Gemini</span></div>',
+     "Their editor.", "Your AI chat."),
+    ("Paying for AI", "r",
+     '<div class="lbl">Credits</div><div class="bar"><span class="drain"></span></div><div class="lbl" style="margin-top:10px">NeoApps</div><div class="bar"><span style="width:100%;background:#2f6b4f"></span></div><div class="lbl" style="margin-top:6px">Same price every month</div>',
+     "Pay per change.", "One flat price."),
+    ("Who sees what", "g",
+     '<div class="lr pop"><span>Adjuster</span><span class="pill ok">Allowed</span></div><div class="lr pop"><span>Client · own claims</span><span class="pill ok">Allowed</span></div><div class="lr pop"><span>Someone else’s claim</span><span class="pill warn">Blocked</span></div>',
+     "Hope the code is right.", "Checked on every request."),
+    ("Your data", "t",
+     f'<div class="vaults"><div>{LOCK}<span>Claims</span></div><div>{LOCK}<span>Bakery</span></div><div>{LOCK}<span>Clinic</span></div></div>',
+     "On their platform.", "Locked per app."),
+    ("AI inside", "red",
+     '<div class="lbl">Agent drafted 3 invoices</div><div class="big" style="font-size:20px;margin:4px 0 8px">$4,280</div><div><span class="pill dark pulse">Approve</span> <span class="lbl">Waiting for Maya</span></div>',
+     "Wire it yourself.", "Agents that ask first."),
+    ("Where it runs", "p",
+     '<div class="cyc col"><span>NeoApps link</span><span>Your cloud</span><span>Self-hosted</span></div>',
+     "Their cloud.", "Anywhere you want."),
+]
+
+CSS += """
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .why-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; margin-top: 8px; }
+    .wy { background: #121317; border: 1px solid #1f2125; border-radius: 18px; padding: 12px 12px 18px; display: flex; flex-direction: column; }
+    .wy-art { height: 168px; border-radius: 12px; padding: 16px; box-sizing: border-box; display: flex; }
+    .wy-art .mini { display: flex; flex-direction: column; justify-content: center; }
+    .wy h3 { margin: 16px 6px 8px; font-size: 13px; font-weight: 500; color: var(--faint); letter-spacing: 0; }
+    .wy .them { margin: 0 6px; color: var(--faint); font-size: 15px; text-decoration: line-through; text-decoration-color: rgba(138,143,152,.5); }
+    .wy .us { margin: 4px 6px 0; color: var(--ink); font-size: 20px; font-weight: 600; letter-spacing: -.02em; }
+    .wy .mini .bub { border-radius: 10px; padding: 6px 10px; background: #3b5bdb; color: #fff; margin-left: auto; width: fit-content; }
+    .cyc { display: flex; gap: 6px; flex-wrap: wrap; } .cyc.col { flex-direction: column; }
+    .cyc span { border: 1px solid #d6d8dc; border-radius: 999px; padding: 4px 10px; font-size: 12px; text-align: center; animation: cyc 6s infinite; }
+    .cyc span:nth-child(2) { animation-delay: 2s } .cyc span:nth-child(3) { animation-delay: 4s }
+    @keyframes cyc { 0%, 30% { background: #16171a; color: #fff; border-color: #16171a } 36%, 100% { background: transparent; color: #16171a; border-color: #d6d8dc } }
+    .mini .bar .drain { width: 100%; background: #b5653a; animation: drain 6s ease-in-out infinite; }
+    @keyframes drain { 0% { width: 100% } 80%, 100% { width: 8% } }
+    .mini .pop { animation: pop 6s infinite both; } .mini .pop:nth-child(2) { animation-delay: .6s } .mini .pop:nth-child(3) { animation-delay: 1.2s }
+    @keyframes pop { 0% { opacity: 0; transform: translateY(4px) } 8%, 85% { opacity: 1; transform: none } 100% { opacity: 0 } }
+    .vaults { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .vaults div { border: 1px solid #d6d8dc; border-radius: 10px; padding: 14px 4px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11px; color: #0f3d4a; animation: vault 6s infinite; }
+    .vaults div:nth-child(2) { animation-delay: 2s } .vaults div:nth-child(3) { animation-delay: 4s }
+    @keyframes vault { 0%, 30% { background: #e1f0f2; border-color: #2a7f8f } 36%, 100% { background: transparent; border-color: #d6d8dc } }
+    .mini .pulse { animation: apulse 2s ease-in-out infinite; }
+    @keyframes apulse { 50% { box-shadow: 0 0 0 5px rgba(22,23,26,.15) } }
+    @media (max-width: 900px) { .why-grid { grid-template-columns: 1fr 1fr } }
+    @media (max-width: 600px) { .why-grid { grid-template-columns: 1fr } }
+    @media (prefers-reduced-motion: reduce) { .cyc span, .mini .bar .drain, .mini .pop, .vaults div, .mini .pulse { animation: none } }
+"""
+
+
+def why_grid():
+    cards = "".join(
+        f'<article class="wy"><div class="wy-art" style="background:{G[c]}" aria-hidden="true"><div class="mini">{art}</div></div>'
+        f'<h3>{escape(label)}</h3><p class="them"><span class="sr-only">Others: </span>{escape(them)}</p><p class="us"><span class="sr-only">NeoApps: </span>{escape(us)}</p></article>'
+        for label, c, art, them, us in WHY)
+    return f'        <div class="why-grid">{cards}</div>\n'
