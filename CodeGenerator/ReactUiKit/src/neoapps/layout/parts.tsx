@@ -61,6 +61,7 @@ export function useNavModel(): { nav: NavSection[]; active?: string } {
       raw.push({ id: "admin", title: t("Administration"), items: [
         { to: "/admin/members", icon: "group_add", label: t("Members") },
         { to: "/admin/roles", icon: "security", label: t("Roles & permissions") },
+        { to: "/admin/sign-in", icon: "lock", label: t("Sign-in") },
         { to: "/admin/customize", icon: "palette", label: t("Customize UI") },
         ...((config as any)?.messaging ? [{ to: "/admin/messages", icon: "chat", label: t("Messages") }] : []),
         ...((config as any)?.voice !== false ? [{ to: "/admin/interviews", icon: "voice", label: t("Interviews") }] : []),

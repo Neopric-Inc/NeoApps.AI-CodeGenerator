@@ -19,6 +19,7 @@ import SettingsOutlined from "@mui/icons-material/SettingsOutlined";
 import AdminPanelSettingsOutlined from "@mui/icons-material/AdminPanelSettingsOutlined";
 import GroupAddOutlined from "@mui/icons-material/GroupAddOutlined";
 import PaletteOutlined from "@mui/icons-material/PaletteOutlined";
+import LockOutlined from "@mui/icons-material/LockOutlined";
 import CheckBoxOutlined from "@mui/icons-material/CheckBoxOutlined";
 import LocalHospitalOutlined from "@mui/icons-material/LocalHospitalOutlined";
 import CalendarMonthOutlined from "@mui/icons-material/CalendarMonthOutlined";
@@ -51,6 +52,7 @@ export const ICONS: Record<string, React.ComponentType<any>> = {
   security: AdminPanelSettingsOutlined,
   group_add: GroupAddOutlined,
   palette: PaletteOutlined,
+  lock: LockOutlined,
   check: CheckBoxOutlined,
   hospital: LocalHospitalOutlined,
   calendar: CalendarMonthOutlined,

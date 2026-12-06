@@ -24,7 +24,7 @@ Work in the app's planning folder `workspace/<App>/` (git-ignored): `requirement
    - **never** reuse a built-in table name: `roles`, `users`, `entities`, `permissionmatrix`, `messagequeue`,
      `s3bucket`, `s3bucket_folders`, `dnd_ui_versions`, `project_dnd_ui_versions`, `workflow`, `workflows`,
      `workflows_projects`, `workflow_builds`, `workflow_runs`, `workflow_deployments`, `workflow_triggers`,
-     `workflow_trigger_conditions`, `ai_files`, `ai_chunks`, `ai_conversations`, `ai_messages`, `ai_runs`, `versioninfo`, `user_tenants`, `login_attempts`, `user_security`, `number_sequences`, `background_jobs`, `background_job_events`, `job_schedules`, `user_notifications`, `user_notification_settings`, `message_log`, `message_optouts`, `message_inbound`, `share_links`, `member_invites`, `user_emails`, `login_codes`, `user_preferences`, `voice_questionnaires`, `voice_questions`, `voice_sessions`, `voice_answers`, `voice_turns`, `chat_conversations`, `chat_members`, `chat_messages` (use e.g. `members`, `automation_runs`)
+     `workflow_trigger_conditions`, `ai_files`, `ai_chunks`, `ai_conversations`, `ai_messages`, `ai_runs`, `versioninfo`, `user_tenants`, `login_attempts`, `user_security`, `number_sequences`, `background_jobs`, `background_job_events`, `job_schedules`, `user_notifications`, `user_notification_settings`, `message_log`, `message_optouts`, `message_inbound`, `share_links`, `member_invites`, `user_emails`, `login_codes`, `user_preferences`, `voice_questionnaires`, `voice_questions`, `voice_sessions`, `voice_answers`, `voice_turns`, `chat_conversations`, `chat_members`, `chat_messages`, `sso_settings`, `sso_identities` (use e.g. `members`, `automation_runs`)
    - avoid names that collide with native controller names. Use `job_postings` for hiring so the generated controller does not overwrite Background Jobs.
      The full list (checked by `./neoapps preview`): `access`, `ai`, `aggregate`, `chat`, `fileupload`, `guard`, `jobs`, `live`,
      `messaging`, `notifications`, `payments`, `public`, `shares`, `token`, `voice` (e.g. `fee_payments`, `app_notifications`)
@@ -71,6 +71,8 @@ Work in the app's planning folder `workspace/<App>/` (git-ignored): `requirement
    that sign people in with no password, then they sign in with an emailed code). So a contact form, "apply with a resume"
    (applications table with job_id: Share form with the job fixed, details shown, files on, notify on create) or "let my
    team in" needs no Public role, custom page or code. Details, security model and APIs: `docs/SHARING.md`.
+   **Single sign-on (built in, no code):** admins set up "Sign in with Microsoft / Google / Okta" (any OpenID Connect provider)
+   in Admin > Sign-in: optional allowed domains, a default role for newcomers and "SSO only". See `docs/SSO.md`.
    **Live rooms and 3D** (multiplayer games, presence, live cursors, chat, instant refresh): declare rooms in ui.config.json
    `"live": {"rooms": {"arena": "public", "team": "members"}, "maxPeers": 16}` and use `joinRoom()` from `src/neoapps/live.ts`
    in custom screens (example `samples/space-arena`: Three.js multiplayer dogfight with Web Audio; a WebSocket at `/v1/api/live/{room}` relaying JSON up to 4 KB, 60 a second per player; `arena-<code>`
