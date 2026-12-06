@@ -14,6 +14,7 @@ import { useApp } from "./AppContext";
 
 import { t, tx } from "./i18n";
 import { LanguagePicker } from "./i18n/LanguagePicker";
+import { Credit } from "./layout/parts";
 export const Login: React.FC = () => {
   const { config, schema, refreshSession } = useApp();
   const [username, setUsername] = useState("");
@@ -108,6 +109,7 @@ export const Login: React.FC = () => {
           {codeLogin && <Button fullWidth sx={{ mt: 1 }} onClick={() => { setMode("email"); setError(undefined); }}>{t("Sign in with an email code instead")}</Button>}
         </form>}
       </Paper>
+      <Credit sx={{ position: "absolute", bottom: 0, left: 0, right: 0 }} />
     </Box>
   );
 };

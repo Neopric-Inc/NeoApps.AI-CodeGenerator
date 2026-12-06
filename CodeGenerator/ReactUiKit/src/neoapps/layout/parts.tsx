@@ -232,10 +232,18 @@ const FooterLink: React.FC<{ l: LayoutLink }> = ({ l }) => {
     ? <Link href={l.href} target={l.href.startsWith("mailto:") ? undefined : "_blank"} rel="noopener noreferrer" underline="hover" color="inherit">{tx(l.label)}</Link>
     : <Link component="button" onClick={() => navigate(l.href)} underline="hover" color="inherit" sx={{ font: "inherit", textAlign: "inherit" }}>{tx(l.label)}</Link>;
 };
+/** The line every generated app carries at the foot of its pages (app, visitor pages, sign-in). */
+export const Credit: React.FC<{ sx?: any }> = ({ sx }) => (
+  <Box data-neoapps="credit" sx={{ fontSize: 12, color: "text.secondary", textAlign: "center", py: 1.5, px: 2, ...sx }}>
+    Built by <Link href="https://neoapps.ai" target="_blank" rel="noopener" underline="hover" color="inherit" sx={{ fontWeight: 600 }}>NeoApps.AI</Link>
+    {" · A Neopric Inc. product by Kaival Patel, Canada"}
+  </Box>
+);
+
 export const Footer: React.FC = () => {
   const { config, appName } = useLayout();
   const f = config.footer;
-  if (!f) return null;
+  if (!f) return <Box component="footer" data-neoapps="footer" sx={{ mt: "auto" }}><Credit /></Box>;
   return (
     <Box component="footer" data-neoapps="footer" sx={{ mt: "auto", borderTop: 1, borderColor: "divider", bgcolor: "background.paper", color: "text.secondary", px: { xs: 2, md: 4 }, py: 3, fontSize: 14 }}>
       {f.columns?.length ? (
@@ -258,6 +266,7 @@ export const Footer: React.FC = () => {
           })}
         </Box>
       </Box>
+      <Credit sx={{ pb: 0, pt: 2.5 }} />
     </Box>
   );
 };
