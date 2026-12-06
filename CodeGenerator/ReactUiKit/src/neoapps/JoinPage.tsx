@@ -4,6 +4,7 @@ import { Alert, Box, Button, CircularProgress, Paper, TextField, Typography } fr
 import { apiFetch, login } from "./api";
 import { useApp } from "./AppContext";
 
+import { MfaStep, MfaChallenge, isMfaChallenge } from "./MfaStep";
 import { t, tn, tx } from "./i18n";
 import { LanguagePicker } from "./i18n/LanguagePicker";
 async function call(method: string, token: string, body?: any) {
@@ -29,6 +30,7 @@ export const JoinPage: React.FC = () => {
   const [joined, setJoined] = useState(false);
   const fail = (err: any) => { setError(err.message); setJoined(err.status === 409 || err.status === 410); };
   const [busy, setBusy] = useState(false);
+  const [challenge, setChallenge] = useState<MfaChallenge>();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [again, setAgain] = useState("");
@@ -43,7 +45,8 @@ export const JoinPage: React.FC = () => {
     setBusy(true);
     try {
       await call("POST", token, { username: username.trim(), password });
-      await login(username.trim(), password);
+      const ch = await login(username.trim(), password);
+      if (ch) { setChallenge(ch); return; } // health apps: set up two-step sign-in first
       await refreshSession();
       navigate("/", { replace: true });
     } catch (err: any) { fail(err); } finally { setBusy(false); }
@@ -51,7 +54,11 @@ export const JoinPage: React.FC = () => {
 
   const joinByEmail = async () => {
     setBusy(true); setError(undefined);
-    try { await call("POST", token, {}); await refreshSession(); navigate("/", { replace: true }); }
+    try {
+      const d = await call("POST", token, {});
+      if (isMfaChallenge(d)) { setChallenge(d); return; }
+      await refreshSession(); navigate("/", { replace: true });
+    }
     catch (err: any) { fail(err); } finally { setBusy(false); }
   };
 
@@ -61,6 +68,7 @@ export const JoinPage: React.FC = () => {
     <Box sx={{ minHeight: "100vh", bgcolor: "background.default", display: "grid", placeItems: "center", p: 2, position: "relative" }}>
       <Box sx={{ position: "absolute", top: 12, right: 12 }}><LanguagePicker /></Box>
       <Paper variant="outlined" sx={{ width: "100%", maxWidth: 420, p: 4, borderRadius: 3 }}>
+        {challenge ? <MfaStep challenge={challenge} onDone={async () => { await refreshSession(); navigate("/", { replace: true }); }} /> : <>
         <Typography variant="h5" sx={{ fontWeight: 700, mb: 1 }}>{t("Join {name}", { name })}</Typography>
         {problem ? (
           <>
@@ -93,6 +101,7 @@ export const JoinPage: React.FC = () => {
             {joined && signIn}
           </form>
         )}
+        </>}
       </Paper>
     </Box>
   );

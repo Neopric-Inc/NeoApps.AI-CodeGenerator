@@ -93,7 +93,7 @@ namespace nkv.MicroService.Utility
             "project_dnd_ui_versions", "workflow", "workflows", "workflows_projects", "workflow_builds", "workflow_runs",
             "workflow_deployments", "workflow_triggers", "workflow_trigger_conditions", "ai_files", "ai_chunks", "ai_conversations",
             "ai_messages", "ai_runs", "versioninfo", "user_tenants", "login_attempts", "user_security", "number_sequences", "guard_audit", "guard_outbox", "background_jobs", "background_job_events", "job_schedules", "share_links", "member_invites", "user_emails", "login_codes", "user_preferences",
-            "voice_questionnaires", "voice_questions", "voice_sessions", "voice_answers", "voice_turns", "chat_conversations", "chat_members", "chat_messages", "access_audit", "access_audit_head"
+            "voice_questionnaires", "voice_questions", "voice_sessions", "voice_answers", "voice_turns", "chat_conversations", "chat_members", "chat_messages", "access_audit", "access_audit_head", "user_mfa"
         };
 
         static readonly ConditionalWeakTable<DbCommand, object> _applied = new();

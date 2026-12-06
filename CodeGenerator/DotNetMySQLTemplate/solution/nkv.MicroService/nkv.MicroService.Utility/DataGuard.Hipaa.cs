@@ -29,6 +29,14 @@ namespace nkv.MicroService.Utility
         public static bool AccessLogAppendOnly { get; private set; }
         /// <summary>Read-only role that can read the access log (and nothing else unless granted).</summary>
         public const string AuditorRole = "Auditor";
+        /// <summary>Health apps sign people out after this many minutes without activity ("compliance.idleMinutes", 15).</summary>
+        public static int IdleMinutes { get; private set; } = 15;
+        static bool _mfaOn;
+        static readonly HashSet<string> _mfaOptional = new(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>Two-step sign-in is required for this role: health apps, every role except "compliance.mfaOptionalRoles"
+        /// (and none with "compliance.mfa": false).</summary>
+        public static bool MfaRequiredFor(int roleId) => Hipaa && _mfaOn && !(RoleName(roleId) is string n && _mfaOptional.Contains(n));
 
         public sealed class AccessEntry
         {
@@ -46,6 +54,12 @@ namespace nkv.MicroService.Utility
         {
             Hipaa = Config["compliance"]?["hipaa"] is JsonValue h && h.TryGetValue<bool>(out var on) && on;
             if (!Hipaa) return;
+            var comp = Config["compliance"] as JsonObject;
+            IdleMinutes = comp?["idleMinutes"] is JsonValue im && im.TryGetValue<int>(out var m) ? Math.Clamp(m, 5, 60) : 15;
+            _mfaOn = !(comp?["mfa"] is JsonValue mv && mv.TryGetValue<bool>(out var mb) && !mb);
+            _mfaOptional.Clear();
+            if (comp?["mfaOptionalRoles"] is JsonArray opt) foreach (var r in opt) if (r?.ToString() is { Length: > 0 } rn) _mfaOptional.Add(rn);
+            Mfa.Ensure(c);
             using (var a = Db.Command(Db.CreateTableIfMissing("access_audit", $@"audit_id {Db.BigAutoId}, occurred_ms BIGINT NOT NULL,
                 occurred_at {Db.DateTimeType} NOT NULL, actor VARCHAR(255) NULL, actor_user_id INT NULL, role_name VARCHAR(100) NULL,
                 ip_address VARCHAR(64) NULL, action VARCHAR(40) NOT NULL, table_name VARCHAR(128) NULL, record_ref VARCHAR(255) NULL,

@@ -81,6 +81,7 @@ namespace nkv.MicroService.API.Controllers
                 role_name = roleName,
                 // health data safeguards: the access log is read by platform-level administrators and Auditors
                 hipaa = DataGuard.Hipaa,
+                idle_minutes = DataGuard.Hipaa ? DataGuard.IdleMinutes : (int?)null, // health apps: signed out after this many idle minutes
                 can_audit = DataGuard.Hipaa && DataTenant == null && DataGuard.Current?.Unassigned != true
                     && (IsAdmin || string.Equals(roleName, DataGuard.AuditorRole, StringComparison.OrdinalIgnoreCase)),
                 tenant = Tenant,
@@ -177,10 +178,12 @@ namespace nkv.MicroService.API.Controllers
             if (!IsAdmin) return Forbid();
             using var conn = Open();
             EnsureEmailTables(conn);
+            Mfa.Ensure(conn);
             var list = new List<object>();
-            using var cmd = Db.Command(@"SELECT u.user_id, u.username, u.role_id, r.role_name, u.isActive, u.createdAt, ut.tenant_id, CASE WHEN ut.user_id IS NULL THEN 0 ELSE 1 END AS assigned, ue.email
+            using var cmd = Db.Command(@"SELECT u.user_id, u.username, u.role_id, r.role_name, u.isActive, u.createdAt, ut.tenant_id, CASE WHEN ut.user_id IS NULL THEN 0 ELSE 1 END AS assigned, ue.email,
+                CASE WHEN m.confirmed = 1 THEN 1 ELSE 0 END AS two_step
                 FROM users u LEFT JOIN roles r ON r.role_id = u.role_id LEFT JOIN user_tenants ut ON ut.user_id = u.user_id
-                LEFT JOIN user_emails ue ON ue.user_id = u.user_id
+                LEFT JOIN user_emails ue ON ue.user_id = u.user_id LEFT JOIN user_mfa m ON m.user_id = u.user_id
                 WHERE u.user_id IN (SELECT DISTINCT p.user_id FROM permissionmatrix p WHERE p.owner_name = @t AND p.user_id IS NOT NULL)
                   AND (@dt IS NULL OR ut.tenant_id = @dt)
                 ORDER BY u.user_id", conn);
@@ -197,6 +200,7 @@ namespace nkv.MicroService.API.Controllers
                     // no mapping: only an Administrator is a platform user; anyone else has no data access until assigned
                     tenant_assigned = Convert.ToInt32(r.GetValue(7)) == 1 || r.GetInt32(2) == AdminRoleId,
                     email = r.IsDBNull(8) ? null : r.GetString(8),
+                    two_step = Convert.ToInt32(r.GetValue(9)) == 1, // set up two-step sign-in (authenticator app)
                 });
             return Ok(new APIResponse(ResponseCode.SUCCESS, "OK", list));
         }
@@ -409,6 +413,19 @@ namespace nkv.MicroService.API.Controllers
             if (!MembersOfTenant(conn).Contains(userId)) return NotFound(new APIResponse(ResponseCode.ERROR, "Member not found"));
             AuthGuard.Unlock(Scalar<string>(conn, "SELECT username FROM users WHERE user_id = @id", ("@id", userId)));
             return Ok(new APIResponse(ResponseCode.SUCCESS, "Sign-in lockout cleared"));
+        }
+
+        /// <summary>Lost phone: the member sets up two-step sign-in again on their next sign-in (their sessions end).</summary>
+        [HttpPost]
+        [Route(Route + "/members/{userId}/mfa/reset")]
+        public ActionResult ResetMemberMfa(int userId)
+        {
+            if (!IsAdmin) return Forbid();
+            using var conn = Open();
+            if (!MembersOfTenant(conn).Contains(userId)) return NotFound(new APIResponse(ResponseCode.ERROR, "Member not found"));
+            Mfa.Reset(conn, userId);
+            AuthGuard.RevokeTokens(userId);
+            return Ok(new APIResponse(ResponseCode.SUCCESS, "Two-step sign-in reset: they set it up again on their next sign-in"));
         }
 
         // ------------------------------------------------------------------ UI configuration
