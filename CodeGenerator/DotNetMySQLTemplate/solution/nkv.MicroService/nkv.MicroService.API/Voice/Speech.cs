@@ -91,6 +91,7 @@ namespace nkv.MicroService.API.Voice
             get
             {
                 if (_fixedKey != null) return null;
+                if (nkv.MicroService.Utility.DataGuard.HipaaBlocksRelay) return null; // health data safeguards: no shared speech relay
                 if (Env("VOICE_RELAY_URL") is { } u) return u.TrimEnd('/');
                 if (DemoAi) return _ai.BaseUrl[..^"/ai-demo/v1".Length] + "/speech-demo";
                 // every NeoApps Cloud app has the platform's notification relay: the speech relay sits next to it

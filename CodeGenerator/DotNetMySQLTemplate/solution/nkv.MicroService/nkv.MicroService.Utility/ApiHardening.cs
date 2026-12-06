@@ -89,6 +89,9 @@ namespace nkv.MicroService.Utility
             ctx.Response.Headers["X-Content-Type-Options"] = "nosniff";
             ctx.Response.Headers["X-Frame-Options"] = "DENY";
             ctx.Response.Headers["Referrer-Policy"] = "no-referrer";
+            // reached over HTTPS (here, or at the proxy in front): browsers keep using HTTPS for this host for a year
+            if (ctx.Request.IsHttps || string.Equals(ctx.Request.Headers["X-Forwarded-Proto"], "https", StringComparison.OrdinalIgnoreCase))
+                ctx.Response.Headers["Strict-Transport-Security"] = "max-age=31536000";
             try { await next(); }
             catch (DataGuardException) { throw; }
             catch (Exception ex) when (!ctx.Response.HasStarted && !IsDevelopment)

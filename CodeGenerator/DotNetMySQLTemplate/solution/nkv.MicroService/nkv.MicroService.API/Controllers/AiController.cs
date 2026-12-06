@@ -114,8 +114,11 @@ namespace nkv.MicroService.API.Controllers
         }
 
         [HttpPost, Route(Route + "/ask")]
-        public Task<ActionResult> Ask([FromBody] AskRequest req, CancellationToken ct) =>
-            Run(async () => (object)await _ai.Ask(Me(), req.ConversationId, req.Question, req.Table?.ToLowerInvariant(), req.RecordId, ct));
+        public Task<ActionResult> Ask([FromBody] AskRequest req, CancellationToken ct)
+        {
+            HttpContext.Items["Audit.Question"] = req?.Question; // health data access log
+            return Run(async () => (object)await _ai.Ask(Me(), req.ConversationId, req.Question, req.Table?.ToLowerInvariant(), req.RecordId, ct));
+        }
 
         [HttpGet, Route(Route + "/conversations")]
         public Task<ActionResult> Conversations() => Run(() => _ai.Conversations(Me()));

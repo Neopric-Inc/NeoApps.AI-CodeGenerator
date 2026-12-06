@@ -45,6 +45,8 @@ namespace nkv.MicroService.Utility
             _relayUrl = cfg?["Notifications:Relay:Url"];
             _relayToken = cfg?["Notifications:Relay:Token"];
             var relay = !string.IsNullOrEmpty(_relayUrl) && !string.IsNullOrEmpty(_relayToken);
+            // health data safeguards: no shared NeoApps relay; only the app's own sender (SMTP or Azure Communication Services)
+            if (relay && DataGuard.HipaaBlocksRelay) { relay = false; Console.WriteLine("Notifications: the NeoApps email relay is off (health data safeguards); set the app's own sender to send email."); }
             if (!relay) _relayUrl = null;
             Enabled = relay || (!string.IsNullOrEmpty(_from) && (!string.IsNullOrEmpty(_acs) || !string.IsNullOrEmpty(_smtpHost)));
             if (!Enabled || _timer != null || _wake != null) return;

@@ -9,6 +9,7 @@ import { createTheme, ThemeProvider, getContrastRatio, lighten } from "@mui/mate
 import { AppProvider, useApp } from "./AppContext";
 import { Customize } from "./admin/Customize";
 import { Messages } from "./admin/Messages";
+import { Audit } from "./admin/Audit";
 import { Members } from "./admin/Members";
 import { Roles } from "./admin/Roles";
 import { Assistant } from "./ai/Assistant";
@@ -171,6 +172,11 @@ const AdminOnly: React.FC<{ element: React.JSX.Element }> = ({ element }) => {
   return me?.is_admin ? element : <Alert severity="info">{t("Administrators only.")}</Alert>;
 };
 
+const AuditorOnly: React.FC<{ element: React.JSX.Element }> = ({ element }) => {
+  const { me } = useApp();
+  return me?.can_audit ? element : <Alert severity="info">{t("Administrators and auditors only.")}</Alert>;
+};
+
 const Routed: React.FC = () => {
   const { loading, me, error } = useApp();
   const location = useLocation();
@@ -210,6 +216,7 @@ const Routed: React.FC = () => {
           <Route path="/admin/roles" element={<AdminOnly element={<Roles />} />} />
           <Route path="/admin/customize" element={<AdminOnly element={<Customize />} />} />
           <Route path="/admin/messages" element={<AdminOnly element={<Messages />} />} />
+          <Route path="/admin/audit" element={<AuditorOnly element={<Audit />} />} />
           <Route path="/admin/interviews" element={<AdminOnly element={<Lazy><VoiceAdmin /></Lazy>} />} />
           <Route path="/admin/interviews/q/:id" element={<AdminOnly element={<Lazy><QuestionnaireEditor /></Lazy>} />} />
           <Route path="/admin/interviews/s/:id" element={<AdminOnly element={<Lazy><SessionView /></Lazy>} />} />

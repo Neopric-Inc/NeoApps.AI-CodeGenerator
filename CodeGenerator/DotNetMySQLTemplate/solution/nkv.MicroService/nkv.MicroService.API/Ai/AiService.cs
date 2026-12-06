@@ -572,7 +572,8 @@ How to answer:
                 ["enabled"] = _settings.Enabled(cfg) && RoleAllowed(u, cfg),
                 ["files"] = true,
                 ["configured"] = _settings.HasKey,
-                ["notice"] = _settings.HasKey ? _settings.Notice : null,
+                ["notice"] = _settings.HasKey ? _settings.Notice : _settings.IsPlatformDemo && DataGuard.HipaaBlocksRelay
+                    ? "The NeoApps demo AI is off for apps with health data. Add your own AI key to use the assistant." : null,
                 ["model"] = _settings.Model(cfg),
                 ["assistantName"] = cfg["assistantName"]?.DeepClone() ?? "Assistant",
                 ["documentTables"] = cfg["documentTables"]?.DeepClone() ?? new JsonArray(),

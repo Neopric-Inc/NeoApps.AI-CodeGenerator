@@ -411,6 +411,12 @@ internal static class UiConfigTools
           "audit": { "table": "audit_logs", "platformTable": "platform_audit_logs", "exclude": [] }
               One row per create/update/delete (actor_type, actor_ref, action_code, entity_type, entity_ref, details JSON of
               changes, correlation_ref, ip_address, tenant column: whichever the table has).
+          "compliance": { "hipaa": true }
+              Health data safeguards (see docs/HIPAA.md). Access log of every view, list/search (ids returned), create/update/delete
+              (values changed), export, download, AI question, sign-in (and failed), sign-out and member/role change: built-in table
+              access_audit, append-only (database triggers) and hash-chained (Verify log), kept at least 6 years; Admin > Access log
+              for administrators and the read-only "Auditor" role (created automatically). NeoApps Cloud's shared relays are off
+              (demo AI, NeoApps speech, email relay): set the app's own AI key and sender. HSTS on HTTPS. Use for patient data.
           "outbox": { "table": "outbox_events", "exchange": "app.events", "maxAttempts": 5,
                       "events": [ { "table": "cases", "on": "update", "when": { "status": "submitted" }, "event": "CaseSubmitted" } ] }
               Event rows (event_type, aggregate_type, aggregate_ref, payload, status...) written in the write's transaction and

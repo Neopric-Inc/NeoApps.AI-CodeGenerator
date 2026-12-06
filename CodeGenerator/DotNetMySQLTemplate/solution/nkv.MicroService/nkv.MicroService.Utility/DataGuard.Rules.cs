@@ -671,6 +671,14 @@ namespace nkv.MicroService.Utility
 
         static void WriteAudit(DbCommand c, Caller caller, string table, string action, object id, Dictionary<string, object> changes, Dictionary<string, object> before)
         {
+            if (Hipaa)
+            {
+                var changed = new JsonObject();
+                if (changes != null)
+                    foreach (var (k, v) in changes.Where(kv => kv.Key != "createdby" && kv.Key != "modifiedby"))
+                        changed[k] = before != null && before.ContainsKey(k) ? new JsonObject { ["from"] = Short(before[k]), ["to"] = Short(v) } : Short(v);
+                RecordAccess(action == "hard_delete" ? "delete" : action, table, id?.ToString(), changed.Count > 0 ? new JsonObject { ["changes"] = changed } : null, caller);
+            }
             if (_auditTable == null || _auditExclude.Contains(table) || !Columns.ContainsKey(_auditTable)) return;
             var details = new JsonObject();
             if (changes != null)

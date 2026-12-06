@@ -15,7 +15,7 @@ const LAST_LIST = "neoapps.lastList.";
 const RECORD = /^\/r\/([^/]+)\/([^/]+)$/;
 const LIST = /^\/r\/([^/]+)$/;
 const ADMIN: Record<string, string> = {
-  "/admin/members": "Members", "/admin/roles": "Roles & permissions", "/admin/customize": "Customize UI", "/admin/messages": "Messages", "/admin/interviews": "Interviews", // translated where shown
+  "/admin/members": "Members", "/admin/roles": "Roles & permissions", "/admin/customize": "Customize UI", "/admin/messages": "Messages", "/admin/audit": "Access log", "/admin/interviews": "Interviews", // translated where shown
 };
 const FIXED: Record<string, string> = { "/assistant": "Assistant", "/jobs": "Background jobs", "/interviews": "Interviews", "/chat": "Chat" };
 const recordLabels: Record<string, string> = {};
