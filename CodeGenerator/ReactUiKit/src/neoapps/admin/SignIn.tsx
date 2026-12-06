@@ -28,6 +28,18 @@ const PROVIDERS: { id: string; name: string; issuer: string; label: string; help
     help: "Any provider that supports OpenID Connect: create a web application with the authorization code flow, add the sign-in address below as its redirect URI, and paste its issuer, client ID and client secret here." },
 ];
 
+/** Which provider an issuer belongs to, by its host name (never by a substring of the whole address). */
+const providerOf = (issuer?: string): string => {
+  if (!issuer) return "entra";
+  let host = "";
+  try { host = new URL(issuer).hostname.toLowerCase(); } catch { return "other"; }
+  const isOrUnder = (domain: string) => host === domain || host.endsWith("." + domain);
+  if (host === "login.microsoftonline.com") return "entra";
+  if (host === "accounts.google.com") return "google";
+  if (isOrUnder("okta.com") || isOrUnder("oktapreview.com")) return "okta";
+  return "other";
+};
+
 export const SignIn: React.FC = () => {
   const [s, setS] = useState<Sso>({ enabled: false });
   const [roles, setRoles] = useState<Role[]>([]);
@@ -43,8 +55,7 @@ export const SignIn: React.FC = () => {
   useEffect(() => {
     api<Sso>("GET", "Access/sso").then((d) => {
       setS(d);
-      const iss = d.issuer || "";
-      setProvider(!iss ? "entra" : iss.includes("microsoftonline") ? "entra" : iss.includes("accounts.google.com") ? "google" : iss.includes("okta") ? "okta" : "other");
+      setProvider(providerOf(d.issuer));
     }).catch((e) => setError(e.message));
     api<any>("GET", "Access/roles").then((d) => setRoles((d?.document || d || []).filter((r: Role) => !r.is_admin && r.role_name.toLowerCase() !== "public"))).catch(() => setRoles([]));
   }, []);
