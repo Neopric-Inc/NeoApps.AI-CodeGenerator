@@ -84,7 +84,7 @@ namespace {projectName}.API
                 services.AddSingleton<IRabitMQProducer, NoMessageBroker>();
                 services.AddSingleton<IRabitMQAsyncProducer, NoMessageBroker>();
             }
-            services.AddControllers(o => o.Filters.Add<FieldAccessFilter>()); // per-role hidden fields on table endpoints
+            services.AddControllers(o => { o.Filters.Add<FieldAccessFilter>(); o.Filters.Add<AccessAuditFilter>(); }); // per-role hidden fields; health data access log
 
             var appSettingsSection = Configuration.GetSection("AppSettings");
             services.Configure<AppSettings>(appSettingsSection);

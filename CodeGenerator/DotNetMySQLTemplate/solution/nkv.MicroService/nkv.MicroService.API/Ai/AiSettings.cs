@@ -49,7 +49,10 @@ namespace nkv.MicroService.API.Ai
             : _configuration["AI:BaseUrl"] is { Length: > 0 } u ? u.TrimEnd('/') : "https://api.anthropic.com";
         private static string Env(string k) => Environment.GetEnvironmentVariable(k) is { Length: > 0 } v ? v : null;
         public string FilesRoot => _configuration["AI:FilesPath"] is { Length: > 0 } p ? p : Path.Combine(_contentRoot, "App_Data", "files");
-        public bool HasKey => !string.IsNullOrWhiteSpace(ApiKey);
+        /// <summary>NeoApps Cloud's shared demo AI (a relay the app's owner has no agreement with).</summary>
+        public bool IsPlatformDemo => IsOpenAi && BaseUrl.EndsWith("/cloud/ai-demo/v1", StringComparison.OrdinalIgnoreCase);
+        // health data safeguards: the shared demo AI is off; the app needs its own AI key
+        public bool HasKey => !string.IsNullOrWhiteSpace(ApiKey) && !(IsPlatformDemo && nkv.MicroService.Utility.DataGuard.HipaaBlocksRelay);
 
         /// <summary>The effective "ai" section for a tenant: file defaults merged with the admin-saved UI config.</summary>
         public JsonObject Config(string tenant)

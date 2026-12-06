@@ -1,4 +1,4 @@
-import { queryRecords } from "./api";
+import { api, queryRecords } from "./api";
 import { parseApiDate } from "./format";
 import { ResolvedTable } from "./types";
 
@@ -47,5 +47,7 @@ export async function exportCsv(table: ResolvedTable, orderBy: string | undefine
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  // health data safeguards: the access log records the export (the server ignores this when they're off)
+  api("POST", "Audit/event", { action: "export", table: table.name, count: rows.length, search: search || undefined }).catch(() => undefined);
   return rows.length;
 }

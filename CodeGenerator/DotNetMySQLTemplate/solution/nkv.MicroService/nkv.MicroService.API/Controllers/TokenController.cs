@@ -53,6 +53,8 @@ namespace nkv.MicroService.API.Controllers
             });
             var jwt = tokenHandler.WriteToken(token);
             SessionCookie.Set(c.Response, jwt, token.ValidTo);
+            // health data access log: every way in (password, emailed code, invite link) comes through here
+            DataGuard.RecordAccess("sign_in", caller: new DataGuard.Caller { User = username, UserId = userId, RoleId = roleId, Ip = c.HttpContext.Connection?.RemoteIpAddress?.ToString() });
             return (jwt, token.ValidFrom, token.ValidTo);
         }
 
@@ -69,7 +71,11 @@ namespace nkv.MicroService.API.Controllers
                     return StatusCode(429, new APIResponse(ResponseCode.ERROR, $"Too many failed sign-ins. Try again in {locked} minute(s)."));
 
                 UsersModel usersModel = _usersManager.AuthenticateUser(model?.Username, model?.Password);
-                if (usersModel == null) AuthGuard.RecordFailure(model?.Username);
+                if (usersModel == null)
+                {
+                    AuthGuard.RecordFailure(model?.Username);
+                    DataGuard.RecordAccess("sign_in_failed", actor: model?.Username?.Length > 100 ? model.Username[..100] : model?.Username, ip: HttpContext.Connection?.RemoteIpAddress?.ToString());
+                }
                 else AuthGuard.RecordSuccess(model.Username);
 
                 if (usersModel != null)

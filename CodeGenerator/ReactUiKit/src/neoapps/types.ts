@@ -199,6 +199,10 @@ export interface Me {
   /** the tenancy column (ui.config tenancy.column); the server fills it for tenant users */
   tenant_column?: string | null;
   is_admin: boolean;
+  /** health data safeguards on (access log) */
+  hipaa?: boolean;
+  /** may read the access log (administrators and Auditors at platform level) */
+  can_audit?: boolean;
   permissions: Record<string, Permission>;
   /** language the user chose (saved on the server), e.g. "fr"; null = not chosen yet */
   language?: string | null;

@@ -75,6 +75,9 @@ namespace nkv.MicroService.API
                     _ = new AppLogManager(pathToConfig, assembly);
                     logging.AddLog4Net(new Log4NetProviderOptions { ExternalConfigurationSetup = true });
                 })
-                .ConfigureWebHostDefaults(webBuilder => webBuilder.UseStartup<Startup>());
+                .ConfigureWebHostDefaults(webBuilder => webBuilder
+                    // when the API serves HTTPS itself: TLS 1.2 and 1.3 only
+                    .ConfigureKestrel(k => k.ConfigureHttpsDefaults(h => h.SslProtocols = System.Security.Authentication.SslProtocols.Tls12 | System.Security.Authentication.SslProtocols.Tls13))
+                    .UseStartup<Startup>());
     }
 }

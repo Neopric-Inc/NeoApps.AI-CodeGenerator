@@ -72,12 +72,17 @@ namespace nkv.MicroService.API.Controllers
                         read = Flag(r, 1), create = Flag(r, 2), update = Flag(r, 3), delete = Flag(r, 4)
                     };
             }
+            var roleName = Scalar<string>(conn, "SELECT role_name FROM roles WHERE role_id = @id", ("@id", RoleId));
             return Ok(new APIResponse(ResponseCode.SUCCESS, "OK", new
             {
                 user_id = UserId,
                 username = Username,
                 role_id = RoleId,
-                role_name = Scalar<string>(conn, "SELECT role_name FROM roles WHERE role_id = @id", ("@id", RoleId)),
+                role_name = roleName,
+                // health data safeguards: the access log is read by platform-level administrators and Auditors
+                hipaa = DataGuard.Hipaa,
+                can_audit = DataGuard.Hipaa && DataTenant == null && DataGuard.Current?.Unassigned != true
+                    && (IsAdmin || string.Equals(roleName, DataGuard.AuditorRole, StringComparison.OrdinalIgnoreCase)),
                 tenant = Tenant,
                 tenant_id = DataTenant,
                 tenant_assigned = DataGuard.Current?.Unassigned != true,
@@ -312,6 +317,7 @@ namespace nkv.MicroService.API.Controllers
         {
             AuthGuard.RevokeTokens(UserId);
             SessionCookie.Clear(Response);
+            DataGuard.RecordAccess("sign_out");
             return Ok(new APIResponse(ResponseCode.SUCCESS, "Signed out"));
         }
 

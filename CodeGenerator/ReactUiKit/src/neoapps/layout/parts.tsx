@@ -65,6 +65,12 @@ export function useNavModel(): { nav: NavSection[]; active?: string } {
         ...((config as any)?.messaging ? [{ to: "/admin/messages", icon: "chat", label: t("Messages") }] : []),
         ...((config as any)?.voice !== false ? [{ to: "/admin/interviews", icon: "voice", label: t("Interviews") }] : []),
       ] });
+    // health data safeguards: the access log, for administrators and the read-only Auditor role
+    if (me?.can_audit) {
+      const audit = { to: "/admin/audit", icon: "security", label: t("Access log") };
+      const admin = raw.find((s) => s.id === "admin");
+      if (admin) admin.items.push(audit); else raw.push({ id: "admin", title: t("Administration"), items: [audit] });
+    }
     const active = activeLink(pathname, raw.flatMap((s) => s.items.map((i) => i.to)));
     const nav = raw.map((s) => ({ ...s, items: s.items.map((i) => ({ ...i, active: i.to === active })) }));
     return { nav, active };
