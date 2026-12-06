@@ -6,7 +6,7 @@ import { extensions } from "./customExtensions";
 import { Breadcrumbs } from "./Breadcrumbs";
 import { tx, useT } from "./i18n";
 import { LayoutConfig, LayoutProps } from "./layout/types";
-import { AccountMenu, Announcement, Brand, Footer, HeaderActions, LayoutContext, MobileNav, Search, SideNav, useNavModel } from "./layout/parts";
+import { AccountMenu, Announcement, Brand, Credit, Footer, HeaderActions, LayoutContext, MobileNav, Search, SideNav, useNavModel } from "./layout/parts";
 import { PRESETS } from "./layout/presets";
 import { installLayoutCheck } from "./layout/check";
 export { useMenuPages } from "./layout/menuPages";
@@ -31,7 +31,8 @@ export const Shell: React.FC = () => {
 
   const parts = useMemo<LayoutProps["parts"]>(() => ({
     Brand, HeaderActions, AccountMenu, Search, Announcement, SideNav, MobileNav,
-    Footer: (extensions.footer as React.FC) || Footer,
+    // an app's own footer keeps the NeoApps.AI line under it
+    Footer: extensions.footer ? (() => { const F = extensions.footer as React.FC; return <><F /><Credit /></>; }) : Footer,
   }), []);
   const content = (
     <>
