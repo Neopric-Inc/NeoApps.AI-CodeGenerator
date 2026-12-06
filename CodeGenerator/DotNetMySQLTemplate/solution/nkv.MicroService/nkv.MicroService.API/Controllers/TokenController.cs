@@ -72,6 +72,10 @@ namespace nkv.MicroService.API.Controllers
                 if (usersModel == null) AuthGuard.RecordFailure(model?.Username);
                 else AuthGuard.RecordSuccess(model.Username);
 
+                // single sign-on only: everyone but administrators signs in with their work account
+                if (usersModel != null && AccessController.PasswordsOffFor(HttpContext, usersModel.role_id))
+                    return StatusCode(403, new APIResponse(ResponseCode.ERROR, "This app uses single sign-on. Use the sign-in button for your work account."));
+
                 if (usersModel != null)
                 {
                     usersModel.password_hash = null; // never echo credentials back to the client

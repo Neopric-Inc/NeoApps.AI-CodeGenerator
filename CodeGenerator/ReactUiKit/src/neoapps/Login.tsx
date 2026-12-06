@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Alert, Box, Button, CircularProgress, Paper, TextField, Typography } from "@mui/material";
 import LockOutlined from "@mui/icons-material/LockOutlined";
-import { apiFetch, login } from "./api";
+import { apiBase, apiFetch, login } from "./api";
 
 async function publicCall(path: string, body?: any) {
   const res = await apiFetch(path, { method: body ? "POST" : "GET", headers: body ? { "Content-Type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined });
@@ -28,6 +28,27 @@ export const Login: React.FC = () => {
   const [code, setCode] = useState("");
   const [info, setInfo] = useState<string>();
   useEffect(() => { publicCall("public/email-code/available").then((d) => setCodeLogin(!!d?.enabled)).catch(() => setCodeLogin(false)); }, []);
+  // single sign-on (Admin > Sign-in): a button for the work account; "SSO only" hides the password form behind a small link
+  const [sso, setSso] = useState<{ enabled: boolean; label?: string; ssoOnly?: boolean }>({ enabled: false });
+  const [showPassword, setShowPassword] = useState(false);
+  useEffect(() => { publicCall("public/sso").then((d) => setSso(d || { enabled: false })).catch(() => setSso({ enabled: false })); }, []);
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const e = q.get("sso_error");
+    if (e) {
+      setError(tx(e));
+      q.delete("sso_error");
+      const rest = q.toString();
+      window.history.replaceState(null, "", window.location.pathname + (rest ? "?" + rest : "") + window.location.hash);
+    }
+  }, []);
+  const startSso = () => {
+    const callback = new URL(apiBase() + "public/sso/callback", window.location.href).toString();
+    const back = window.location.pathname + window.location.search;
+    const q = new URLSearchParams({ callback, ui: window.location.origin, returnTo: back.startsWith("/") ? back : "/" });
+    window.location.assign(new URL(apiBase() + "public/sso/start?" + q.toString(), window.location.href).toString());
+  };
+  const passwordHidden = sso.enabled && !!sso.ssoOnly && !showPassword;
 
   const sendCode = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,7 +119,16 @@ export const Login: React.FC = () => {
             <Button fullWidth sx={{ mt: 1 }} onClick={() => { setMode("email"); setCode(""); setError(undefined); }}>{t("Send a new code")}</Button>
           </form>
         )}
-        {mode === "password" && <form onSubmit={submit}>
+        {sso.enabled && mode === "password" && (
+          <>
+            <Button variant={sso.ssoOnly ? "contained" : "outlined"} fullWidth size="large" onClick={startSso}>{tx(sso.label) || t("Sign in with SSO")}</Button>
+            {passwordHidden && error && <Alert severity="error" sx={{ mt: 1.5 }}>{error}</Alert>}
+            {passwordHidden
+              ? <Button fullWidth size="small" sx={{ mt: 1, color: "text.secondary" }} onClick={() => { setShowPassword(true); setError(undefined); }}>{t("Administrator sign-in")}</Button>
+              : <Typography variant="caption" sx={{ display: "block", textAlign: "center", color: "text.secondary", my: 1.5 }}>{t("or")}</Typography>}
+          </>
+        )}
+        {mode === "password" && !passwordHidden && <form onSubmit={submit}>
           <TextField label={t("Username")} name="username" fullWidth margin="dense" autoFocus value={username} onChange={(e) => setUsername(e.target.value)} />
           <TextField label={t("Password")} name="password" type="password" fullWidth margin="dense" value={password} onChange={(e) => setPassword(e.target.value)} />
           {error && <Alert severity="error" sx={{ mt: 1.5 }}>{error}</Alert>}

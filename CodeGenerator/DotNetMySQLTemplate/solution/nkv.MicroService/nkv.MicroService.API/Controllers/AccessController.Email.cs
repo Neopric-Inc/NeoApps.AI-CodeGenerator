@@ -133,6 +133,8 @@ namespace nkv.MicroService.API.Controllers
             }
             var member = MemberByEmail(c, email);
             if (member == null) return BadRequest(new { message = wrong });
+            if (PasswordsOffFor(HttpContext, member.Value.role))
+                return StatusCode(403, new { message = "This app uses single sign-on. Use the sign-in button for your work account." });
             Exec(c, $"UPDATE user_emails SET verified_at = {Db.UtcNow} WHERE user_id = @u AND verified_at IS NULL", ("@u", member.Value.id));
             AuthGuard.RecordSuccess(member.Value.username);
             TokenController.IssueSession(this, _secretText, member.Value.id, member.Value.username, member.Value.role, OwnerOf(c, member.Value.id));
