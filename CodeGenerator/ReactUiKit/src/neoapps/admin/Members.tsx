@@ -13,7 +13,7 @@ import { InviteLinks } from "./InviteLinks";
 import LinkIcon from "@mui/icons-material/Link";
 
 import { t, language, tx } from "../i18n";
-interface Member { email?: string | null; user_id: number; username: string; role_id: number; role_name: string; isActive: number; createdAt?: string; is_you: boolean; tenant_id?: number | null; tenant_assigned?: boolean }
+interface Member { email?: string | null; user_id: number; username: string; role_id: number; role_name: string; isActive: number; createdAt?: string; is_you: boolean; tenant_id?: number | null; tenant_assigned?: boolean; two_step?: boolean }
 interface Role { role_id: number; role_name: string; is_admin: boolean }
 
 export const Members: React.FC = () => {
@@ -192,7 +192,19 @@ export const Members: React.FC = () => {
                   </TableCell>
                 ) : me?.tenancy ? <TableCell>{m.tenant_assigned === false ? <Chip size="small" color="warning" label={t("Unassigned")} /> : tenantLabel(m.tenant_id)}</TableCell> : null}
                 <TableCell><Switch checked={m.isActive === 1} disabled={m.is_you} onChange={(e) => ask(m, { isActive: e.target.checked ? 1 : 0 })} /></TableCell>
-                <TableCell>{parseApiDate(m.createdAt, true)?.toLocaleDateString(language()) || "—"}</TableCell>
+                <TableCell>
+                  {parseApiDate(m.createdAt, true)?.toLocaleDateString(language()) || "—"}
+                  {/* health apps: two-step sign-in status, and a reset for a lost phone */}
+                  {me?.hipaa && (m.two_step
+                    ? <>
+                        <Chip size="small" variant="outlined" color="success" sx={{ ml: 1 }} label={t("Two-step on")} />
+                        {!m.is_you && <Button size="small" sx={{ ml: 0.5 }} onClick={async () => {
+                          if (!window.confirm(t("Reset two-step sign-in for {name}? They set it up again on their next sign-in.", { name: m.username }))) return;
+                          try { await api("POST", `Access/members/${m.user_id}/mfa/reset`); await load(); } catch (e: any) { setError(e.message); }
+                        }}>{t("Reset")}</Button>}
+                      </>
+                    : <Chip size="small" variant="outlined" sx={{ ml: 1 }} label={t("Two-step not set up")} />)}
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

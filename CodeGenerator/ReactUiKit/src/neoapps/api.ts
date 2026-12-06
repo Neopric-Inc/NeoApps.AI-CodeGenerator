@@ -149,9 +149,12 @@ export async function listWhere(table: string, column: string, value: any, max =
   return res && res.code === 1 && res.document ? res.document.records || [] : [];
 }
 
-export async function login(username: string, password: string): Promise<void> {
+/** Signs in with a password. Returns the two-step challenge when an authenticator code comes next (no session yet). */
+export async function login(username: string, password: string): Promise<{ mfa: "verify" | "setup"; ticket: string } | undefined> {
   const res = await api<any>("POST", "Token", { username, password });
   if (res?.code !== 1) throw new ApiError(401, t("Invalid username or password.")); // the cookie is set by the response
+  const d = res?.document;
+  return d && (d.mfa === "verify" || d.mfa === "setup") ? { mfa: d.mfa, ticket: d.ticket } : undefined;
 }
 
 /**

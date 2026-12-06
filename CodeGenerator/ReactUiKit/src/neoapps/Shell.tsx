@@ -1,3 +1,4 @@
+import { IdleSignOut } from "./IdleSignOut";
 import React, { useEffect, useMemo, useState } from "react";
 import { Outlet } from "react-router-dom";
 import { Box, useMediaQuery, useTheme } from "@mui/material";
@@ -46,6 +47,7 @@ export const Shell: React.FC = () => {
     <LayoutContext.Provider value={{ nav, config: layout, appName, active, mobile, drawer, setDrawer }}>
       <Box data-neoapps="frame" data-layout={extensions.layout ? "custom" : layout.nav || "sidebar"} sx={{ minHeight: "100vh", background: "var(--neo-page-bg)" }}>
         <Layout {...props} />
+        <IdleSignOut />
       </Box>
     </LayoutContext.Provider>
   );

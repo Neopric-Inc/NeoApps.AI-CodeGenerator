@@ -415,7 +415,9 @@ internal static class UiConfigTools
               Health data safeguards (see docs/HIPAA.md). Access log of every view, list/search (ids returned), create/update/delete
               (values changed), export, download, AI question, sign-in (and failed), sign-out and member/role change: built-in table
               access_audit, append-only (database triggers) and hash-chained (Verify log), kept at least 6 years; Admin > Access log
-              for administrators and the read-only "Auditor" role (created automatically). NeoApps Cloud's shared relays are off
+              for administrators and the read-only "Auditor" role (created automatically). Two-step sign-in with an authenticator
+              app for every role except "mfaOptionalRoles": ["Patient"] ("mfa": false = off); signed out after "idleMinutes"
+              (default 15) without activity. NeoApps Cloud's shared relays are off
               (demo AI, NeoApps speech, email relay): set the app's own AI key and sender. HSTS on HTTPS. Use for patient data.
           "outbox": { "table": "outbox_events", "exchange": "app.events", "maxAttempts": 5,
                       "events": [ { "table": "cases", "on": "update", "when": { "status": "submitted" }, "event": "CaseSubmitted" } ] }
