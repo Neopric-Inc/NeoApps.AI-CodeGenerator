@@ -325,6 +325,11 @@
     .footer-links { display: flex; flex-wrap: wrap; gap: 22px; }
     .footer-links a { text-decoration: none; }
     .footer-links a:hover { color: var(--ink); }
+    .social { display: inline-flex; align-items: center; gap: 14px; }
+    .social a { display: inline-flex; color: var(--muted); text-decoration: none; transition: color .15s; }
+    .social a:hover { color: var(--ink); }
+    .mobile-nav-links .mobile-social { display: flex; gap: 18px; padding: 10px 12px 4px; }
+    .mobile-nav-links .mobile-social a { padding: 0; }
 
     /* The diagram reads left to right only when everything fits on one line */
     @media (max-width: 1180px) {
