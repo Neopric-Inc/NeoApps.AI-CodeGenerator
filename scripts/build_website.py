@@ -44,6 +44,22 @@ EXTRA_CSS = """
     .bridge { margin: -8px 0 28px; color: var(--soft); font-size: 1.02rem; }
 """
 
+SOCIAL = [
+    ("LinkedIn", "https://www.linkedin.com/showcase/96656535/",
+     '<path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/>'),
+    ("YouTube", "https://www.youtube.com/@NeoAppsAI",
+     '<path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2 31 31 0 0 0 0 12a31 31 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1A31 31 0 0 0 24 12a31 31 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z"/>'),
+    ("X", "https://x.com/NeoApps_AI",
+     '<path d="M18.9 1.2h3.7l-8 9.2L24 22.8h-7.4l-5.8-7.6-6.6 7.6H.5l8.6-9.8L0 1.2h7.6l5.2 6.9 6.1-6.9zm-1.3 19.4h2L6.5 3.3H4.3l13.3 17.3z"/>'),
+]
+
+
+def social_icons(cls):
+    return f'<span class="{cls}">' + "".join(
+        f'<a href="{u}" target="_blank" rel="noopener" aria-label="NeoApps.AI on {n}" title="{n}"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">{d}</svg></a>'
+        for n, u, d in SOCIAL) + "</span>"
+
+
 NAV = [
     ("index.html", "Home", None),
     ("how-it-works.html", "How it works", None),
@@ -94,11 +110,13 @@ def header(current):
         else:
             items.append(f'<a href="{href}"{cur}>{label}</a>')
     connect_current = ' aria-current="page"' if current == "get-started.html" else ""
+    items.append(social_icons("social"))
     items.append(f'<a class="button small" href="{SIGNUP_URL}">Start free</a>')
     security_current = ' aria-current="page"' if current == "security.html" else ""
     mobile.append(f'<a href="security.html"{security_current}>Security</a>')
     mobile.append(f'<a href="get-started.html"{connect_current}>Setup guide</a>')
     mobile.append(f'<a href="{SIGNUP_URL}">Start free</a>')
+    mobile.append(social_icons("social mobile-social"))
     return f"""  <header class="topbar">
     <nav class="nav wrap" aria-label="Main navigation">
       <a class="brand" href="index.html" aria-label="NeoApps.AI home"><span class="brand-mark">N</span>NeoApps.AI</a>
@@ -116,6 +134,7 @@ FOOTER = f"""  <footer>
       <a class="brand" href="index.html"><span class="brand-mark">N</span>NeoApps.AI</a>
       <span>Custom software, built by your AI, owned by you.</span>
       <div class="footer-links"><a href="how-it-works.html">How it works</a><a href="get-started.html">Assistant setup guide</a><a href="recipes.html">Recipes</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="developers.html">Developers</a><a href="about.html">About</a><a href="compare.html">Compare</a><a href="security.html">Security</a><a href="connector.html">Connector</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="llms.txt">For agents</a><a href="{GITHUB}">GitHub</a><a href="mailto:info@neopric.com">Contact</a></div>
+      {social_icons("social")}
     </div>
   </footer>"""
 
@@ -503,7 +522,7 @@ home = """    <section class="hero">
     </section>
 """
 ORG_LD = {"@type": "Organization", "@id": SITE + "#org", "name": "NeoApps.AI", "url": SITE, "logo": SITE + "icon-512.png",
-          "parentOrganization": {"@type": "Organization", "name": "Neopric Inc."}, "email": "info@neopric.com", "sameAs": [GITHUB, "https://claude.ai/directory/neoapps", CHATGPT_URL]}
+          "parentOrganization": {"@type": "Organization", "name": "Neopric Inc."}, "email": "info@neopric.com", "sameAs": [GITHUB, *(u for _, u, _ in SOCIAL), "https://claude.ai/directory/neoapps", CHATGPT_URL]}
 APP_LD = {"@type": "SoftwareApplication", "name": "NeoApps.AI", "url": SITE, "applicationCategory": "BusinessApplication", "operatingSystem": "Web",
           "description": "Turns Claude, ChatGPT, Gemini, Muse or Codex into a business app builder: describe a workflow and get a web app with sign-in, server-enforced roles and approval-gated AI agents.",
           "publisher": {"@id": SITE + "#org"},
