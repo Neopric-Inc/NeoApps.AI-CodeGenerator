@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Alert, Box, Button, Stack, TextField, Typography } from "@mui/material";
 import QRCode from "qrcode";
 import { api } from "./api";
+import { copyText, downloadText } from "./clipboard";
 import { t } from "./i18n";
 
 /** What the server answers when two-step sign-in comes next (health apps, or people who turned it on). */
@@ -20,6 +21,7 @@ export const MfaStep: React.FC<{ challenge: MfaChallenge; onDone: () => void | P
   const [error, setError] = useState<string>();
   const [recovery, setRecovery] = useState<string[]>();
   const [useRecovery, setUseRecovery] = useState(false);
+  const [copied, setCopied] = useState<boolean>();
 
   useEffect(() => {
     if (challenge.mfa !== "setup") return;
@@ -54,8 +56,12 @@ export const MfaStep: React.FC<{ challenge: MfaChallenge; onDone: () => void | P
         <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 1, fontFamily: "monospace", fontSize: 15, p: 2, borderRadius: 2, bgcolor: "action.hover", mb: 2 }}>
           {recovery.map((c) => <span key={c}>{c}</span>)}
         </Box>
+        {copied === false && <Alert severity="warning" sx={{ mb: 1.5 }}>{t("Couldn't copy. Use Download, or write the codes down.")}</Alert>}
         <Stack direction="row" spacing={1}>
-          <Button variant="outlined" onClick={() => navigator.clipboard?.writeText(recovery.join("\n"))}>{t("Copy")}</Button>
+          <Button variant="outlined" onClick={async () => { const ok = await copyText(recovery.join("\n")); setCopied(ok); setTimeout(() => setCopied(undefined), 2500); }}>
+            {copied ? t("Copied") : t("Copy")}
+          </Button>
+          <Button variant="outlined" onClick={() => downloadText("recovery-codes.txt", recovery.join("\n") + "\n")}>{t("Download")}</Button>
           <Button variant="contained" sx={{ flex: 1 }} onClick={() => onDone()}>{t("I've saved them")}</Button>
         </Stack>
       </Box>
