@@ -334,7 +334,8 @@ namespace nkv.MicroService.API.Controllers
             if (DataGuard.TenancyEnabled && i.TenantSet) DataGuard.SetTenantOfUser(c, userId, i.TenantId);
             WriteUserPermissions(c, userId, i.RoleId);
             ClearPermissionCache();
-            TokenController.IssueSession(this, _secretText, userId, email, i.RoleId, i.Owner);
+            if (TokenController.SignInOrChallenge(this, _secretText, userId, email, i.RoleId, i.Owner) is { } challenge)
+                return Ok(challenge); // health apps: set up two-step sign-in before the first session
             return Ok(new { message = "Welcome! You're in.", signedIn = true });
         }
     }

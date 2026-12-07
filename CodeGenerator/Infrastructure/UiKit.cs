@@ -26,7 +26,7 @@ public static class UiKit
         // DataGuard tenancy (created by the API on startup)
         "user_tenants", "login_attempts", "user_security", "number_sequences",
         // background jobs (created by the API on startup)
-        "background_jobs", "background_job_events", "job_schedules", "user_notifications", "user_notification_settings", "message_log", "message_optouts", "message_inbound", "share_links", "member_invites", "user_emails", "login_codes", "user_preferences", "voice_questionnaires", "voice_questions", "voice_sessions", "voice_answers", "voice_turns", "chat_conversations", "chat_members", "chat_messages", "access_audit", "access_audit_head",
+        "background_jobs", "background_job_events", "job_schedules", "user_notifications", "user_notification_settings", "message_log", "message_optouts", "message_inbound", "share_links", "member_invites", "user_emails", "login_codes", "user_preferences", "voice_questionnaires", "voice_questions", "voice_sessions", "voice_answers", "voice_turns", "chat_conversations", "chat_members", "chat_messages", "access_audit", "access_audit_head", "user_mfa",
         // migration history (FluentMigrator)
         "versioninfo",
     };

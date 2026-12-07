@@ -135,7 +135,8 @@ namespace nkv.MicroService.API.Controllers
             if (member == null) return BadRequest(new { message = wrong });
             Exec(c, $"UPDATE user_emails SET verified_at = {Db.UtcNow} WHERE user_id = @u AND verified_at IS NULL", ("@u", member.Value.id));
             AuthGuard.RecordSuccess(member.Value.username);
-            TokenController.IssueSession(this, _secretText, member.Value.id, member.Value.username, member.Value.role, OwnerOf(c, member.Value.id));
+            if (TokenController.SignInOrChallenge(this, _secretText, member.Value.id, member.Value.username, member.Value.role, OwnerOf(c, member.Value.id)) is { } challenge)
+                return Ok(challenge); // two-step sign-in comes next
             return Ok(new { message = "Signed in." });
         }
 
