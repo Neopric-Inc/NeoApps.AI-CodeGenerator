@@ -481,7 +481,8 @@ HOME_FAQ = [
     ("Will I see the app before it goes live?", "Yes. You see the screens, fields and who can do what. Nothing goes live until you say so."),
     ("Can my app have an AI agent?", "Yes. Ask for one: it can read documents, answer questions about your data, run on a schedule and wait for a person to approve its work. It uses your own AI key."),
     ("How is NeoApps different from Lovable, Replit, Base44 or Bolt?", 'You build inside the assistant you already use, pay a flat price instead of buying AI credits, and every app comes with server-enforced roles and agents that wait for approval. They’re a better fit for custom-designed sites and full coding. <a class="text-link" href="compare.html">See the comparisons</a>.'),
-    ("Where does my app live?", "Online, at its own link, hosted by NeoApps. Teams can also run it in their own cloud."),
+    ("Where does my app live?", "Online, at its own link, hosted by NeoApps in the US, Canada or India. Teams can also run it in their own cloud."),
+    ("Can I build apps for patient data?", 'Yes. Ask for HIPAA safeguards: two-step sign-in, sign-out when idle, and an access log nobody can erase. We sign a BAA. <a class="text-link" href="security.html#health">See what’s included</a>.'),
     ("What if I get stuck?", f'See the <a class="text-link" href="docs.html#troubleshooting">help page</a>, the open-source code on <a class="text-link" href="{GITHUB}">GitHub</a>, or email <a class="text-link" href="mailto:info@neopric.com">info@neopric.com</a>.'),
 ]
 
@@ -622,7 +623,8 @@ def robotics_block():
 
 for i, (anchor, name, items) in enumerate(INDUSTRIES):
     inner = cards(items) + ("\n" + manufacturing_tiles() if anchor == "manufacturing" else "\n" + robotics_block() if anchor == "robotics" else "")
-    uc += section(anchor, "Industry", name, None, inner, white=bool(i % 2))
+    intro = 'Turn on HIPAA safeguards for any health app: two-step sign-in, an access log nobody can erase, and a signed BAA. <a class="text-link" href="security.html#health">How it works →</a>' if anchor == "healthcare" else None
+    uc += section(anchor, "Industry", name, intro, inner, white=bool(i % 2))
 FACILITY_PROMPT = ("Build a real-time 3D apartment building facility map. Include multiple buildings, floors, apartment units and shared "
     "zones (lobby, laundry room, boiler room) drawn on an interactive 3D floor plan. Colour each unit by its worst open issue: red for a "
     "safety hold (gas leak, fire hazard), orange for an urgent repair (no hot water, broken A/C), yellow for routine maintenance (leaky "
@@ -1090,6 +1092,26 @@ sec = section(None, "Security", "How NeoApps protects access to your apps.",
         ("Roles inside your app", "Roles decide who can view, add, change, or delete records. For example, a client portal can give each client access to their own requests and let staff review submissions."),
         ("Access from your assistant", "When you connect an assistant, review the permissions shown on the NeoApps Cloud sign-in screen. Those permissions cover what the assistant can do in your Cloud account. Each published app has its own roles for its users."),
     ]) + '\n        <p><a class="text-link" href="get-started.html#connect">See how assistant setup works →</a></p>') \
++ section("health", "Health data", "Build health apps with HIPAA safeguards.",
+    "Clinics, therapy practices and research teams turn on one switch. Every health app then gets these, with nothing to set up.",
+    cards([
+        ("Two-step sign-in", "A code from an authenticator app at every sign-in. Lost phone? One-time recovery codes."),
+        ("Auto sign-out", "Signed out after 15 minutes without activity."),
+        ("Access log", "Every view, list, change, export, download, AI question and sign-in: who, what and when."),
+        ("Can't be erased", "Log entries can't be edited or deleted, and each is chained to the last. Verify log shows if anything changed."),
+        ("Auditor role", "Reads the access log and nothing else."),
+        ("Encrypted", "HTTPS (TLS 1.2+) in transit. AES-256 at rest for the database and files."),
+        ("Your own services", "The app uses your own AI key and email sender. No shared NeoApps services touch patient data."),
+        ("A signed BAA", "NeoApps signs a business associate agreement. Our host, Microsoft Azure, is covered by Microsoft's BAA."),
+    ]) + """
+        <h3 style="margin:32px 0 8px">What's still on you</h3>
+        <ul class="plain-list">
+          <li>HIPAA covers your whole practice, not just software: your policies, training and risk assessment.</li>
+          <li>Give each person the least access they need, and review the access log.</li>
+          <li>Sign a BAA with every vendor that touches patient data, including your AI and email providers.</li>
+        </ul>
+        <p>Need a BAA? Email <a class="text-link" href="mailto:info@neopric.com?subject=BAA">info@neopric.com</a> with \"BAA\" in the subject. Developers: <a class="text-link" href="https://github.com/Neopric-Inc/NeoApps.AI-CodeGenerator/blob/main/docs/HIPAA.md">HIPAA.md</a>.</p>
+""", white=True) \
 + section("tested", "What we tested", "54 checks on a real app. All pass.",
     "The 16 Nov 2026 test run covered a generated QuickNotes app running in production mode.",
     """        <div class="includes">
@@ -1106,7 +1128,7 @@ sec = section(None, "Security", "How NeoApps protects access to your apps.",
           <li>Cloud app pages were missing some browser security headers.</li>
         </ul>
         <p style="color:var(--muted)">See the <a class="text-link" href="https://github.com/Neopric-Inc/NeoApps.AI-CodeGenerator/blob/main/scripts/security-probe.py">test script</a> for the checks behind these results.</p>
-""", white=True) \
+""") \
 + section("careful", "Where to be careful", "What we can't check for you.", None,
     """        <ul class="plain-list">
           <li>Code you add yourself (custom screens) is yours to review.</li>
@@ -1114,8 +1136,8 @@ sec = section(None, "Security", "How NeoApps protects access to your apps.",
           <li>AI features run on your own key. Keep it on the AI settings page, never in a chat.</li>
         </ul>
         <p>Found a problem? Email <a class="text-link" href="mailto:info@neopric.com?subject=Security">info@neopric.com</a> with \"Security\" in the subject.</p>
-""")
-page("security.html", "Security · NeoApps.AI", "How NeoApps closes the holes AI-built apps usually have, and the checks we ran to prove it.", sec)
+""", white=True)
+page("security.html", "Security · NeoApps.AI", "How NeoApps closes the holes AI-built apps usually have, the checks we ran to prove it, and HIPAA safeguards for health apps.", sec)
 
 # ---------------------------------------------------------------- About (team)
 TEAM_FOUNDER = ("Kaival Patel", "KP", "Founder, Neopric Inc.",

@@ -10,13 +10,13 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
-  <meta name="description" content="How NeoApps closes the holes AI-built apps usually have, and the checks we ran to prove it.">
+  <meta name="description" content="How NeoApps closes the holes AI-built apps usually have, the checks we ran to prove it, and HIPAA safeguards for health apps.">
   <title>Security · NeoApps.AI</title>
   <link rel="canonical" href="https://neoapps.ai/security.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="NeoApps.AI">
   <meta property="og:title" content="Security · NeoApps.AI">
-  <meta property="og:description" content="How NeoApps closes the holes AI-built apps usually have, and the checks we ran to prove it.">
+  <meta property="og:description" content="How NeoApps closes the holes AI-built apps usually have, the checks we ran to prove it, and HIPAA safeguards for health apps.">
   <meta property="og:url" content="https://neoapps.ai/security.html">
   <meta property="og:image" content="https://neoapps.ai/icon-512.png">
   <meta name="twitter:card" content="summary">
@@ -78,7 +78,25 @@
         <p><a class="text-link" href="get-started.html#connect">See how assistant setup works →</a></p>
       </div>
     </section>
-    <section class="section white" id="tested">
+    <section class="section white" id="health">
+      <div class="wrap">
+        <div class="section-heading">
+          <div class="kicker">Health data</div>
+          <h2>Build health apps with HIPAA safeguards.</h2>
+          <p>Clinics, therapy practices and research teams turn on one switch. Every health app then gets these, with nothing to set up.</p>
+        </div>
+        <div class="includes"><article class="include"><h3>Two-step sign-in</h3><p>A code from an authenticator app at every sign-in. Lost phone? One-time recovery codes.</p></article><article class="include"><h3>Auto sign-out</h3><p>Signed out after 15 minutes without activity.</p></article><article class="include"><h3>Access log</h3><p>Every view, list, change, export, download, AI question and sign-in: who, what and when.</p></article><article class="include"><h3>Can't be erased</h3><p>Log entries can't be edited or deleted, and each is chained to the last. Verify log shows if anything changed.</p></article><article class="include"><h3>Auditor role</h3><p>Reads the access log and nothing else.</p></article><article class="include"><h3>Encrypted</h3><p>HTTPS (TLS 1.2+) in transit. AES-256 at rest for the database and files.</p></article><article class="include"><h3>Your own services</h3><p>The app uses your own AI key and email sender. No shared NeoApps services touch patient data.</p></article><article class="include"><h3>A signed BAA</h3><p>NeoApps signs a business associate agreement. Our host, Microsoft Azure, is covered by Microsoft's BAA.</p></article></div>
+        <h3 style="margin:32px 0 8px">What's still on you</h3>
+        <ul class="plain-list">
+          <li>HIPAA covers your whole practice, not just software: your policies, training and risk assessment.</li>
+          <li>Give each person the least access they need, and review the access log.</li>
+          <li>Sign a BAA with every vendor that touches patient data, including your AI and email providers.</li>
+        </ul>
+        <p>Need a BAA? Email <a class="text-link" href="mailto:info@neopric.com?subject=BAA">info@neopric.com</a> with "BAA" in the subject. Developers: <a class="text-link" href="https://github.com/Neopric-Inc/NeoApps.AI-CodeGenerator/blob/main/docs/HIPAA.md">HIPAA.md</a>.</p>
+
+      </div>
+    </section>
+    <section class="section" id="tested">
       <div class="wrap">
         <div class="section-heading">
           <div class="kicker">What we tested</div>
@@ -102,7 +120,7 @@
 
       </div>
     </section>
-    <section class="section" id="careful">
+    <section class="section white" id="careful">
       <div class="wrap">
         <div class="section-heading">
           <div class="kicker">Where to be careful</div>

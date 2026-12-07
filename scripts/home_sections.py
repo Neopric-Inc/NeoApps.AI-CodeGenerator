@@ -170,7 +170,7 @@ DATA = json.loads(r"""{
 },
 {
 "title": "Hosted and secure",
-"desc": "One click to go live. Your own database, in the US or Canada.",
+"desc": "One click to go live. Your own database, in the US, Canada or India.",
 "bg": "linear-gradient(160deg,#0f3d4a,#2a7f8f)",
 "rows": [
 {
@@ -216,6 +216,57 @@ DATA = json.loads(r"""{
 "hasChat": false,
 "hasRows": true,
 "head": "",
+"big": "",
+"sub": ""
+},
+{
+"title": "Health data, protected",
+"desc": "HIPAA safeguards with one switch. We sign a BAA.",
+"bg": "linear-gradient(160deg,#2b1f4f,#5b4bb0)",
+"head": "Access log",
+"rows": [
+{
+"l": "Dr. Lee viewed",
+"r": "Patient #12",
+"t": "",
+"ok": false,
+"warn": false,
+"dark": false,
+"plain": true
+},
+{
+"l": "Nurse Kim updated",
+"r": "Visit #48",
+"t": "",
+"ok": false,
+"warn": false,
+"dark": false,
+"plain": true
+},
+{
+"l": "Two-step sign-in",
+"r": "On",
+"t": "ok",
+"ok": true,
+"warn": false,
+"dark": false,
+"plain": false
+},
+{
+"l": "Verify log",
+"r": "All intact",
+"t": "ok",
+"ok": true,
+"warn": false,
+"dark": false,
+"plain": false
+}
+],
+"chat": [],
+"hasHead": true,
+"hasBig": false,
+"hasChat": false,
+"hasRows": true,
 "big": "",
 "sub": ""
 },
@@ -751,8 +802,8 @@ DATA = json.loads(r"""{
 "starts": [
 0,
 5,
-9,
-13
+10,
+14
 ],
 "rows": [
 [

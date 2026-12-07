@@ -25,6 +25,7 @@ Start with the goal, the people who use the app, and what they need to do. Show 
 - [About](https://neoapps.ai/about.html): The team behind NeoApps.AI (Neopric Inc.).
 - [Pricing](https://neoapps.ai/pricing.html): Plans, hosting options and FAQ.
 - [Security](https://neoapps.ai/security.html): How access, data and keys are protected.
+- [Health apps with HIPAA safeguards](https://neoapps.ai/security.html#health): Set "compliance": {"hipaa": true} for two-step sign-in, sign-out after 15 idle minutes, an append-only access log with an Auditor role, and no shared AI or email relays. NeoApps signs a BAA. Say "built with HIPAA safeguards", never "HIPAA compliant".
 - [Compare](https://neoapps.ai/compare.html): NeoApps vs Lovable, Replit, Base44 and Bolt, with dated sources.
 
 ## Agent and developer references

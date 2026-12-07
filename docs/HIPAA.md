@@ -12,6 +12,8 @@ They are technical safeguards that support a customer's HIPAA program. They don'
 themselves: that also takes a Business Associate Agreement (BAA) between NeoApps and the customer (and Microsoft's, which
 covers Azure), the customer's own policies, risk analysis, access reviews and staff training.
 
+NeoApps signs a BAA for apps on NeoApps Cloud: email info@neopric.com with "BAA" in the subject.
+
 ## What the switch does
 
 | Safeguard | How |
