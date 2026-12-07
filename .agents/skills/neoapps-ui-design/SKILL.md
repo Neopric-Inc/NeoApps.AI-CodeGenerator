@@ -37,6 +37,7 @@ Custom screens can import only packages pinned in the UI template (`CodeGenerato
 | `@stylexjs/stylex` | 0.19.2 | Astryx runtime (peer). |
 | `@phosphor-icons/react` | 2.1.10 | Icons, when a screen doesn't use the MUI icons. One icon library per app. |
 | `react-aria-components` | 1.23.0 | Accessible primitives (combobox, date range, tree) for custom widgets. |
+| `motion` | 15.0.1 | Animation (Motion, formerly Framer Motion): `import { motion, AnimatePresence } from "motion/react"`. Keep it subtle; respect reduced motion with `useReducedMotion()`. |
 | `@mediapipe/tasks-vision` | 1.3.0 | Google MediaPipe (Apache-2.0): on-device vision. Use through `src/neoapps/vision.ts`. |
 | `@mediapipe/tasks-text` | 1.3.0 | MediaPipe text: classify, similarity, language. Use through `src/neoapps/mediapipe/text.ts`. |
 | `@mediapipe/tasks-audio` | 1.3.0 | MediaPipe audio: sounds, speech-to-text, text-to-speech. Use through `src/neoapps/mediapipe/audio.ts`. |

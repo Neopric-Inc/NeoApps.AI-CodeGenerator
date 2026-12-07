@@ -194,7 +194,7 @@ internal static class UiConfigTools
           attribution "&copy; OpenStreetMap contributors"), @astryxdesign/core + @astryxdesign/theme-neutral (Meta's Astryx design
           system: import "@astryxdesign/core/astryx.css" and "@astryxdesign/theme-neutral/theme.css" once, never reset.css; wrap the
           screen in <Theme theme={neutralTheme}> from "@astryxdesign/core/theme" and "@astryxdesign/theme-neutral/built"; check props
-          with `npx @astryxdesign/cli component <Name>`; don't mix Astryx and MUI controls in one screen), @phosphor-icons/react (icons),
+          with `npx @astryxdesign/cli component <Name>`; don't mix Astryx and MUI controls in one screen), @phosphor-icons/react (icons), motion (animation: import { motion, AnimatePresence } from "motion/react"),
           react-aria-components (accessible primitives), Google MediaPipe on-device AI (runs in the browser, nothing uploaded; use the helpers: ../neoapps/vision:
           useCamera(), startVision("hands"|"gestures"|"face"|"faceBoxes"|"pose"|"holistic"|"objects"|"labels"|"segment", video,
           onResult) in an effect, drawPoints(), analyzeImage(kind, img), tapToSegment(img, x, y), imageSimilarity(a, b);
