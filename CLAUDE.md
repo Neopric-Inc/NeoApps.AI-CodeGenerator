@@ -54,7 +54,7 @@ Work in the app's planning folder `workspace/<App>/` (git-ignored): `requirement
    a one-click action), write it in `workspace/<App>/custom/index.tsx` (exports `extensions`: `routes`, `nav`,
    `dashboardTop`, `recordActions`; example `samples/splitshare/custom`). It is copied into the app on every generate. Custom screens can import only the packages
    pinned in the UI template (`CodeGenerator/ReactTsTemplate3/ReactTsProject/package.json`), now including Meta's Astryx design system
-   (`@astryxdesign/core`, `@astryxdesign/theme-neutral`, `@stylexjs/stylex`), `@phosphor-icons/react`, `react-aria-components` and
+   (`@astryxdesign/core`, `@astryxdesign/theme-neutral`, `@stylexjs/stylex`), `@phosphor-icons/react`, `react-aria-components`, `motion` (animation: `motion/react`) and
    Google's MediaPipe on-device AI (`@mediapipe/tasks-*`, via the helpers `src/neoapps/vision.ts` for camera and photos and
    `src/neoapps/mediapipe/{text,audio,llm,retrieval,decision}.ts`; each engine is bundled only when a screen imports it).
    **Public pages** (a shop, a booking or contact form for people without a login): add a `Public` role in ui.config.json
