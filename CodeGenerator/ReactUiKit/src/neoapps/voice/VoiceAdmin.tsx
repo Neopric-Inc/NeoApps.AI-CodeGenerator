@@ -4,6 +4,7 @@ import {
   Alert, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, LinearProgress, Paper, Stack, Tab, Table, TableBody, TableCell, TableHead, TableRow, Tabs, TextField, Typography,
 } from "@mui/material";
 import { api } from "../api";
+import { copyText } from "../clipboard";
 import { t } from "../i18n";
 import {
   deleteQuestionnaire, getSession, listQuestionnaires, listSessions, reviewSession, STATUS_COLOR, STATUS_LABEL, voiceSocketUrl, voiceStatus,
@@ -29,7 +30,7 @@ const SpeechCheckDialog: React.FC<{ open: boolean; onClose: () => void }> = ({ o
     api<SpeechCheckReport>("GET", "Voice/speech-check").then(setReport).catch((e) => setError(e.message)).finally(() => setBusy(false));
   }, []);
   useEffect(() => { if (open) run(); }, [open, run]);
-  const copy = () => { if (report) navigator.clipboard?.writeText(JSON.stringify(report, null, 2)).catch(() => undefined); };
+  const copy = () => { if (report) void copyText(JSON.stringify(report, null, 2)); };
   return (
     <Dialog open={open} onClose={onClose} fullWidth maxWidth="md" data-neoapps="speech-check">
       <DialogTitle>{t("Test voice service")}</DialogTitle>

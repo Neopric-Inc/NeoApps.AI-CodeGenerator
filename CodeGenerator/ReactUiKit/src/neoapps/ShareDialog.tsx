@@ -7,6 +7,7 @@ import ContentCopy from "@mui/icons-material/ContentCopy";
 import DeleteOutline from "@mui/icons-material/DeleteOutlineOutlined";
 import Refresh from "@mui/icons-material/Refresh";
 import { api } from "./api";
+import { copyText } from "./clipboard";
 import { AUDIT_FIELDS } from "./config";
 import { ResolvedTable } from "./types";
 import { useReferences } from "./useReferences";
@@ -106,7 +107,7 @@ export const ShareDialog: React.FC<{ table: ResolvedTable; recordId?: any; open:
   };
 
   const copy = (l: ShareLink) => {
-    navigator.clipboard?.writeText(fullUrl(l.url)).then(() => { setCopied(l.id); setTimeout(() => setCopied(undefined), 2000); }).catch(() => {});
+    copyText(fullUrl(l.url)).then((ok) => { if (ok) { setCopied(l.id); setTimeout(() => setCopied(undefined), 2000); } });
   };
 
   const label = (n: string) => table.fields[n]?.label || n;

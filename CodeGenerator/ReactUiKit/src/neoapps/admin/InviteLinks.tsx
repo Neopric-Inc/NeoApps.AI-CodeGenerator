@@ -7,6 +7,7 @@ import ContentCopy from "@mui/icons-material/ContentCopy";
 import DeleteOutline from "@mui/icons-material/DeleteOutlineOutlined";
 import Refresh from "@mui/icons-material/Refresh";
 import { api } from "../api";
+import { copyText } from "../clipboard";
 
 import { t, language, tx } from "../i18n";
 interface Invite {
@@ -52,7 +53,7 @@ export const InviteLinks: React.FC<{
   }, [open, load]);
 
   const copy = (i: Invite) =>
-    navigator.clipboard?.writeText(fullUrl(i.url)).then(() => { setCopied(i.id); setTimeout(() => setCopied(undefined), 2000); }).catch(() => {});
+    copyText(fullUrl(i.url)).then((ok) => { if (ok) { setCopied(i.id); setTimeout(() => setCopied(undefined), 2000); } });
 
   const create = async () => {
     setBusy(true); setError(undefined); setSentNote(undefined);

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { copyText } from "../clipboard";
 import { useNavigate, useParams } from "react-router-dom";
 import {
   Alert, Box, Button, Collapse, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, IconButton, MenuItem, Paper, Stack,
@@ -199,7 +200,7 @@ export const QuestionnaireEditor: React.FC = () => {
           <TextField fullWidth multiline minRows={14} maxRows={24} value={json || ""} onChange={(e) => setJson(e.target.value)} slotProps={{ input: { sx: { fontFamily: "monospace", fontSize: 13 } } }} />
         </DialogContent>
         <DialogActions>
-          <Button onClick={() => navigator.clipboard?.writeText(json || "")}>{t("Copy")}</Button>
+          <Button onClick={() => void copyText(json || "")}>{t("Copy")}</Button>
           <Button onClick={() => setJson(null)}>{t("Close")}</Button>
           <Button variant="contained" onClick={importJson}>{t("Import")}</Button>
         </DialogActions>
