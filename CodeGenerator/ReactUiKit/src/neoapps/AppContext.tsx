@@ -7,6 +7,8 @@ import { AppSchema, Me, MenuGroup, Permission, ResolvedTable, UiConfig } from ".
 
 interface AppState {
   loading: boolean;
+  /** This browser was signed in last time (a hint only, no data): lets the sign-in page show at once otherwise. */
+  wasSignedIn: boolean;
   error?: string;
   schema: AppSchema;
   /** Config from public/ui.config.json (generator / Claude) merged with the admin-saved copy. */
@@ -40,6 +42,10 @@ async function fetchJson(path: string) {
   }
 }
 
+const HINT = "neoapps.signedIn";
+const readHint = () => { try { return localStorage.getItem(HINT) === "1"; } catch { return false; } };
+const writeHint = (on: boolean) => { try { if (on) localStorage.setItem(HINT, "1"); else localStorage.removeItem(HINT); } catch { /* storage off */ } };
+
 export const AppProvider: React.FC<{ children?: React.ReactNode }> = ({ children }) => {
   const [schema, setSchema] = useState<AppSchema>({ app: "", tables: [] });
   const [fileConfig, setFileConfig] = useState<UiConfig>({});
@@ -48,6 +54,8 @@ export const AppProvider: React.FC<{ children?: React.ReactNode }> = ({ children
   const [me, setMe] = useState<Me | null>(null);
   const [ai, setAi] = useState<AiStatus | null>(null);
   const [loading, setLoading] = useState(true);
+  const [wasSignedIn] = useState(readHint);
+  const sessionCall = React.useRef(0);
   const [error, setError] = useState<string>();
   const { version: language } = useT(); // labels are resolved in the current language (and the app's translations)
 
@@ -61,15 +69,22 @@ export const AppProvider: React.FC<{ children?: React.ReactNode }> = ({ children
   }, []);
 
   const refreshSession = useCallback(async () => {
+    // only the latest call counts: a check started before signing in (slow while a sleeping server wakes) must not
+    // sign the person out when it finally answers
+    const call = ++sessionCall.current;
     try {
       const [meRes, cfgRes] = await Promise.all([api<any>("GET", "Access/me"), api<any>("GET", "Access/ui-config").catch(() => null)]);
+      if (call !== sessionCall.current) return;
       setMe(meRes?.document || null);
+      writeHint(!!meRes?.document);
       setServerConfig(cfgRes?.document || null);
       aiStatus().then(setAi).catch(() => setAi({ enabled: false, configured: false, model: "", assistantName: t("Assistant"), documentTables: [], suggestions: [], workflows: [] }));
     } catch {
+      if (call !== sessionCall.current) return;
       setMe(null); // no session cookie (or it expired): show the sign-in page
+      writeHint(false);
     } finally {
-      setLoading(false);
+      if (call === sessionCall.current) setLoading(false);
     }
   }, []);
 
@@ -165,6 +180,8 @@ export const AppProvider: React.FC<{ children?: React.ReactNode }> = ({ children
 
   const logout = useCallback(() => {
     api("POST", "Access/logout").catch(() => undefined); // end the session on the server too
+    sessionCall.current++;
+    writeHint(false);
     setMe(null);
   }, []);
 
@@ -178,6 +195,7 @@ export const AppProvider: React.FC<{ children?: React.ReactNode }> = ({ children
   }, [ai, language]);
 
   const value: AppState = {
+    wasSignedIn,
     loading, error, schema, config, baseConfig, tables, menu, me, ai: aiShown, can, canOpen, canChangeRecord, refreshSession, saveConfig,
     previewConfig: setPreview, logout,
   };

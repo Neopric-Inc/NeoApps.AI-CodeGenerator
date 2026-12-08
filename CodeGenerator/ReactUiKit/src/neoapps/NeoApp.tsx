@@ -25,6 +25,7 @@ const Lazy: React.FC<{ children: React.ReactNode }> = ({ children }) => <React.S
 import { Dashboard } from "./Dashboard";
 import { Login } from "./Login";
 import { registerServiceWorker } from "./pwa";
+import { LoadingScreen, WakingNotice } from "./Waking";
 import { SignatureDialog } from "./SignatureDialog";
 import { RecordPage } from "./RecordPage";
 import { ResourcePage } from "./ResourcePage";
@@ -178,7 +179,7 @@ const AuditorOnly: React.FC<{ element: React.JSX.Element }> = ({ element }) => {
 };
 
 const Routed: React.FC = () => {
-  const { loading, me, error } = useApp();
+  const { loading, me, error, wasSignedIn } = useApp();
   const location = useLocation();
   // pages for visitors without sign-in: shown as they are, no sign-in, no app shell
   // share links (like Google Forms): open without the app shell; "members only" links ask for sign-in on the page
@@ -193,10 +194,12 @@ const Routed: React.FC = () => {
   // back from the card payment page (ui.config "payments"); custom publicRoutes may replace it
   if (matchPath({ path: "/pay/done", end: true }, location.pathname))
     return <Routes><Route path="/pay/done" element={<PayDonePage />} /></Routes>;
-  if (loading) return <Box sx={{ minHeight: "100vh", display: "grid", placeItems: "center" }}><CircularProgress /></Box>;
-  if (!me) return <Login />;
+  // not signed in here last time: the sign-in page shows at once, while the server wakes in the background
+  if (loading) return wasSignedIn ? <LoadingScreen /> : <><WakingNotice /><Login /></>;
+  if (!me) return <><WakingNotice /><Login /></>;
   return (
     <>
+      <WakingNotice />
       {error && <Alert severity="error">{error}</Alert>}
       <SignatureDialog />
       <Routes>

@@ -1,6 +1,7 @@
 // Thin client for the generated .NET API (responses are { code, message, document }).
 // The session is an HttpOnly cookie set by POST /Token: scripts never see the token, so nothing is kept in localStorage.
 import { t, tx } from "./i18n";
+import { fetchWaking } from "./waking";
 const LEGACY_TOKEN_KEY = "neoapps.token";
 
 export const apiBase = (): string => {
@@ -25,7 +26,7 @@ setToken(null);
 export function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
   const headers = new Headers(init.headers || {});
   headers.set("X-NeoApps-Client", "web");
-  return fetch(path.startsWith("http") || path.startsWith("/") ? path : apiBase() + path, { ...init, headers, credentials: "include" });
+  return fetchWaking(path.startsWith("http") || path.startsWith("/") ? path : apiBase() + path, { ...init, headers, credentials: "include" });
 }
 
 export class ApiError extends Error {
@@ -162,7 +163,7 @@ export async function login(username: string, password: string): Promise<{ mfa: 
  * allows only what the "Public" role grants. Throws an Error with a plain message on failure.
  */
 export async function publicApi<T = any>(method: string, path: string, body?: any): Promise<T> {
-  const res = await fetch(apiBase() + "public/" + path.replace(/^\/+/, ""), {
+  const res = await fetchWaking(apiBase() + "public/" + path.replace(/^\/+/, ""), {
     method,
     credentials: "omit",
     headers: body !== undefined ? { "Content-Type": "application/json" } : undefined,
