@@ -170,7 +170,7 @@ DATA = json.loads(r"""{
 },
 {
 "title": "Hosted and secure",
-"desc": "One click to go live. Your own database, in the US, Canada or India.",
+"desc": "One click to go live, on your own domain if you like. Data in the US, Canada or India.",
 "bg": "linear-gradient(160deg,#0f3d4a,#2a7f8f)",
 "rows": [
 {
@@ -201,8 +201,8 @@ DATA = json.loads(r"""{
 "plain": true
 },
 {
-"l": "Languages",
-"r": "42",
+"l": "Address",
+"r": "app.yourcompany.com",
 "t": "",
 "ok": false,
 "warn": false,

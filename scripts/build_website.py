@@ -364,6 +364,7 @@ COMPARE_TABLE = '''        <div class="compare-wrap" role="region" aria-label="H
             <tr><th scope="row">Who runs it</th><td>NeoApps, on Microsoft Azure</td><td class="featured">Your Azure, AWS or Google Cloud account. We set it up and hand it over.</td><td>You, on your own servers</td></tr>
             <tr><th scope="row">Who handles hosting updates</th><td>NeoApps</td><td class="featured">Your team after handover</td><td>Your team</td></tr>
             <tr><th scope="row">Your app's code</th><td>Ask your assistant for the app plan. Use the open-source generator to build the code from it.</td><td class="featured">Your team receives the source code at handover.</td><td>Your team generates and keeps the source code.</td></tr>
+            <tr><th scope="row">Your web address</th><td>yourapp.run.neoapps.ai, or your own domain on paid plans</td><td class="featured">Your own domain</td><td>Any domain you set up</td></tr>
             <tr><th scope="row">Your records</th><td>Export any list to CSV</td><td class="featured">In your own database</td><td>In your own database</td></tr>
             <tr><th scope="row">Price</th><td>Free for up to 2 apps, then from US$15/month. 1% of payments if you sell in your app.</td><td class="featured">One-time setup from US$10,000. You pay your cloud provider.</td><td>Free generator. You cover your infrastructure and maintenance.</td></tr>
             <tr><th scope="row">Get started</th><td><a class="text-link" href="https://cloud.neoapps.ai/signup">Start free</a></td><td class="featured"><a class="text-link" href="mailto:info@neopric.com?subject=NeoApps%20deploy%20in%20our%20cloud">Talk to us</a></td><td><a class="text-link" href="developers.html#local">Open the local setup guide</a></td></tr>
@@ -481,7 +482,7 @@ HOME_FAQ = [
     ("Will I see the app before it goes live?", "Yes. You see the screens, fields and who can do what. Nothing goes live until you say so."),
     ("Can my app have an AI agent?", "Yes. Ask for one: it can read documents, answer questions about your data, run on a schedule and wait for a person to approve its work. It uses your own AI key."),
     ("How is NeoApps different from Lovable, Replit, Base44 or Bolt?", 'You build inside the assistant you already use, pay a flat price instead of buying AI credits, and every app comes with server-enforced roles and agents that wait for approval. They’re a better fit for custom-designed sites and full coding. <a class="text-link" href="compare.html">See the comparisons</a>.'),
-    ("Where does my app live?", "Online, at its own link, hosted by NeoApps in the US, Canada or India. Teams can also run it in their own cloud."),
+    ("Where does my app live?", "Online, at its own link, hosted by NeoApps in the US, Canada or India. Paid plans can use their own domain, like app.yourcompany.com. Teams can also run it in their own cloud."),
     ("Can I build apps for patient data?", 'Yes. Ask for HIPAA safeguards: two-step sign-in, sign-out when idle, and an access log nobody can erase. We sign a BAA. <a class="text-link" href="security.html#health">See what’s included</a>.'),
     ("What if I get stuck?", f'See the <a class="text-link" href="docs.html#troubleshooting">help page</a>, the open-source code on <a class="text-link" href="{GITHUB}">GitHub</a>, or email <a class="text-link" href="mailto:info@neopric.com">info@neopric.com</a>.'),
 ]
@@ -880,14 +881,14 @@ PRICING_FAQ = [
         ("Can you deploy it in our cloud?", "Yes. We set it up in your own Azure, AWS or Google Cloud account, inside the security and compliance controls you already have, and hand it over. One-time service, starting at US$10,000. <a class=\"text-link\" href=\"mailto:info@neopric.com?subject=NeoApps%20deploy%20in%20our%20cloud\">Contact us</a>"),
         ("Can I bring my spreadsheet?", "Yes. Give it to your assistant and it loads the rows when it builds your app."),
         ("Does it work on phones?", "Yes. Open the app's link and tap Add to Home Screen. On desktop, click Install."),
-        ("Can I use my own domain?", "Not yet. Your app gets a neoapps.ai address for now."),
+        ("Can I use my own domain?", "Yes, on paid plans. Point app.yourcompany.com (or yourcompany.com) at your app with two DNS records. The security certificate is free and renews itself. Ask your assistant for the setup link."),
         ("What can't it do?", "It's for business records and workflows. It isn't for games, design tools or heavy number-crunching."),
         ("What if I cancel?", "Your apps stay available for 30 days so you can take your data with you. Then they're closed."),
 ]
 pr = section("plans", "Pricing", "Choose where your app runs.", "Use NeoApps Cloud for managed hosting, run the open-source generator yourself, or have NeoApps set it up in your own cloud.",
     """        <div class="paths">
           <article class="path-card"><div class="path-label">NeoApps Cloud</div><h3>Free</h3><div class="price">US$0</div><p>Up to 2 apps, each with its own live link, database and sign-in. No card, no end date.</p><a class="button secondary" href="https://cloud.neoapps.ai/signup">Start free</a></article>
-          <article class="path-card featured"><div class="path-label">NeoApps Cloud</div><h3>Starter</h3><div class="price">US$15<small>/month</small></div><p>Up to 3 apps. Hosting, database, sign-in and backups included. Built and published from your assistant.</p><a class="button" href="https://cloud.neoapps.ai/signup">Choose Starter</a></article>
+          <article class="path-card featured"><div class="path-label">NeoApps Cloud</div><h3>Starter</h3><div class="price">US$15<small>/month</small></div><p>Up to 3 apps. Hosting, database, sign-in, backups and your own domain included. Built and published from your assistant.</p><a class="button" href="https://cloud.neoapps.ai/signup">Choose Starter</a></article>
           <article class="path-card"><div class="path-label">NeoApps Cloud</div><h3>Business</h3><div class="price">US$99<small>/month</small></div><p>Up to 30 apps, everything in Starter, and help from a person when you need it.</p><a class="button secondary" href="https://cloud.neoapps.ai/signup">Choose Business</a></article>
           <article class="path-card"><div class="path-label">Open source</div><h3>Run it yourself</h3><div class="price">Free</div><p>Generate and host apps on your own machines. You manage hosting and updates.</p><a class="button secondary" href="developers.html">Developer setup</a></article>
           <article class="path-card"><div class="path-label">Private cloud</div><h3>Deploy in your cloud</h3><div class="price">From US$10,000</div><p>One-time setup in your AWS, Azure or Google Cloud account, with handover to your team.</p><a class="button secondary" href="mailto:info@neopric.com?subject=NeoApps%20private%20cloud">Discuss private cloud setup</a></article>
@@ -1262,7 +1263,7 @@ COMPARE_ROWS = ["Where you build", "How you pay for AI", "Database and hosting",
 NEO_VS = [
     "Inside Claude, ChatGPT, Gemini, Muse or Codex, through one connector. No new editor to learn.",
     "No build credits. Your own assistant plan does the AI work. NeoApps is a flat price by number of apps: free for 2, US$15/month for 3, US$99/month for 30.",
-    "Included: sign-in, database and hosting on Microsoft Azure, with backups on paid plans. Or run it in your own cloud.",
+    "Included: sign-in, database and hosting on Microsoft Azure, with backups and your own domain on paid plans. Or run it in your own cloud.",
     "Roles and row rules are part of the app plan and enforced by the server on every request (for example, clients see only their own records). Nobody at NeoApps can read your data.",
     "Built-in agents that read documents, answer questions about your data or run on a schedule, and wait for a person’s approval. They use your own AI key.",
     "The app plan rebuilds the app with the open-source generator, which you can run yourself. Export any list to CSV. Changes keep your data, and you’re asked before anything would be deleted.",
