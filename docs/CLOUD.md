@@ -17,6 +17,11 @@ browser page and waits; the job log shows the link and an 8-character code to co
 `https://<app>.<region>.neoapps.ai`. On the first deploy the app's administrator becomes the customer's own NeoApps login (same username and password);
 the result says so in `signIn`.
 
+**Own domain (paid plans, serverless apps):** `https://cloud.neoapps.ai/apps/<slug>/domain` (the connector's `custom_domain`
+tool returns that link). The owner types `app.company.com` or `company.com`, adds the CNAME (or A) and `TXT asuid.<host>`
+records shown (most DNS providers want only `app` / `asuid.app` in the Host field), and presses Check. The certificate is free
+and renews itself; links in emails and share links switch to the new address, and `<app>.run.neoapps.ai` keeps working.
+
 **AI keys:** each app's AI (document questions, ask your data, AI workflows) uses the customer's own key, added at
 `https://cloud.neoapps.ai/apps/<slug>/ai` (also the **AI settings** button on the app in cloud.neoapps.ai, and the connector's
 `ai_settings` tool, which only returns that link). Anthropic or any OpenAI-compatible endpoint. The key is tested, stored only on the
