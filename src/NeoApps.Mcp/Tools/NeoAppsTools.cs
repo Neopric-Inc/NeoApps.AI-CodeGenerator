@@ -469,16 +469,28 @@ public sealed class NeoAppsTools(
         [Description("API address the phone app calls, e.g. https://app.run.neoapps.ai/v1/api/ (default: the cloud address when deployed, else the local API).")] string? apiUrl = null,
         [Description("App id in the stores, reverse domain (default ai.neoapps.<name>). Use the customer's own, e.g. com.acme.gear.")] string? bundleId = null,
         [Description("Type check only (seconds) instead of the full check with bundles (about a minute).")] bool fast = false,
+        [Description("Build from a live app's web address instead of a generated project, e.g. https://geardesk.run.neoapps.ai (its API is used too).")] string? appUrl = null,
+        [Description("After a clean check, compile Android here: \"apk\" (install directly) or \"aab\" (Google Play). Needs Java 17 and ANDROID_HOME; signs with ORG_GRADLE_PROJECT_NEOAPPS_UPLOAD_* when set.")] string? android = null,
         CancellationToken ct = default) =>
         jobs.StartAndWaitAsync("mobile", name, async (job, jct) =>
         {
             var mobile = new MobileApp(settings);
-            var dir = mobile.Generate(store.Require(name), apiUrl, bundleId, job.Log);
+            if (android is not (null or "apk" or "aab")) throw new ArgumentException("android must be \"apk\" or \"aab\".");
+            var dir = appUrl != null
+                ? await mobile.GenerateFromUrlAsync(name, appUrl, null, bundleId, job.Log, jct)
+                : mobile.Generate(store.Require(name), apiUrl, bundleId, job.Log);
             await mobile.InstallAsync(dir, job.Log, jct);
             var report = await mobile.CheckAsync(dir, fast, job.Log, jct, name);
-            return new { path = dir, ok = report["ok"]?.GetValue<bool>() ?? false, report = report["steps"], errors = report["errors"],
-                next = report["ok"]?.GetValue<bool>() == true
-                    ? "Ready to build: `npx eas build -p android` / `-p ios` in that folder (the customer's Expo, Apple and Google accounts)."
+            var ok = report["ok"]?.GetValue<bool>() ?? false;
+            if (!ok)
+                return new { path = dir, ok, report = report["steps"], errors = report["errors"], next = "Fix the files listed in errors, then call neoapps_mobile_app again." };
+            if (android == null)
+                return new { path = dir, ok, report = report["steps"], errors = report["errors"],
+                    next = "Ready to build: android: \"apk\" or \"aab\" compiles Android here; or `npx eas build -p android|ios` in that folder (the customer's own accounts)." };
+            var built = await mobile.AndroidAsync(dir, android == "aab", job.Log, jct);
+            var builtOk = built["ok"]?.GetValue<bool>() ?? false;
+            return new { path = dir, ok = builtOk, artifact = built["artifactPath"], signedWith = built["signedWith"], report = built["steps"], errors = built["errors"],
+                next = builtOk ? (android == "aab" ? "Upload the .aab to Google Play (internal testing first)." : "Install the .apk on an Android phone.")
                     : "Fix the files listed in errors, then call neoapps_mobile_app again." };
         }, ct);
 

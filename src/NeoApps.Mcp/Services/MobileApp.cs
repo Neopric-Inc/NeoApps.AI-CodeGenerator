@@ -12,7 +12,7 @@ namespace NeoApps.Mcp.Services;
 /// </summary>
 public sealed class MobileApp(NeoAppsSettings settings)
 {
-    static readonly string[] Skip = ["node_modules", ".check", "dist", "dist-web", ".expo", "android", "ios", "check-report.json"];
+    static readonly string[] Skip = ["node_modules", ".check", "dist", "dist-web", ".expo", "android", "ios", "check-report.json", "android-report.json"];
     // the web kit files the phone app shares: resolveAll/resolveMenu, field types and labels
     static readonly string[] KitFiles = ["types.ts", "config.ts", Path.Combine("layout", "types.ts")];
 
@@ -25,12 +25,46 @@ public sealed class MobileApp(NeoAppsSettings settings)
 
     public static string Slug(string name) => Regex.Replace(name.ToLowerInvariant(), "[^a-z0-9]", "");
 
-    /// <summary>Writes (or refreshes) the phone app. Keeps node_modules so a refresh is quick.</summary>
+    /// <summary>Writes (or refreshes) the phone app of a generated app. Keeps node_modules so a refresh is quick.</summary>
     public string Generate(ProjectState p, string? apiUrl, string? bundleId, Action<string> log)
     {
         var web = p.FrontendPath is { } f && File.Exists(Path.Combine(f, "public", "schema.json")) ? f
             : throw new InvalidOperationException("The app has no web UI with public/schema.json yet: run `neoapps new` (or `neoapps frontend`) first.");
-        var outDir = OutputDir(p);
+        var ui = Path.Combine(web, "public", "ui.config.json");
+        var api = apiUrl ?? (p.CloudUrl is { Length: > 0 } c ? c.TrimEnd('/') + "/v1/api/" : p.ApiBaseUrl);
+        return Write(p.Name, File.ReadAllText(Path.Combine(web, "public", "schema.json")), File.Exists(ui) ? File.ReadAllText(ui) : "{}",
+            OutputDir(p), api, bundleId, log);
+    }
+
+    /// <summary>
+    /// Writes the phone app of a live app from its address alone (https://x.run.neoapps.ai serves schema.json and
+    /// ui.config.json): what a build server uses, with no generated project at hand. Default folder workspace/&lt;App&gt;/Mobile_Output.
+    /// </summary>
+    public async Task<string> GenerateFromUrlAsync(string name, string appUrl, string? outDir, string? bundleId, Action<string> log, CancellationToken ct)
+    {
+        var baseUrl = appUrl.TrimEnd('/');
+        if (!Uri.TryCreate(baseUrl, UriKind.Absolute, out var u) || u.Scheme is not ("https" or "http"))
+            throw new ArgumentException("--from-url must be the app's web address, e.g. https://geardesk.run.neoapps.ai");
+        using var http = new HttpClient { Timeout = TimeSpan.FromMinutes(3) }; // a sleeping serverless app takes a while to answer
+        async Task<string> Get(string file)
+        {
+            for (var attempt = 1; ; attempt++)
+            {
+                using var res = await http.GetAsync($"{baseUrl}/{file}", ct);
+                if (res.IsSuccessStatusCode) return await res.Content.ReadAsStringAsync(ct);
+                if (attempt >= 6 || (int)res.StatusCode is not (502 or 503 or 504))
+                    throw new InvalidOperationException($"{baseUrl}/{file} answered {(int)res.StatusCode}: is the app published?");
+                await Task.Delay(5000, ct);
+            }
+        }
+        var schema = await Get("schema.json");
+        var ui = await Get("ui.config.json");
+        log($"Read schema.json and ui.config.json from {baseUrl}.");
+        return Write(name, schema, ui, outDir ?? Path.Combine(settings.WorkspaceDir, name, "Mobile_Output"), baseUrl + "/v1/api/", bundleId, log);
+    }
+
+    string Write(string name, string schemaJson, string uiJson, string outDir, string api, string? bundleId, Action<string> log)
+    {
         Directory.CreateDirectory(outDir);
         // a fresh copy of the template, except what installs and builds leave behind
         foreach (var entry in Directory.EnumerateFileSystemEntries(outDir))
@@ -47,26 +81,24 @@ public sealed class MobileApp(NeoAppsSettings settings)
         }
         var appDir = Path.Combine(outDir, "src", "app");
         Directory.CreateDirectory(appDir);
-        File.Copy(Path.Combine(web, "public", "schema.json"), Path.Combine(appDir, "schema.json"), true);
-        var ui = Path.Combine(web, "public", "ui.config.json");
-        File.WriteAllText(Path.Combine(appDir, "ui.config.json"), File.Exists(ui) ? File.ReadAllText(ui) : "{}");
-        var custom = Path.Combine(settings.WorkspaceDir, p.Name, "mobile-custom");
+        File.WriteAllText(Path.Combine(appDir, "schema.json"), schemaJson);
+        File.WriteAllText(Path.Combine(appDir, "ui.config.json"), string.IsNullOrWhiteSpace(uiJson) ? "{}" : uiJson);
+        var custom = Path.Combine(settings.WorkspaceDir, name, "mobile-custom");
         if (Directory.Exists(custom))
         {
             var to = Path.Combine(outDir, "src", "custom");
             Directory.Delete(to, true);
             CopyTree(custom, to);
-            log("Copied workspace/" + p.Name + "/mobile-custom into src/custom.");
+            log("Copied workspace/" + name + "/mobile-custom into src/custom.");
         }
 
-        var slug = Slug(p.Name);
-        var api = apiUrl ?? (p.CloudUrl is { Length: > 0 } c ? c.TrimEnd('/') + "/v1/api/" : p.ApiBaseUrl);
+        var slug = Slug(name);
         if (!api.EndsWith('/')) api += "/";
         var id = bundleId ?? $"ai.neoapps.{slug}";
         if (!Regex.IsMatch(id, @"^[a-zA-Z][a-zA-Z0-9]*(\.[a-zA-Z][a-zA-Z0-9]*)+$"))
             throw new ArgumentException($"'{id}' is not a valid app id (reverse domain, e.g. com.yourcompany.{slug}).");
         var appName = JsonNode.Parse(File.ReadAllText(Path.Combine(appDir, "ui.config.json")))?["appName"]?.GetValue<string>()
-            ?? Regex.Replace(p.Name, "([a-z])([A-Z])", "$1 $2");
+            ?? Regex.Replace(name, "([a-z])([A-Z])", "$1 $2");
         Replace(Path.Combine(outDir, "app.json"), ("{AppName}", JsonEncodedText.Encode(appName).ToString()), ("{appslug}", slug), ("{bundleId}", id), ("{apiBaseUrl}", api));
         Replace(Path.Combine(outDir, "package.json"), ("{appslug}", slug));
         Replace(Path.Combine(outDir, "package-lock.json"), ("\"neomobile\"", $"\"{slug}\""));
@@ -109,6 +141,24 @@ public sealed class MobileApp(NeoAppsSettings settings)
         var report = Path.Combine(dir, "check-report.json");
         return File.Exists(report) ? JsonNode.Parse(await File.ReadAllTextAsync(report, ct))!
             : new JsonObject { ["ok"] = false, ["errors"] = new JsonArray(new JsonObject { ["message"] = r.Tail(20) }) };
+    }
+
+    /// <summary>
+    /// Compiles the Android app here (scripts/android.mjs: expo prebuild + Gradle; needs Java 17 and ANDROID_HOME).
+    /// Signs with the upload key in ORG_GRADLE_PROJECT_NEOAPPS_UPLOAD_* when set. Returns android-report.json.
+    /// </summary>
+    public async Task<JsonNode> AndroidAsync(string dir, bool aab, Action<string> log, CancellationToken ct)
+    {
+        log(aab ? "Building the Android app bundle (.aab) with Gradle..." : "Building the Android app (.apk) with Gradle...");
+        var args = new List<string> { Path.Combine(dir, "scripts", "android.mjs") };
+        if (aab) args.Add("--aab");
+        var r = await CommandRunner.RunAsync("node", args, dir, timeout: TimeSpan.FromMinutes(40), ct: ct);
+        foreach (var line in r.Output.Split('\n', StringSplitOptions.RemoveEmptyEntries).TakeLast(40)) log(line);
+        var report = Path.Combine(dir, "android-report.json");
+        var node = File.Exists(report) ? JsonNode.Parse(await File.ReadAllTextAsync(report, ct))!
+            : new JsonObject { ["ok"] = false, ["errors"] = new JsonArray(new JsonObject { ["message"] = r.Tail(30) }) };
+        if (node["artifact"]?.GetValue<string>() is { } a) node["artifactPath"] = Path.Combine(dir, a);
+        return node;
     }
 
     static void CopyTree(string from, string to)

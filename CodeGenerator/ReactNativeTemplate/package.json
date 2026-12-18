@@ -28,7 +28,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "android:build": "node scripts/android.mjs"
   },
   "private": true
 }
