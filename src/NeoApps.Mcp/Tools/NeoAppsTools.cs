@@ -453,6 +453,35 @@ public sealed class NeoAppsTools(
     [Description("Format of ui.config.json: how to set labels, field widgets (select/checkbox/currency/textarea/reference...), list columns, form order, menu groups, icons, dashboard cards, theme and RBAC roles.")]
     public static string UiConfigGuide() => UiConfigTools.Guide;
 
+    [McpServerTool(Name = "neoapps_mobile_app")]
+    [Description("""
+        Generates (or refreshes) the app's native phone app (React Native / Expo, iPhone and Android) next to its web UI
+        (Mobile_Output), then checks it: type check, app config, and the Android and iPhone bundles a store build makes.
+        Returns ok plus every problem as {step, file, line, column, code, message, edit?}. When ok is false, fix each
+        problem in the file named by edit (custom screens: workspace/<name>/mobile-custom/, laid out like src/custom; import
+        the kit as "../neoapps/api", "../neoapps/ui", "../neoapps/theme") or file, and call again. Custom screens listed in
+        extensions.screens appear under More. Screens come
+        from the same schema and ui.config as the web app: sign-in (two-step too), tabs from the menu, lists with search,
+        record pages with related lists, add/edit forms with pickers, delete.
+        """)]
+    public Task<object> MobileApp(
+        [Description("App name.")] string name,
+        [Description("API address the phone app calls, e.g. https://app.run.neoapps.ai/v1/api/ (default: the cloud address when deployed, else the local API).")] string? apiUrl = null,
+        [Description("App id in the stores, reverse domain (default ai.neoapps.<name>). Use the customer's own, e.g. com.acme.gear.")] string? bundleId = null,
+        [Description("Type check only (seconds) instead of the full check with bundles (about a minute).")] bool fast = false,
+        CancellationToken ct = default) =>
+        jobs.StartAndWaitAsync("mobile", name, async (job, jct) =>
+        {
+            var mobile = new MobileApp(settings);
+            var dir = mobile.Generate(store.Require(name), apiUrl, bundleId, job.Log);
+            await mobile.InstallAsync(dir, job.Log, jct);
+            var report = await mobile.CheckAsync(dir, fast, job.Log, jct, name);
+            return new { path = dir, ok = report["ok"]?.GetValue<bool>() ?? false, report = report["steps"], errors = report["errors"],
+                next = report["ok"]?.GetValue<bool>() == true
+                    ? "Ready to build: `npx eas build -p android` / `-p ios` in that folder (the customer's Expo, Apple and Google accounts)."
+                    : "Fix the files listed in errors, then call neoapps_mobile_app again." };
+        }, ct);
+
     [McpServerTool(Name = "neoapps_get_ui_config", ReadOnly = true, Idempotent = true)]
     [Description("Returns an app's current ui.config.json plus a compact summary of its tables and columns, to plan UI changes.")]
     public object GetUiConfig([Description("App name.")] string name)
