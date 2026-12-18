@@ -51,6 +51,13 @@ refuses updates signed with another key.
 `--from-url https://<app>.run.neoapps.ai` makes the phone app from a live app (its `schema.json` and `ui.config.json`) with
 no generated project, as a build server does.
 
+## On NeoApps Cloud
+
+Add `"mobile": true` to ui.config.json and publish. After every publish the cloud builds the Android app from the live
+app (about 10 minutes, on its own builder), signed with the app's own key so each new version installs over the last.
+The owner gets `cloud.neoapps.ai/apps/<slug>/phone`: a QR code, a download link to share with the team (30 days), and a
+Build button. The assistant hears about it in `publish_status` and `my_apps`. Paid plans; iPhone and Google Play later.
+
 ## Building for the stores
 
 From `Mobile_Output`, with the **customer's own** Expo, Apple Developer and Google Play accounts (Apple requires apps made

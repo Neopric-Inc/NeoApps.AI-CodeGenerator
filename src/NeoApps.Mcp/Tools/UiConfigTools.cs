@@ -120,6 +120,9 @@ internal static class UiConfigTools
                                                       // (browser to browser). {"calls": false} = chat only. Don't model message tables.
                                                       // Apps with chat run as one copy. Strict office networks need a TURN relay
                                                       // (secret settings CLOUDFLARE_TURN_KEY_ID + CLOUDFLARE_TURN_API_TOKEN).
+          "mobile": true,                             // NeoApps Cloud: also build an Android phone app (same screens, same login) after
+                                                      // every publish; install page with a QR code at cloud.neoapps.ai/apps/<slug>/phone.
+                                                      // Paid plans. On your own computer: ./neoapps mobile <App> (docs/MOBILE.md).
           "tables": {
             "studies": {
               "label": "Studies", "singular": "Study", "icon": "science",
