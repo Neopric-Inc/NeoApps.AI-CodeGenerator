@@ -44,7 +44,9 @@ From `Mobile_Output`, with the **customer's own** Expo, Apple Developer and Goog
 with app-generation services to be submitted by the business itself):
 
 ```bash
-npx eas build -p android      # an .aab for Google Play (or --profile preview for an installable .apk)
+npx eas login                 # once, in your own terminal (the website sign-in doesn't sign in the CLI)
+npx eas build -p android --profile preview   # an .apk to install on a phone for testing (no Google account needed)
+npx eas build -p android      # an .aab for Google Play
 npx eas build -p ios          # an .ipa for TestFlight / the App Store (EAS builds on Macs; none needed locally)
 npx eas submit -p android|ios
 ```
