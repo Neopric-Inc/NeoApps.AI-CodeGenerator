@@ -57,6 +57,11 @@ Work in the app's planning folder `workspace/<App>/` (git-ignored): `requirement
    (`@astryxdesign/core`, `@astryxdesign/theme-neutral`, `@stylexjs/stylex`), `@phosphor-icons/react`, `react-aria-components`, `motion` (animation: `motion/react`) and
    Google's MediaPipe on-device AI (`@mediapipe/tasks-*`, via the helpers `src/neoapps/vision.ts` for camera and photos and
    `src/neoapps/mediapipe/{text,audio,llm,retrieval,decision}.ts`; each engine is bundled only when a screen imports it).
+   **Native phone app** (iPhone and Android): `./neoapps mobile <App>` (MCP: `neoapps_mobile_app`) writes `Mobile_Output`
+   (React Native, Expo) from the same schema and ui.config, then checks it (type check + Android and iPhone bundles) and
+   lists every problem as `{file, line, message, edit?}`: fix and run again until `ok`. Custom phone screens:
+   `workspace/<App>/mobile-custom/` (example `samples/gear-desk/mobile-custom`). Store builds use the customer's own
+   accounts (`npx eas build`). See `docs/MOBILE.md`.
    **Public pages** (a shop, a booking or contact form for people without a login): add a `Public` role in ui.config.json
    `roles` granting only what visitors need (e.g. `{"products": "r", "orders": "c"}`; never `*`), and pages in
    `custom/index.tsx` `publicRoutes` that call `publicApi(...)`. The generic `v1/api/public/{table}` API exposes only tables

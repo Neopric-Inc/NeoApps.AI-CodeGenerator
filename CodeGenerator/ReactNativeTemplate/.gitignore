@@ -1,0 +1,7 @@
+.check/
+check-report.json
+node_modules/
+.expo/
+dist/
+android/
+ios/

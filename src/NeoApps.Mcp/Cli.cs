@@ -10,7 +10,7 @@ namespace NeoApps.Mcp;
 /// </summary>
 public static class Cli
 {
-    private static readonly string[] Commands = ["new", "import-db", "evolve", "migrate", "preview", "frontend", "ui", "deploy", "status", "test", "layout-check", "logs", "stop", "list", "doctor", "guidelines", "ui-guide", "infra", "cloud", "pack", "help", "--help", "-h"];
+    private static readonly string[] Commands = ["new", "import-db", "evolve", "migrate", "preview", "frontend", "ui", "deploy", "status", "test", "layout-check", "mobile", "logs", "stop", "list", "doctor", "guidelines", "ui-guide", "infra", "cloud", "pack", "help", "--help", "-h"];
     private static readonly JsonSerializerOptions Pretty = new() { WriteIndented = true, Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
     public static bool IsCommand(string arg) => Commands.Contains(arg, StringComparer.OrdinalIgnoreCase);
@@ -113,6 +113,14 @@ public static class Cli
                     using var p = System.Diagnostics.Process.Start(psi)!;
                     await p.WaitForExitAsync(ct);
                     return p.ExitCode;
+                }
+                case "mobile":
+                    // the native phone app next to the web UI, then the build check: neoapps mobile <App> [--api URL] [--bundle-id id] [--fast]
+                {
+                    if (!await RunJob(jobs, tools.MobileApp(Name(), Opt("--api"), Opt("--bundle-id"), Flag("--fast"), ct))) return 1;
+                    // exit 1 when the check found problems, so scripts and CI can stop there
+                    var result = System.Text.Json.JsonSerializer.SerializeToNode(jobs.All.First().Result);
+                    return result?["ok"]?.GetValue<bool>() == true ? 0 : 1;
                 }
                 case "logs": Console.WriteLine(await tools.AppLogs(Name(), Opt("--service"), int.TryParse(Opt("--tail"), out var t) ? t : 100, ct)); return 0;
                 case "stop": Print(await tools.StopApp(Name(), ct)); return 0;
