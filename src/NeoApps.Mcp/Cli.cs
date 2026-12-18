@@ -115,9 +115,10 @@ public static class Cli
                     return p.ExitCode;
                 }
                 case "mobile":
-                    // the native phone app next to the web UI, then the build check: neoapps mobile <App> [--api URL] [--bundle-id id] [--fast]
+                    // the native phone app next to the web UI (or from a live app: --from-url), the build check, and optionally an Android
+                    // build here: neoapps mobile <App> [--api URL] [--bundle-id id] [--fast] [--from-url https://app] [--android apk|aab]
                 {
-                    if (!await RunJob(jobs, tools.MobileApp(Name(), Opt("--api"), Opt("--bundle-id"), Flag("--fast"), ct))) return 1;
+                    if (!await RunJob(jobs, tools.MobileApp(Name(), Opt("--api"), Opt("--bundle-id"), Flag("--fast"), Opt("--from-url"), Opt("--android"), ct))) return 1;
                     // exit 1 when the check found problems, so scripts and CI can stop there
                     var result = System.Text.Json.JsonSerializer.SerializeToNode(jobs.All.First().Result);
                     return result?["ok"]?.GetValue<bool>() == true ? 0 : 1;

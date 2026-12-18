@@ -23,7 +23,7 @@
       "predictiveBackGestureEnabled": false
     },
     "web": { "favicon": "./assets/favicon.png", "bundler": "metro" },
-    "plugins": ["expo-secure-store"],
+    "plugins": ["expo-secure-store", "./plugins/withReleaseSigning"],
     "extra": { "apiBaseUrl": "{apiBaseUrl}" }
   }
 }

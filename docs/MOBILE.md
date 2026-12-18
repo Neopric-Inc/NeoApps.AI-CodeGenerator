@@ -38,6 +38,19 @@ listed under More. Import the kit as `../neoapps/api` (`listRecords`, `getRecord
 problems in custom screens also say which file to edit (`edit: workspace/<App>/mobile-custom/...`). The command exits 1
 when there are problems. Loop: run, fix the files named, run again.
 
+## Building Android on our own machines
+
+`./neoapps mobile <App> --android apk|aab` compiles the Android app right after a clean check (`scripts/android.mjs`:
+`expo prebuild`, then Gradle). It needs Java 17 and the Android SDK (`ANDROID_HOME`); NeoApps Cloud's phone-app builder
+image has both (`neoapps-cloud/infra/mobile-builder`). Gradle, Kotlin and Java errors come back in `android-report.json`
+in the same `{file, line, message}` form. Release builds are signed with the app's own upload key when
+`ORG_GRADLE_PROJECT_NEOAPPS_UPLOAD_STORE_FILE`, `_STORE_PASSWORD`, `_KEY_ALIAS` and `_KEY_PASSWORD` are set
+(`plugins/withReleaseSigning.js`); otherwise with a debug key, fine for testing only. Keep the upload key safe: Google Play
+refuses updates signed with another key.
+
+`--from-url https://<app>.run.neoapps.ai` makes the phone app from a live app (its `schema.json` and `ui.config.json`) with
+no generated project, as a build server does.
+
 ## Building for the stores
 
 From `Mobile_Output`, with the **customer's own** Expo, Apple Developer and Google Play accounts (Apple requires apps made
