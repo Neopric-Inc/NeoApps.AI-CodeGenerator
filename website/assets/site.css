@@ -368,6 +368,9 @@
 
 /* Recipes */
 .recipe-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 10px; }
+.recipe-factory { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font-size: .82rem; }
+.recipe-factory a { color: var(--muted); text-decoration: none; }
+.recipe-factory a:hover { color: var(--accent); text-decoration: underline; }
 .recipe-tags span { padding: 2px 8px; border: 1px solid var(--line-strong); border-radius: 999px; color: var(--soft); font-size: .74rem; }
 .recipe-n { margin-left: 8px; color: var(--faint); font-size: .6em; font-weight: 500; vertical-align: middle; }
 .recipe-empty { padding: 40px 0; color: var(--muted); }

@@ -18,13 +18,20 @@ SIGNUP_URL = "https://cloud.neoapps.ai/signup"
 # Software Factory: products, guided setup, custom builds and maintenance (a NeoApps app on its own domain)
 FACTORY = "https://appsfactory.neoapps.io"
 FACTORY_LINKS = [
-    (FACTORY + "/outlet", "Factory Outlet", "Finished business apps to buy and remix"),
-    (FACTORY + "/guided-setup", "Guided Setup, from US$499", "Build it with an expert beside you"),
-    (FACTORY + "/talk-to-us?kind=custom", "Order a custom application", "We build it to your specification"),
-    (FACTORY + "/talk-to-us?kind=maintenance", "Hosting and maintenance", "We keep it running and up to date"),
-    (FACTORY + "/join-factory", "Join the factory", "Build apps for NeoApps customers"),
+    (FACTORY + "/outlet?src=neoapps.ai&from=menu", "Factory Outlet", "Finished business apps to buy and remix"),
+    (FACTORY + "/guided-setup?src=neoapps.ai&from=menu", "Guided Setup, from US$499", "Build it with an expert beside you"),
+    (FACTORY + "/talk-to-us?kind=custom&src=neoapps.ai&from=menu", "Order a custom application", "We build it to your specification"),
+    (FACTORY + "/talk-to-us?kind=maintenance&src=neoapps.ai&from=menu", "Hosting and maintenance", "We keep it running and up to date"),
+    (FACTORY + "/join-factory?src=neoapps.ai&from=menu", "Join the factory", "Build apps for NeoApps customers"),
     (FACTORY + "/purchases", "My purchases", "Download what you bought"),
 ]
+
+
+def factory_url(path, **params):
+    """A Factory link that says where the visitor came from (src, from, recipe); the Factory reads kind and product."""
+    from urllib.parse import urlencode
+    q = urlencode({**params, "src": "neoapps.ai"})
+    return f"{FACTORY}{path}{'&' if '?' in path else '?'}{q}"
 _RECIPES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "recipes.json"), encoding="utf-8"))
 RECIPES, RECIPE_COLLECTIONS = _RECIPES["recipes"], _RECIPES["collections"]
 DEV_BUILD_INSTRUCTIONS = "Shared build instructions: Inspect the NeoApps repository, README, and relevant docs/ files if they are available; if only the hosted Cloud MCP is connected, inspect its available tools and Cloud guidance instead. Ask me focused discovery questions, then show a blueprint covering roles, data, screens, workflows, permissions, integrations, acceptance checks, and risks; wait for my approval before generating. Use the repository's supported stack and preserve existing data and migration safety when working locally. Enforce permissions in the backend, use synthetic demo data, and record important changes. Treat AI output as advisory, cite source documents for extracted facts, and require authorized human approval for consequential decisions or external actions. Do not invent platform features or integrations: mock unavailable connections and list them as follow-up work. Ask whether I want a local/self-hosted build or managed NeoApps Cloud. For local builds, build and show the app locally first. For managed deployment, guide me to add the connector https://cloud.neoapps.ai/mcp (Claude: one click from https://claude.ai/directory/neoapps; ChatGPT: one click from its plugin directory, https://chatgpt.com/plugins/plugin_asdk_app_6b0db58b86148191b5df4f2601617e38; Codex: codex mcp add neoapps --url https://cloud.neoapps.ai/mcp; Gemini: Connectors → + Custom, then type @NeoApps Cloud in a chat) and create my account there, explain the plans (Free for up to 2 apps with no card; Starter US$15/month for 3 apps; Business US$99/month for 30 apps; hosting and database included; see https://neoapps.ai/pricing.html), and wait for my approval before publishing. Use the region the service offers (US today), verify the returned status, and share the actual app URL. Never ask me for passwords, card numbers or API keys in this chat; AI keys are added on the NeoApps AI settings page. Keep source and application definitions in my Git repository where the selected flow supports it; explain runtime model/API charges separately."
@@ -507,9 +514,9 @@ def choice_card(label, title, rows, price, href, link, featured=False):
 BUILD_CHOICES = ("""        <style>.choice-list{margin:0;padding-left:18px;color:var(--muted);font-size:.94rem;line-height:1.7}.path-card .price{font-size:1.15rem}</style>
         <div class="paths">"""
     + choice_card("Build it yourself", "Start with a free recipe", ["In your own ChatGPT or Claude", "Live in minutes"], "Free to start", "recipes.html", "Explore recipes", featured=True)
-    + choice_card("Buy and remix", "Choose a finished business app", ["With your branding", "Make it yours from your assistant"], "One-time license", FACTORY + "/outlet", "Browse the outlet")
-    + choice_card("Build with us", "Get expert guidance", ["Your requirements, built with you", "You learn as it's built"], "From US$499", FACTORY + "/guided-setup", "See packages")
-    + choice_card("Order from us", "We handle production", ["Your specifications", "Hosting and maintenance available"], "Custom quote", FACTORY + "/talk-to-us?kind=custom", "Talk to us")
+    + choice_card("Buy and remix", "Choose a finished business app", ["With your branding", "Make it yours from your assistant"], "One-time license", factory_url("/outlet", **{"from": "home"}), "Browse the outlet")
+    + choice_card("Build with us", "Get expert guidance", ["Your requirements, built with you", "You learn as it's built"], "From US$499", factory_url("/guided-setup", **{"from": "home"}), "See packages")
+    + choice_card("Order from us", "We handle production", ["Your specifications", "Hosting and maintenance available"], "Custom quote", factory_url("/talk-to-us?kind=custom", **{"from": "home"}), "Talk to us")
     + "</div>\n")
 
 home = """    <section class="hero">
@@ -745,12 +752,61 @@ def recipe_text(r):
     return t + (DEV_TAIL if r["collection"] == "developers" else RECIPE_TAIL)
 
 
+# Factory Outlet products a recipe leads to (first match on the recipe's title and summary). The Factory reads
+# kind and product from the link; src/from/recipe say where the visitor came from.
+FACTORY_PRODUCTS = [
+    ("ncrportal", "NCR Portal", r"nonconform|\bncr\b|defect|corrective action|\bcapa\b"),
+    ("approvalhub", "ApprovalHub", r"approval|purchase request|expense claim|leave request|sign-?off"),
+    ("billdesk", "BillDesk", r"invoic|billing|\bdues\b|accounts receivable"),
+    ("stockdesk", "StockDesk", r"inventory|stock\b|warehouse|spare parts|supplies"),
+    ("rentdesk", "RentDesk", r"rental|equipment (?:loan|checkout|check-out)|loaner"),
+    ("leasedesk", "LeaseDesk", r"\blease|tenant|landlord|property manage"),
+    ("bookingdesk", "BookingDesk", r"booking|appointment|reservation"),
+    ("pipelinedesk", "PipelineDesk", r"\bcrm\b|sales pipeline|deal flow|\bleads?\b"),
+    ("sprintdesk", "SprintDesk", r"sprint|backlog|\bagile\b|bug tracker"),
+    ("projectdesk", "ProjectDesk", r"project (?:tracker|planner|planning|board|portal)|milestones?"),
+    ("workdesk", "WorkDesk", r"work orders?|timesheet"),
+    ("coursedesk", "CourseDesk", r"course|academy|classroom"),
+    ("learndesk", "LearnDesk", r"training|onboarding|knowledge base|\bsops?\b"),
+    ("neoappscareers", "NeoApps Careers", r"hiring|recruit|applicant|job board|careers"),
+    ("quaylinefreight", "Quayline Freight", r"freight|shipping|shipment|logistics"),
+    ("luminaestore", "Luminae Store", r"online store|e-?commerce|storefront"),
+    ("pourdesk", "PourDesk", r"restaurant|\bbar\b|kitchen|cafe|catering"),
+    ("listingdesk", "ListingDesk", r"listings?\\b|customer reviews"),
+    ("belugameet", "BelugaMeet", r"video meeting|webinar|video recording"),
+]
+
+
+def recipe_product(r):
+    text = r["title"].lower()  # the title only: summaries mention approvals and reviews in passing
+    for slug, name, pattern in FACTORY_PRODUCTS:
+        if re.search(pattern, text):
+            return slug, name
+    return None
+
+
+def recipe_factory(r):
+    if r["collection"] == "developers":
+        return ""
+    ref = {"from": "recipes", "recipe": r["id"]}
+    found = recipe_product(r)
+    links = []
+    if found:
+        slug, name = found
+        links.append(f'<a href="{escape(factory_url("/outlet/" + slug, **ref))}">Finished app: {escape(name)} ↗</a>')
+    links.append(f'<a href="{escape(factory_url("/guided-setup", **ref))}">Help me build this ↗</a>')
+    links.append(f'<a href="{escape(factory_url("/talk-to-us", kind="customize" if found else "custom", **({"product": found[0]} if found else {}), **ref))}">'
+                 f'{"Customize it for me" if found else "Build it for me"} ↗</a>')
+    return '<div class="recipe-factory">' + "".join(links) + "</div>"
+
+
 def recipe_card(r):
     tags = [x for x in (r.get("for"), r.get("access"), "Uses AI" if r.get("ai") else None) if x]
     tag_html = ('<div class="recipe-tags">' + "".join(f"<span>{escape(x)}</span>" for x in tags) + "</div>") if tags else ""
     return (f'<article class="prompt-card recipe" id="r-{r["id"]}" data-collection="{r["collection"]}">'
             f'<h3>{escape(r["title"])}</h3>{tag_html}<p>{escape(r["summary"])}</p>'
-            f'<details><summary>Recipe{" and acceptance test" if r.get("test") else ""}</summary>{prompt_box(escape(recipe_text(r)), "Copy recipe")}</details></article>')
+            f'<details><summary>Recipe{" and acceptance test" if r.get("test") else ""}</summary>{prompt_box(escape(recipe_text(r)), "Copy recipe")}</details>'
+            f'{recipe_factory(r)}</article>')
 
 
 rc = section(None, "Recipes", f"{len(RECIPES)} ready-made app recipes",
@@ -759,7 +815,7 @@ rc = section(None, "Recipes", f"{len(RECIPES)} ready-made app recipes",
     '<select id="recipe-collection" aria-label="Filter by collection"><option value="all">All collections</option>'
     + "".join(f'<option value="{c["id"]}">{escape(c["name"])}</option>' for c in RECIPE_COLLECTIONS) + '</select></div>'
     '<div class="library-meta"><span id="recipe-count" aria-live="polite">' + f'{len(RECIPES)} recipes' + '</span><span>Free to copy and adapt.</span></div>'
-    f'<p class="fine" style="margin-top:10px">Rather not build it yourself? <a class="text-link" href="{FACTORY}/outlet">Buy a finished app</a> · <a class="text-link" href="{FACTORY}/guided-setup">Build it with an expert</a> · <a class="text-link" href="{FACTORY}/talk-to-us?kind=custom">Have us build it</a></p>', first=True)
+    f'<p class="fine" style="margin-top:10px">Rather not build it yourself? <a class="text-link" href="{escape(factory_url("/outlet", **{"from": "recipes"}))}">Buy a finished app</a> · <a class="text-link" href="{escape(factory_url("/guided-setup", **{"from": "recipes"}))}">Build it with an expert</a> · <a class="text-link" href="{escape(factory_url("/talk-to-us?kind=custom", **{"from": "recipes"}))}">Have us build it</a></p>', first=True)
 # One open-source sample app per collection, with a short video (samples/<slug> in the generator repo).
 COLLECTION_SAMPLES = {
     "industry": ("loan-desk", "LoanDesk: approval limits and escalation", ["An underwriter's approval above her limit goes to the credit committee automatically.", "The committee approves; every status change is in the history and audit log."]),
@@ -928,10 +984,10 @@ pr = section("plans", "Pricing", "Choose where your app runs.", "Use NeoApps Clo
 + section("help", "Software Factory", "Want help building it?", "Hosting is above. When you'd rather not build alone, the NeoApps Software Factory builds with you or for you.",
     f"""        <div class="paths">
           <article class="path-card"><div class="path-label">Do it yourself</div><h3>Hosting</h3><div class="price" style="font-size:1.25rem">Free · US$15 · US$99<small>/month</small></div><p>Build in your own assistant and host on NeoApps Cloud. The plans above.</p><a class="button secondary" href="https://cloud.neoapps.ai/signup">Start free</a></article>
-          <article class="path-card featured"><div class="path-label">Build with us</div><h3>Guided Setup</h3><div class="price" style="font-size:1.25rem">US$499 · US$999 · US$2,499</div><p>An expert takes you from requirements to a live app, in your own workspace. Three packages, by size of app.</p><a class="button" href="{FACTORY}/guided-setup">Book a session</a></article>
-          <article class="path-card"><div class="path-label">Order from us</div><h3>Custom development</h3><div class="price" style="font-size:1.25rem">Request an estimate</div><p>A requirements review, then a quote. We build, launch and can run it in managed production.</p><a class="button secondary" href="{FACTORY}/talk-to-us?kind=custom">Talk to us</a></article>
+          <article class="path-card featured"><div class="path-label">Build with us</div><h3>Guided Setup</h3><div class="price" style="font-size:1.25rem">US$499 · US$999 · US$2,499</div><p>An expert takes you from requirements to a live app, in your own workspace. Three packages, by size of app.</p><a class="button" href="{escape(factory_url("/guided-setup", **{"from": "pricing"}))}">Book a session</a></article>
+          <article class="path-card"><div class="path-label">Order from us</div><h3>Custom development</h3><div class="price" style="font-size:1.25rem">Request an estimate</div><p>A requirements review, then a quote. We build, launch and can run it in managed production.</p><a class="button secondary" href="{escape(factory_url("/talk-to-us?kind=custom", **{"from": "pricing"}))}">Talk to us</a></article>
         </div>
-        <p style="margin:18px 0 0">Prefer a finished app? The <a class="text-link" href="{FACTORY}/outlet">Factory Outlet</a> sells ready-made business apps under a one-time license that you can rebrand and change. Private cloud setup (above) is a separate service.</p>""") \
+        <p style="margin:18px 0 0">Prefer a finished app? The <a class="text-link" href="{escape(factory_url("/outlet", **{"from": "pricing"}))}">Factory Outlet</a> sells ready-made business apps under a one-time license that you can rebrand and change. Private cloud setup (above) is a separate service.</p>""") \
 + section("compare", "", "Compare hosting options", "See what NeoApps manages, what your team manages, and how you keep your code and records.", COMPARE_TABLE) \
 + section("adopt", "How teams adopt", "Start small. Grow when it sticks.", None,
     '        <ol style="max-width:820px;margin:0;padding-left:20px;line-height:1.9">'
