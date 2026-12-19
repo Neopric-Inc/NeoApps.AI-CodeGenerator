@@ -195,9 +195,10 @@ public static class NeoAppsMigrationExtensions
     public static void EnsureRole(this Migration m, string role, IDictionary<string, string> grants) =>
         m.Execute.WithConnection((c, tx) =>
         {
-            if (Scalar(c, tx, "SELECT COUNT(*) FROM roles WHERE role_name = @r", ("@r", role)) is long n && n > 0) return;
+            // both databases: COUNT(*) is a long on MySQL and an int on SQL Server, and LAST_INSERT_ID() is MySQL-only
+            if (Convert.ToInt64(Scalar(c, tx, "SELECT COUNT(*) FROM roles WHERE LOWER(role_name) = LOWER(@r)", ("@r", role))) > 0) return;
             Exec(c, tx, "INSERT INTO roles (role_name, createdBy, modifiedBy, isActive) VALUES (@r, 'migration', 'migration', 1)", ("@r", role));
-            var roleId = Convert.ToInt32(Scalar(c, tx, "SELECT LAST_INSERT_ID()"));
+            var roleId = Convert.ToInt32(Scalar(c, tx, "SELECT MAX(role_id) FROM roles WHERE role_name = @r", ("@r", role)));
             var tenants = Strings(c, tx, "SELECT DISTINCT owner_name FROM permissionmatrix WHERE role_id = @admin AND user_id IS NOT NULL AND owner_name IS NOT NULL", ("@admin", AdministratorRoleId));
             var entities = Pairs(c, tx, "SELECT entity_id, entity_name FROM entities WHERE isActive = 1");
             grants.TryGetValue("*", out var fallback);
