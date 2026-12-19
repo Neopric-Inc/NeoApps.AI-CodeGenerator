@@ -15,6 +15,16 @@ import home_sections  # home page animations (hub, app wall, feature slider)
 ROOT = Path(__file__).resolve().parent.parent / "website"
 CLOUD_URL = "https://cloud.neoapps.ai/mcp"
 SIGNUP_URL = "https://cloud.neoapps.ai/signup"
+# Software Factory: products, guided setup, custom builds and maintenance (a NeoApps app on its own domain)
+FACTORY = "https://appsfactory.neoapps.io"
+FACTORY_LINKS = [
+    (FACTORY + "/outlet", "Factory Outlet", "Finished business apps to buy and remix"),
+    (FACTORY + "/guided-setup", "Guided Setup, from US$499", "Build it with an expert beside you"),
+    (FACTORY + "/talk-to-us?kind=custom", "Order a custom application", "We build it to your specification"),
+    (FACTORY + "/talk-to-us?kind=maintenance", "Hosting and maintenance", "We keep it running and up to date"),
+    (FACTORY + "/join-factory", "Join the factory", "Build apps for NeoApps customers"),
+    (FACTORY + "/purchases", "My purchases", "Download what you bought"),
+]
 _RECIPES = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "recipes.json"), encoding="utf-8"))
 RECIPES, RECIPE_COLLECTIONS = _RECIPES["recipes"], _RECIPES["collections"]
 DEV_BUILD_INSTRUCTIONS = "Shared build instructions: Inspect the NeoApps repository, README, and relevant docs/ files if they are available; if only the hosted Cloud MCP is connected, inspect its available tools and Cloud guidance instead. Ask me focused discovery questions, then show a blueprint covering roles, data, screens, workflows, permissions, integrations, acceptance checks, and risks; wait for my approval before generating. Use the repository's supported stack and preserve existing data and migration safety when working locally. Enforce permissions in the backend, use synthetic demo data, and record important changes. Treat AI output as advisory, cite source documents for extracted facts, and require authorized human approval for consequential decisions or external actions. Do not invent platform features or integrations: mock unavailable connections and list them as follow-up work. Ask whether I want a local/self-hosted build or managed NeoApps Cloud. For local builds, build and show the app locally first. For managed deployment, guide me to add the connector https://cloud.neoapps.ai/mcp (Claude: one click from https://claude.ai/directory/neoapps; ChatGPT: one click from its plugin directory, https://chatgpt.com/plugins/plugin_asdk_app_6b0db58b86148191b5df4f2601617e38; Codex: codex mcp add neoapps --url https://cloud.neoapps.ai/mcp; Gemini: Connectors → + Custom, then type @NeoApps Cloud in a chat) and create my account there, explain the plans (Free for up to 2 apps with no card; Starter US$15/month for 3 apps; Business US$99/month for 30 apps; hosting and database included; see https://neoapps.ai/pricing.html), and wait for my approval before publishing. Use the region the service offers (US today), verify the returned status, and share the actual app URL. Never ask me for passwords, card numbers or API keys in this chat; AI keys are added on the NeoApps AI settings page. Keep source and application definitions in my Git repository where the selected flow supports it; explain runtime model/API charges separately."
@@ -83,6 +93,7 @@ NAV = [
         ("recipes.html", "All recipes"),
     ]),
     ("recipes.html", "Recipes", None),
+    (FACTORY + "/", "Software Factory", [(h, l + " ↗") for h, l, _ in FACTORY_LINKS]),
     ("pricing.html", "Pricing", None),
     ("docs.html", "Docs", None),
     ("developers.html", "Developers", [
@@ -133,7 +144,7 @@ FOOTER = f"""  <footer>
     <div class="wrap footer-row">
       <a class="brand" href="index.html"><span class="brand-mark">N</span>NeoApps.AI</a>
       <span>Custom software, built by your AI, owned by you.</span>
-      <div class="footer-links"><a href="how-it-works.html">How it works</a><a href="get-started.html">Assistant setup guide</a><a href="recipes.html">Recipes</a><a href="pricing.html">Pricing</a><a href="docs.html">Docs</a><a href="developers.html">Developers</a><a href="about.html">About</a><a href="compare.html">Compare</a><a href="security.html">Security</a><a href="connector.html">Connector</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="llms.txt">For agents</a><a href="{GITHUB}">GitHub</a><a href="mailto:info@neopric.com">Contact</a></div>
+      <div class="footer-links"><a href="how-it-works.html">How it works</a><a href="get-started.html">Assistant setup guide</a><a href="recipes.html">Recipes</a><a href="pricing.html">Pricing</a><a href="{FACTORY}/">Software Factory</a><a href="docs.html">Docs</a><a href="developers.html">Developers</a><a href="about.html">About</a><a href="compare.html">Compare</a><a href="security.html">Security</a><a href="connector.html">Connector</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="llms.txt">For agents</a><a href="{GITHUB}">GitHub</a><a href="mailto:info@neopric.com">Contact</a></div>
       {social_icons("social")}
     </div>
   </footer>"""
@@ -487,6 +498,20 @@ HOME_FAQ = [
     ("What if I get stuck?", f'See the <a class="text-link" href="docs.html#troubleshooting">help page</a>, the open-source code on <a class="text-link" href="{GITHUB}">GitHub</a>, or email <a class="text-link" href="mailto:info@neopric.com">info@neopric.com</a>.'),
 ]
 
+def choice_card(label, title, rows, price, href, link, featured=False):
+    items = "".join(f"<li>{escape(r)}</li>" for r in rows)
+    return (f'<article class="path-card{" featured" if featured else ""}"><div class="path-label">{escape(label)}</div><h3>{escape(title)}</h3>'
+            f'<ul class="choice-list">{items}</ul><div class="price">{price}</div><a class="button{"" if featured else " secondary"}" href="{href}">{escape(link)}</a></article>')
+
+
+BUILD_CHOICES = ("""        <style>.choice-list{margin:0;padding-left:18px;color:var(--muted);font-size:.94rem;line-height:1.7}.path-card .price{font-size:1.15rem}</style>
+        <div class="paths">"""
+    + choice_card("Build it yourself", "Start with a free recipe", ["In your own ChatGPT or Claude", "Live in minutes"], "Free to start", "recipes.html", "Explore recipes", featured=True)
+    + choice_card("Buy and remix", "Choose a finished business app", ["With your branding", "Make it yours from your assistant"], "One-time license", FACTORY + "/outlet", "Browse the outlet")
+    + choice_card("Build with us", "Get expert guidance", ["Your requirements, built with you", "You learn as it's built"], "From US$499", FACTORY + "/guided-setup", "See packages")
+    + choice_card("Order from us", "We handle production", ["Your specifications", "Hosting and maintenance available"], "Custom quote", FACTORY + "/talk-to-us?kind=custom", "Talk to us")
+    + "</div>\n")
+
 home = """    <section class="hero">
       <div class="wrap">
 """ + KISS_CSS + """        <h1>Turn Claude or ChatGPT into a business app&nbsp;builder.</h1>
@@ -501,7 +526,8 @@ home = """    <section class="hero">
         <script>if (matchMedia("(prefers-reduced-motion: reduce)").matches) { const v = document.getElementById("hero-video"); v.removeAttribute("autoplay"); v.pause(); }</script>
       </div>
     </section>
-""" + "    <style>" + home_sections.CSS + "    </style>\n" + section("steps", "", "Three steps. That’s it.", None,
+""" + section("build", "", "How would you like to build your app?", "Start from scratch, remix a finished product or work with our team.", BUILD_CHOICES, white=True) \
++ "    <style>" + home_sections.CSS + "    </style>\n" + section("steps", "", "Three steps. That’s it.", None,
     home_sections.steps_grid() + '        <p style="margin-top:20px"><a class="text-link" href="how-it-works.html">How to connect your assistant →</a></p>') \
 + home_sections.hub_section() \
 + section("why", "", "Built to run your business.", None,
@@ -732,7 +758,8 @@ rc = section(None, "Recipes", f"{len(RECIPES)} ready-made app recipes",
     '        <div class="library-tools" role="search"><input id="recipe-search" type="search" placeholder="Search recipes: invoices, volunteers, inspections, 3D…" aria-label="Search recipes">'
     '<select id="recipe-collection" aria-label="Filter by collection"><option value="all">All collections</option>'
     + "".join(f'<option value="{c["id"]}">{escape(c["name"])}</option>' for c in RECIPE_COLLECTIONS) + '</select></div>'
-    '<div class="library-meta"><span id="recipe-count" aria-live="polite">' + f'{len(RECIPES)} recipes' + '</span><span>Free to copy and adapt.</span></div>', first=True)
+    '<div class="library-meta"><span id="recipe-count" aria-live="polite">' + f'{len(RECIPES)} recipes' + '</span><span>Free to copy and adapt.</span></div>'
+    f'<p class="fine" style="margin-top:10px">Rather not build it yourself? <a class="text-link" href="{FACTORY}/outlet">Buy a finished app</a> · <a class="text-link" href="{FACTORY}/guided-setup">Build it with an expert</a> · <a class="text-link" href="{FACTORY}/talk-to-us?kind=custom">Have us build it</a></p>', first=True)
 # One open-source sample app per collection, with a short video (samples/<slug> in the generator repo).
 COLLECTION_SAMPLES = {
     "industry": ("loan-desk", "LoanDesk: approval limits and escalation", ["An underwriter's approval above her limit goes to the credit committee automatically.", "The committee approves; every status change is in the history and audit log."]),
@@ -882,6 +909,7 @@ PRICING_FAQ = [
         ("Can I bring my spreadsheet?", "Yes. Give it to your assistant and it loads the rows when it builds your app."),
         ("Does it work on phones?", "Yes. Open the app's link and tap Add to Home Screen. On desktop, click Install."),
         ("Can I use my own domain?", "Yes, on paid plans. Point app.yourcompany.com (or yourcompany.com) at your app with two DNS records. The security certificate is free and renews itself. Ask your assistant for the setup link."),
+        ("Can you build it for me?", f'Yes. The <a class="text-link" href="{FACTORY}/">NeoApps Software Factory</a> offers Guided Setup from US$499 (we build it with you), custom development by quote, finished apps in the <a class="text-link" href="{FACTORY}/outlet">Factory Outlet</a>, and hosting and maintenance.'),
         ("What can't it do?", "It's for business records and workflows. It isn't for games, design tools or heavy number-crunching."),
         ("What if I cancel?", "Your apps stay available for 30 days so you can take your data with you. Then they're closed."),
 ]
@@ -896,7 +924,14 @@ pr = section("plans", "Pricing", "Choose where your app runs.", "Use NeoApps Clo
         <p style="margin:18px 0 0">Selling something in your app? If your customers pay through your app, we keep 1% of each payment, on top of Stripe's own fee. Selling nothing costs nothing extra.</p>
         <p><a class="text-link" href="#compare">Compare hosting options →</a></p>
         <p style="margin:18px 0 0;color:var(--muted)">Your assistant plan is separate. Optional AI features inside an app use your own Anthropic or OpenAI-compatible key, and your AI provider bills you for that usage.</p>
-        <p style="margin:8px 0 0;color:var(--muted)">Need it built for you? <a class="text-link" href="mailto:info@neopric.com?subject=NeoApps%20custom%20build">Talk to us</a> about custom apps, hosting and support.</p>""", white=True, first=True) \
+        <p style="margin:8px 0 0;color:var(--muted)">Need it built for you? See <a class="text-link" href="#help">Guided Setup and custom development</a> from the NeoApps Software Factory.</p>""", white=True, first=True) \
++ section("help", "Software Factory", "Want help building it?", "Hosting is above. When you'd rather not build alone, the NeoApps Software Factory builds with you or for you.",
+    f"""        <div class="paths">
+          <article class="path-card"><div class="path-label">Do it yourself</div><h3>Hosting</h3><div class="price" style="font-size:1.25rem">Free · US$15 · US$99<small>/month</small></div><p>Build in your own assistant and host on NeoApps Cloud. The plans above.</p><a class="button secondary" href="https://cloud.neoapps.ai/signup">Start free</a></article>
+          <article class="path-card featured"><div class="path-label">Build with us</div><h3>Guided Setup</h3><div class="price" style="font-size:1.25rem">US$499 · US$999 · US$2,499</div><p>An expert takes you from requirements to a live app, in your own workspace. Three packages, by size of app.</p><a class="button" href="{FACTORY}/guided-setup">Book a session</a></article>
+          <article class="path-card"><div class="path-label">Order from us</div><h3>Custom development</h3><div class="price" style="font-size:1.25rem">Request an estimate</div><p>A requirements review, then a quote. We build, launch and can run it in managed production.</p><a class="button secondary" href="{FACTORY}/talk-to-us?kind=custom">Talk to us</a></article>
+        </div>
+        <p style="margin:18px 0 0">Prefer a finished app? The <a class="text-link" href="{FACTORY}/outlet">Factory Outlet</a> sells ready-made business apps under a one-time license that you can rebrand and change. Private cloud setup (above) is a separate service.</p>""") \
 + section("compare", "", "Compare hosting options", "See what NeoApps manages, what your team manages, and how you keep your code and records.", COMPARE_TABLE) \
 + section("adopt", "How teams adopt", "Start small. Grow when it sticks.", None,
     '        <ol style="max-width:820px;margin:0;padding-left:20px;line-height:1.9">'
