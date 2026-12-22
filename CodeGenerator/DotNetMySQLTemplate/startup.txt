@@ -206,6 +206,21 @@ namespace {projectName}.API
                 app.UseDeveloperExceptionPage();
             }
 
+            // The API sits behind proxies (the app's nginx, then Caddy or the Container Apps ingress): take the visitor's address
+            // from X-Forwarded-For, trusting only hops on private networks, so a visitor can't fake it. Without this, every
+            // request looked like it came from the proxy: per-IP limits (sign-in, public pages) were shared by everyone and the
+            // access log recorded the proxy's address.
+            var forwarded = new Microsoft.AspNetCore.Builder.ForwardedHeadersOptions
+            {
+                ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor,
+                ForwardLimit = null,
+            };
+            forwarded.KnownIPNetworks.Clear();
+            forwarded.KnownProxies.Clear();
+            foreach (var network in new[] { "10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "100.64.0.0/10", "127.0.0.0/8", "::1/128", "fc00::/7" })
+                forwarded.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(network));
+            app.UseForwardedHeaders(forwarded);
+
             ApiHardening.Configure(Configuration);
             app.Use((ctx, next) => ApiHardening.Middleware(ctx, () => next()));
             if (env.IsDevelopment() || Configuration.GetValue("Swagger:Enabled", false))
